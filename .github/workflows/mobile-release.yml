@@ -4,7 +4,7 @@ on: workflow_dispatch
 permissions: write-all
 
 env:
-  PROJECT_NAME: VSHAxe
+  PROJECT_NAME: VSHaxe
   REPO_PATH: Ethantobot11/Vs-Haxe-UT
 
 jobs:
