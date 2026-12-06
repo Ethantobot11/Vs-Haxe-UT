@@ -1,7 +1,7 @@
 package ut;
 
 import openfl.Assets;
-import mobile.StorageUtil;
+//import mobile.StorageUtil;
 #if sys
 import sys.FileSystem;
 import sys.FileStat;

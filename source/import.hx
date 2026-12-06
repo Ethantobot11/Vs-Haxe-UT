@@ -1,7 +1,9 @@
 #if !macro
+#if mobile
 import mobile.backend.*;
 import mobile.objects.*;
 import mobile.macros.*;
+#end
 import backends.*;
 import scripting.HScript;
 
