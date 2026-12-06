@@ -36,6 +36,12 @@
 		<set name="BUILD_DIR" value="/root/UnnamedGame/export/release" unless="debug" />
 		<set name="BUILD_DIR" value="/root/UnnamedGame/export/32bit" if="32bits" />
 	</section>
+
+	<section if="termux">
+		<set name="BUILD_DIR" value="export/debug" if="debug" />
+		<set name="BUILD_DIR" value="export/release" unless="debug" />
+		<set name="BUILD_DIR" value="export/32bit" if="32bits" />
+	</section>
 	
 	<source path="source" />
 
