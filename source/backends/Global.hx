@@ -6,6 +6,7 @@ import openfl.Lib;
 
 class Global
 {
+	#if android public var storageType:String = "EXTERNAL_DATA"; #end
 	public static var name:String = 'CHARA';
 	public static var room:Int = 272;
 	public static var hp:Int = 99;

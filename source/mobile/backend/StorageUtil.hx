@@ -20,14 +20,14 @@ class StorageUtil
 	public static final rootDir:String = LimeSystem.applicationStorageDirectory;
 
 	// package name, I know I can app's package name but I really don't want to do it for now
-	public static var packageName:String = 'com.kraloyuncu.psychextendedrebase' #if debugBuild + 'debug' #end;
+	public static var packageName:String = 'com.arkoselabs.haxefight' #if debugBuild + 'debug' #end;
 
 	public static function getStorageDirectory():String
 		return #if android haxe.io.Path.addTrailingSlash(AndroidContext.getExternalFilesDir()) #elseif ios lime.system.System.documentsDirectory #else Sys.getCwd() #end;
 
 	public static function getCustomStorageDirectories(?doNotSeperate:Bool):Array<String>
 	{
-		var curTextFile:String = '/storage/emulated/0/Android/data/${packageName}/files/' + Paths.getSharedPath() + 'mobile/storageModes.txt';
+		var curTextFile:String = '/storage/emulated/0/Android/data/${packageName}/files/mobile/storageModes.txt';
 		var ArrayReturn:Array<String> = [];
 		for (mode in CoolUtil.coolTextFile(curTextFile))
 		{
@@ -54,7 +54,7 @@ class StorageUtil
 		var daPath:String = '';
 		#if android
 		if (!FileSystem.exists(rootDir + 'storagetype.txt'))
-			File.saveContent(rootDir + 'storagetype.txt', ClientPrefs.data.storageType);
+			File.saveContent(rootDir + 'storagetype.txt', Global.storageType);
 
 		var curStorageType:String = File.getContent(rootDir + 'storagetype.txt');
 
@@ -73,9 +73,7 @@ class StorageUtil
 		/* Hardcoded Storage Types, these types cannot be changed by Custom Type */
 		switch(curStorageType) {
 			case 'EXTERNAL':
-				daPath = '/storage/emulated/0/.Psych Extended';
-			case 'EXTERNAL_PE':
-				daPath = '/storage/emulated/0/.PsychEngine';
+				daPath = '/storage/emulated/0/.VSHaxe';
 			case 'EXTERNAL_OBB':
 				daPath = '/storage/emulated/0/Android/obb/${packageName}';
 			case 'EXTERNAL_MEDIA':
@@ -83,7 +81,7 @@ class StorageUtil
 			case 'EXTERNAL_DATA':
 				daPath = '/storage/emulated/0/Android/data/${packageName}/files';
 			default:
-				daPath = getExternalDirectory(curStorageType) + '.Psych Extended';
+				daPath = getExternalDirectory(curStorageType) + '.VSHaxe';
 		}
 
 		daPath = Path.addTrailingSlash(daPath);
