@@ -29,8 +29,9 @@
     },
     {
       "name": "hscript-improved",
-      "type": "haxelib",
-      "version": null
+      "type": "git",
+      "ref": "master",
+      "url": "https://github.com/MaybeMaru/hscript-improved"
     },
     {
       "name": "hscript",
