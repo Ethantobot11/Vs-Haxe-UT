@@ -30,8 +30,8 @@
     {
       "name": "hscript-improved",
       "type": "git",
-      "ref": "master",
-      "url": "https://github.com/MaybeMaru/hscript-improved"
+      "ref": "codename-dev",
+      "url": "https://github.com/PsychExtendedThings/hscript-improved"
     },
     {
       "name": "hscript",
