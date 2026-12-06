@@ -30,18 +30,9 @@
 	<window if="mobile" orientation="landscape" fullscreen="true" resizable="false" allow-shaders="true" require-shaders="true" allow-high-dpi="true" />
 
 	<!-- _____________________________ Path Settings ____________________________ -->
-
-	<section if="termux">
-		<set name="BUILD_DIR" value="/root/UnnamedGame/export/debug" if="debug" />
-		<set name="BUILD_DIR" value="/root/UnnamedGame/export/release" unless="debug" />
-		<set name="BUILD_DIR" value="/root/UnnamedGame/export/32bit" if="32bits" />
-	</section>
-
-	<section unless="termux">
-		<set name="BUILD_DIR" value="export/debug" if="debug" />
-		<set name="BUILD_DIR" value="export/release" unless="debug" />
-		<set name="BUILD_DIR" value="export/32bit" if="32bits" />
-	</section>
+	<set name="BUILD_DIR" value="export/debug" if="debug" />
+	<set name="BUILD_DIR" value="export/release" unless="debug" />
+	<set name="BUILD_DIR" value="export/32bit" if="32bits" />
 	
 	<source path="source" />
 
