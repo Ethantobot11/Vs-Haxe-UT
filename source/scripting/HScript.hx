@@ -5,8 +5,6 @@ import haxe.io.Path;
 import haxe.exceptions.NotImplementedException;
 import haxe.PosInfos;
 import openfl.utils.Assets;
-import sys.io.File;
-import sys.FileSystem;
 import flixel.FlxG;
 import flixel.FlxBasic;
 import codenamecrew.hscript.Expr.Error;
