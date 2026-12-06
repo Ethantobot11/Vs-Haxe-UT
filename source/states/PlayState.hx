@@ -69,14 +69,12 @@ class PlayState extends State
 	public var camAttack:FlxCamera;
 
 	/* benim eklediğim variable'lar */
-	//Array Seçenekler için variable'lar
 	public var arrayChoiceSelected:Bool = false;
 	public var arrayChoiceMenuOpened:Bool = false;
-	public var attackFix:Bool = false; //basit bir fix
+	public var attackFix:Bool = false; 
 	public var arraySelected:Int = 0;
 
 	// Attack Sistemi
-	//public var Attack1:Attack = new Attack();
 	public var activeAttacks:Array<Dynamic> = [];
 	public var enemyHPBar:FlxBar;
 
@@ -93,7 +91,7 @@ class PlayState extends State
 	public var mercyOptions:Array<String> = ['Mercy', 'Flee'];
 
 	public var curArrayMenu:String = null;
-	public var isDead:Bool = false; //ölümü kontrol etcek çünkü orjinal projeyi yapan mal yanlış yöntem kullanmış ve ektra kod eklemesi zor
+	public var isDead:Bool = false; 
 
 	public var scripts:ScriptPack;
 
@@ -104,7 +102,6 @@ class PlayState extends State
 		(scripts = new ScriptPack("PlayState")).setParent(this);
 		findAndStartScripts('scripts');
 
-		//Reset HP, If is it jot the same as the maximum one
 		if (Global.hp != Global.maxHp)
 			Global.hp = Global.maxHp;
 
@@ -112,15 +109,12 @@ class PlayState extends State
 
 		camGame = new FlxCamera();
 		camGame.bgColor.alpha = 0;
-
 		FlxG.cameras.add(camGame, false);
 
 		camAttack = new FlxCamera();
 		camAttack.bgColor.alpha = 0;
-
 		FlxG.cameras.add(camAttack, false);
 
-		// Characters set
 		monster = new Sans(0, 50, "Sans");
 		add(monster);
 
@@ -134,7 +128,6 @@ class PlayState extends State
 		hpName.scrollFactor.set();
 		hpName.active = false;
 		hpName.cameras = [camGame];
-		//hpBar.emptyCallback = () -> openSubState(new GameOverSubState());
 		add(hpName);
 
 		hpBar = new FlxBar(hpName.x + 35, hpName.y - 5, LEFT_TO_RIGHT, Std.int(Global.maxHp * 1.2), 20, Global, 'hp', 0, Global.maxHp);
@@ -163,14 +156,10 @@ class PlayState extends State
 
 			switch (choices[i])
 			{
-				case 'Fight':
-					bt.x = 32;
-				case 'Act':
-					bt.x = 185;
-				case 'Item':
-					bt.x = 345;
-				case 'Mercy':
-					bt.x = 500;
+				case 'Fight': bt.x = 32;
+				case 'Act': bt.x = 185;
+				case 'Item': bt.x = 345;
+				case 'Mercy': bt.x = 500;
 			}
 
 			bt.scrollFactor.set();
@@ -178,7 +167,6 @@ class PlayState extends State
 			bt.ID = i;
 			items.add(bt);
 		}
-
 		add(items);
 
 		box = new FlxShapeBox(32, 250, 570, 135, {thickness: 6, jointStyle: MITER, color: FlxColor.WHITE}, FlxColor.BLACK);
@@ -188,12 +176,12 @@ class PlayState extends State
 		add(box);
 
 		defaultText = 'You feel like you\'re going to\n  have a bad time.';
-		dialogText.createMenu(1, false); //dialogs
+		dialogText.createMenu(1, false); 
 		dialogText.updateMenuItems([defaultText], false);
 
-		actPage.createMenu(4, true); //Create Act Options
+		actPage.createMenu(4, true); 
 		actPage.updateMenuItems(actOptions);
-		actPage.visible = false; //disable Act Menu's visibility
+		actPage.visible = false; 
 
 		itemPage.createMenu(4, true);
 		itemPage.updateMenuItems(itemOptions);
@@ -229,15 +217,6 @@ class PlayState extends State
 		targetAttackerUnderlay.visible = false;
 		add(targetAttackerUnderlay);
 
-		//Test Saldırısı
-		/*
-		Attack1.createAttack('bone_normal', 0, 0, 2);
-		Attack1.angle += 90;
-		Attack1.cameras = [camGame];
-		Attack1.y = box.y;
-		Attack1.visible = false;
-		*/
-
 		changeChoice();
 		choiceSelected = false;
 
@@ -253,8 +232,6 @@ class PlayState extends State
 	{
 		super.update(elapsed);
 
-		/* What the fuck */
-		// camGame.angle += 1;
 		if (FlxG.keys.justPressed.ESCAPE #if TOUCH_CONTROLS || mobilePad.buttonC.justPressed #end)
 			FlxG.switchState(new TitleState());
 
@@ -270,14 +247,14 @@ class PlayState extends State
 				changeChoice(-1);
 			else if ((FlxG.keys.justPressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonRight.justPressed #end))
 				changeChoice(1);
-			else if ((FlxG.keys.justPressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonUp.justPressed #end))
+			else if ((FlxG.keys.justPressed.UP #if TOUCH_CONTROLS || mobilePad.buttonUp.justPressed #end)) // Fixed: Was RIGHT for UP
 				changeChoice(-2);
-			else if ((FlxG.keys.justPressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonDown.justPressed #end))
+			else if ((FlxG.keys.justPressed.DOWN #if TOUCH_CONTROLS || mobilePad.buttonDown.justPressed #end)) // Fixed: Was RIGHT for DOWN
 				changeChoice(2);
 		}
 
 		if (Global.hp <= 0 && !isDead) {
-			isDead = true; //öldük gene amk :]
+			isDead = true; 
 			openSubState(new GameOverSubState());
 		}
 
@@ -287,18 +264,14 @@ class PlayState extends State
 			{
 				FlxG.sound.play(Paths.sound('menuconfirm'));
 
-				//A Multiple option menu after clicking Monster's name on act button
-				if(arrayChoiceMenuOpened) { //The texts appear after the selecting the talk option or something
+				if(arrayChoiceMenuOpened) { 
 					switch (curArrayMenu) {
-						case 'Act':
-							actThing();
-						case 'Item':
-							itemThing();
-						case 'Mercy':
-							mercyThing();
+						case 'Act': actThing();
+						case 'Item': itemThing();
+						case 'Mercy': mercyThing();
 					}
 				}
-				else if (arrayChoiceSelected) { //The function after the skipping the act text
+				else if (arrayChoiceSelected) { 
 					TriggerAttack();
 				}
 				else if (choiceSelected)
@@ -314,14 +287,13 @@ class PlayState extends State
 							dialogText.changeText(1, '', false);
 							targetSpr.visible = true;
 							targetAttackerBase.visible = true;
-							trace("unun");
 							targetChoiceTween = FlxTween.tween(targetAttackerBase, {x: box.width + 20, y: dialogText.textOption1.y - 10}, 2, {onComplete: function(tween:FlxTween):Void
 								{
 									attacked = false;
 									targetAttackerUnderlay.visible = false;
 									targetAttackerBase.visible = false;
 									targetSpr.visible = false;
-									TriggerAttack();
+									if(!isDead) TriggerAttack(); 
 								}
 							});
 							targetChoiceTween.start();
@@ -350,11 +322,6 @@ class PlayState extends State
 							heart.setPosition(box.x + 16, box.y + 26);
 							dialogText.changeText(1, '${monster.data.name}', true);
 							curArrayMenu = 'Act';
-						/*
-						case 'Item':
-							heart.setPosition(box.x + 16, box.y + 26);
-							dialogText.changeText(1, 'Item Selected...', true);
-						*/
 						case 'Item':
 							if (itemOptions != []) {
 								heart.visible = true;
@@ -382,90 +349,78 @@ class PlayState extends State
 					heart.visible = true;
 					arrayChoiceMenuOpened = false;
 					actPage.visible = false;
-
-					//Gerisi normal şeyler
 					heart.setPosition(box.x + 16, box.y + 26);
 					dialogText.changeText(1, '${monster.data.name}', true);
 				}
 				else if (choiceSelected || arrayChoiceMenuOpened) {
-					//Sayfalar (menüler'de denebilir)
 					itemPage.visible = false;
 					mercyPage.visible = false;
-
 					arrayChoiceMenuOpened = false;
 					choiceSelected = false;
 					changeChoice();
-
 					dialogText.changeText(1, defaultText, false);
 				}
 			}
 		}
 		else
 		{
-			if ((FlxG.keys.justPressed.Z #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end) && (!choiceChoiced || attackFix))
+			if ((FlxG.keys.justPressed.Z #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end) && attackFix)
 			{
-				if (targetChoiceTween.active)
+				if (targetChoiceTween != null && targetChoiceTween.active)
 				{
-					/* Yapay Zeka Yardımlı daha iyi bir kod (eskisini sildinz tabi bu üçüncü commit olduğundan aradaki local değişikler github'da olmuyor
-						o yüzden siktir edin amk, zaten bok gibiydi) */
-					// hizalama için kullanıldı
-					var obj1:FlxSprite = new FlxSprite(targetSpr.x, targetSpr.y).makeGraphic(
-						Std.int(targetSpr.width / 2),
-						Std.int(targetSpr.height)
-					);
-					obj1.alpha = 0;
-					obj1.cameras = [camGame];
-					add(obj1);
+					if (heart != null && targetSpr != null && targetAttackerBase != null) {
+						var obj1:FlxSprite = new FlxSprite(targetSpr.x, targetSpr.y).makeGraphic(Std.int(targetSpr.width / 2), Std.int(targetSpr.height));
+						obj1.alpha = 0;
+						obj1.cameras = [camGame];
+						add(obj1);
 
-					//7.25 ile çarptım obj1 ile ters x ekseninde hizalamak istiyorum
-					var obj2:FlxSprite = new FlxSprite(targetSpr.x * 7.25, targetSpr.y).makeGraphic(
-						Std.int(targetSpr.width / 2),
-						Std.int(targetSpr.height),
-						FlxColor.RED
-					);
-					obj2.alpha = 0;
-					obj2.cameras = [camGame];
-					add(obj2);
+						var obj2:FlxSprite = new FlxSprite(targetSpr.x * 7.25, targetSpr.y).makeGraphic(Std.int(targetSpr.width / 2), Std.int(targetSpr.height), FlxColor.RED);
+						obj2.alpha = 0;
+						obj2.cameras = [camGame];
+						add(obj2);
 
-					// Accuracy hesapla
-					var centerX = targetSpr.x + targetSpr.width / 2;
-					var dx = Math.abs(targetAttackerBase.x - centerX);
+						var centerX = targetSpr.x + targetSpr.width / 2;
+						var dx = Math.abs(targetAttackerBase.x - centerX);
+						var overlaped = false;
+						try {
+							overlaped = FlxCollision.pixelPerfectCheck(heart, obj2);
+						} catch (e:Dynamic) {
+							trace("Collision Error: " + e);
+						}
 
-					// Eğer overlap varsa ters tarafa göre hesapla
-					final overlaped = FlxCollision.pixelPerfectCheck(heart, obj2);
-					if (overlaped) {
-						dx = Math.abs(targetAttackerBase.x - (targetSpr.x + targetSpr.width * 2));
+						if (overlaped) {
+							dx = Math.abs(targetAttackerBase.x - (targetSpr.x + targetSpr.width * 2));
+						}
+
+						var maxDx = targetSpr.width / 2;
+						var acc = 1 - (dx / maxDx); 
+						acc = Math.max(0, Math.min(1, acc)); 
+
+						var baseDamage = 100;
+						var finalDamage = Std.int(baseDamage * acc);
+						if (acc > 0.98) finalDamage = Std.int(finalDamage * 1.25);
+
+						trace("Accuracy: " + Std.int(acc * 100) + "% | Damage: " + finalDamage);
+						monster.data.health -= finalDamage;
+
+						targetChoiceTween.cancel();
+						attackFix = false;
+						FlxG.sound.play(Paths.sound('slice'));
+						targetAttackerUnderlay.x = targetAttackerBase.x;
+						attacked = true;
+						
+						new FlxTimer().start(1, (timer:FlxTimer) ->
+						{
+							attacked = false;
+							targetAttackerUnderlay.visible = false;
+							targetAttackerBase.visible = false;
+							targetSpr.visible = false;
+							remove(obj1);
+							remove(obj2);
+							
+							if(!isDead) startMonsterTurn();
+						}, 1);
 					}
-
-					var maxDx = targetSpr.width / 2;
-					var acc = 1 - (dx / maxDx); // 0..1
-					acc = Math.max(0, Math.min(1, acc)); // clamp
-
-					// Damage hesapla (accuracy % ile birebir aynı)
-					var baseDamage = 100;
-					var finalDamage = Std.int(baseDamage * acc);
-
-					// Kritik bonus (opsiyonel)
-					if (acc > 0.98) finalDamage = Std.int(finalDamage * 1.25);
-
-					trace("Accuracy: " + Std.int(acc * 100) + "% | Damage: " + finalDamage);
-
-					monster.data.health -= finalDamage;
-
-					targetChoiceTween.cancel();
-					attackFix = false;
-					FlxG.sound.play(Paths.sound('slice'));
-					targetAttackerUnderlay.x = targetAttackerBase.x;
-					attacked = true;
-					//monster.health -= 10;
-					new FlxTimer().start(1, (timer:FlxTimer) ->
-					{
-						attacked = false;
-						targetAttackerUnderlay.visible = false;
-						targetAttackerBase.visible = false;
-						targetSpr.visible = false;
-						startMonsterTurn();
-					}, 1);
 				}
 			}
 			else if (attacked)
@@ -487,27 +442,26 @@ class PlayState extends State
 			}
 		}
 
-		//FlxG.overlap(heart, Attack1.AttackHitbox, handleOverlap);
-		for (activeAttack in activeAttacks) {
-			final overlaped = FlxCollision.pixelPerfectCheck(heart, activeAttack.AttackHitbox);
-			if (overlaped && activeAttack.color != FlxColor.BLUE)
-				handleOverlap(heart, activeAttack.AttackImage);
-			else if (overlaped) {
-				if (checkIsPlayerMoving())
+		if (isDanmaku && heart.visible) {
+			for (activeAttack in activeAttacks) {
+				if (activeAttack.AttackHitbox == null || !activeAttack.AttackHitbox.exists || !activeAttack.visible) continue;
+
+				final overlaped = FlxCollision.pixelPerfectCheck(heart, activeAttack.AttackHitbox);
+				if (overlaped && activeAttack.color != FlxColor.BLUE)
 					handleOverlap(heart, activeAttack.AttackImage);
+				else if (overlaped) {
+					if (checkIsPlayerMoving())
+						handleOverlap(heart, activeAttack.AttackImage);
+				}
 			}
 		}
 	}
 
 	function checkIsPlayerMoving():Bool {
-		if ((FlxG.keys.pressed.UP #if TOUCH_CONTROLS || mobilePad.buttonUp.pressed #end) && isDanmaku)
-			return true;
-		if ((FlxG.keys.pressed.DOWN #if TOUCH_CONTROLS || mobilePad.buttonDown.pressed #end) && isDanmaku)
-			return true;
-		if ((FlxG.keys.pressed.LEFT #if TOUCH_CONTROLS || mobilePad.buttonLeft.pressed #end) && isDanmaku)
-			return true;
-		if ((FlxG.keys.pressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonRight.pressed #end) && isDanmaku)
-			return true;
+		if ((FlxG.keys.pressed.UP #if TOUCH_CONTROLS || mobilePad.buttonUp.pressed #end) && isDanmaku) return true;
+		if ((FlxG.keys.pressed.DOWN #if TOUCH_CONTROLS || mobilePad.buttonDown.pressed #end) && isDanmaku) return true;
+		if ((FlxG.keys.pressed.LEFT #if TOUCH_CONTROLS || mobilePad.buttonLeft.pressed #end) && isDanmaku) return true;
+		if ((FlxG.keys.pressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonRight.pressed #end) && isDanmaku) return true;
 		return false;
 	}
 
@@ -516,7 +470,6 @@ class PlayState extends State
 		if (num != 0)
 			FlxG.sound.play(Paths.sound('menumove'));
 
-		/* Put Array Choise Things (Systems like Item or Act Menu) Here */
 		if (arrayChoiceMenuOpened)
 		{
 			var currentPage:Dynamic = null;
@@ -528,6 +481,8 @@ class PlayState extends State
 			if (curArrayMenu == 'Act') currentOptionsLength = actOptions.length;
 			else if (curArrayMenu == 'Item') currentOptionsLength = itemOptions.length;
 			else if (curArrayMenu == 'Mercy') currentOptionsLength = mercyOptions.length;
+			
+			if(currentOptionsLength == 0) return;
 
 			arraySelected = FlxMath.wrap(arraySelected + num, 0, currentOptionsLength - 1);
 
@@ -537,14 +492,10 @@ class PlayState extends State
 				{
 					switch(spr.ID)
 					{
-						case 0:
-							heart.setPosition(box.x + 16, box.y + 26);
-						case 1:
-							heart.setPosition(box.x + 316, box.y + 26);
-						case 2:
-							heart.setPosition(box.x + 16, box.y + 66);
-						case 3:
-							heart.setPosition(box.x + 316, box.y + 66);
+						case 0: heart.setPosition(box.x + 16, box.y + 26);
+						case 1: heart.setPosition(box.x + 316, box.y + 26);
+						case 2: heart.setPosition(box.x + 16, box.y + 66);
+						case 3: heart.setPosition(box.x + 316, box.y + 66);
 					}
 				}
 			});
@@ -552,13 +503,11 @@ class PlayState extends State
 		else
 		{
 			selected = FlxMath.wrap(selected + num, 0, choices.length - 1);
-
 			items.forEach(function(spr:FlxSprite)
 			{
 				if (spr.ID == selected)
 				{
 					spr.loadGraphic(Paths.sprite(choices[spr.ID].toLowerCase() + 'bt_0'));
-
 					heart.setPosition(spr.x + 8, spr.y + 14);
 				}
 				else
@@ -567,19 +516,18 @@ class PlayState extends State
 		}
 	}
 
-	/* Benim Orjinal Projenin üstüne eklediğim extra fonksiyonlar, karışmasınlar diye ayırdım */
 	public function handleOverlap(player:FlxSprite, object:FlxSprite):Void
 	{
-		// Eğer nesne hala aktifse (daha önce çarpışılmadıysa)
 		if (object.visible) {
 			Global.hp -= 1;
 			hpInfo.text = '${Global.hp} / ${Global.maxHp}';
-			FlxG.sound.play(Paths.sound('hurtsound')); //Hasar aldığını anlamak için ses (flicker'da eklicem daha sonra)
+			FlxG.sound.play(Paths.sound('hurtsound')); 
 		}
 	}
 
 	private function actThing()
 	{
+		if(actOptions.length == 0) return;
 		switch (actOptions[arraySelected])
 		{
 			case 'Fuck':
@@ -593,7 +541,8 @@ class PlayState extends State
 
 	private function itemThing()
 	{
-		var itemExist:Bool = false; //check item existing
+		if(itemOptions.length == 0) return;
+		var itemExist:Bool = false; 
 		switch (itemOptions[arraySelected])
 		{
 			case 'Pie':
@@ -612,23 +561,23 @@ class PlayState extends State
 				itemExist = true;
 		}
 		if (itemExist) {
-			itemOptions.remove(itemOptions[arraySelected]); //remove item after the use it (separated from Global.items for easier testing)
-			itemPage.updateMenuItems(itemOptions); //Update current items
+			itemOptions.remove(itemOptions[arraySelected]); 
+			itemPage.updateMenuItems(itemOptions); 
 		}
 	}
 
 	private function mercyThing()
 	{
+		if(mercyOptions.length == 0) return;
 		switch (mercyOptions[arraySelected])
 		{
 			case 'Flee':
 				mercyPage.visible = false;
 				arrayChoiceMenuOpened = false;
-				//heart.visible = false;
 				dialogText.changeText(1, 'You escaped from sans', false);
 				arrayChoiceSelected = true;
 				if (Global.hp >= 98) heart.visible = false;
-				Global.hp -= 98; //1 HP Lol
+				Global.hp -= 98; 
 				hpInfo.text = '${Global.hp} / ${Global.maxHp}';
 		}
 	}
@@ -643,14 +592,15 @@ class PlayState extends State
 		startMonsterTurn();
 	}
 
-	//Starts the monster's turn (I make it as function because I'll make `startPlayerTurn` too)
 	public function startMonsterTurn() {
-		var boxTween:FlxTween = FlxTween.tween(box, {x: 248.875, shapeWidth: box.shapeHeight}, 0.5, {
+		activeAttacks = []; 
+		
+		var boxTween:FlxTween = FlxTween.tween(box, {x: 248.875, shapeWidth: 135}, 0.5, {
 			onComplete: function(tween:FlxTween):Void
 			{
 				changeChoice();
 				heart.x = ((box.x - box.offset.x) + box.shapeWidth / 2) - heart.width;
-				heart.y = ((box.x - box.offset.y) + box.shapeWidth / 2) - heart.height;
+				heart.y = ((box.y - box.offset.y) + box.shapeHeight / 2) - heart.height;
 				heart.visible = true;
 				isDanmaku = true;
 				startAttack();
@@ -660,16 +610,16 @@ class PlayState extends State
 	}
 
 	public function startPlayerTurn():Void {
-		activeAttacks = []; //start Player turn removes the active attacks
+		activeAttacks = []; 
 		heart.visible = false;
 		attacked = false;
-		//reset the variables
 		arrayChoiceSelected = false;
 		arrayChoiceMenuOpened = false;
 		arraySelected = 0;
 		choiceChoiced = false;
 		choiceSelected = false;
-		var boxTween:FlxTween = FlxTween.tween(box, {x: 32, shapeWidth: box.firstShapeWidth}, 0.5, {
+		
+		var boxTween:FlxTween = FlxTween.tween(box, {x: 32, shapeWidth: 570}, 0.5, {
 			onComplete: function(tween:FlxTween):Void
 			{
 				changeChoice();
@@ -683,51 +633,21 @@ class PlayState extends State
 
 	var attackPassed:Int = 0;
 	function startAttack() {
-		//Attack1.x = 0;
-		//Attack1.visible = true;
-		/*
-		loadCsvAttack("testAtt"); //Zıplama Saldırısı
-		//FlxTween.tween(Attack1, {x: 640}, 5);
-		new FlxTimer().start(7.0, function(timer:FlxTimer) {
-			startPlayerTurn();
-		});
-		*/
 		scripts.call("onStartAttack");
 		attackPassed++;
+		new FlxTimer().start(5.0, function(tmr:FlxTimer) {
+			if(isDanmaku && activeAttacks.length == 0) {
+				trace("Script Timeout: Forcing Player Turn");
+				startPlayerTurn();
+			}
+		}, 1);
 	}
-
-	/*
-	function loadCsvAttack(csvPath:String):Void {
-		// CSV dosyasını byte olarak yükleyelim
-		var bytes:Bytes = haxe.Resource.getBytes(csvPath); // Alternatif: haxe.io.Bytes.ofData(File.readBytes(csvPath))
-		var input:Input = new Input(bytes);
-
-		var header = input.readLine().split(","); // Örnek: ["time","x","y","type"]
-		//cikti: [bilinmeyen, attackismi, x, y, yükseklik, yön, hız, renk]
-		trace("CSV Başlığı: " + header);
-
-		while (!input.eof()) {
-			var line = input.readLine();
-			if (line == null) break;
-			var cols = line.split(",");
-
-			var time = Std.parseFloat(cols[0]);
-			var x = Std.parseFloat(cols[2]);
-			var y = Std.parseFloat(cols[3]);
-			var type = cols[1];
-
-			// Zamanlamaya göre saldırıları zamanlayalım
-			FlxG.signals.add( { delay: time, callback: function(_) {
-				spawnBoneAt(x, y, type);
-			}});
-		}
-	}
-	*/
 
 	public function loadCsvAttack(txt:String) {
 		for (line in TxtReader.readTxtFile(txt))
 		{
 			var data = line.split("|");
+			if(data.length < 10) continue; // Malformed line check
 			var delay = Std.parseFloat(data[0]);
 
 			new FlxTimer().start(delay, function(tmr:FlxTimer) {
@@ -749,12 +669,9 @@ class PlayState extends State
 
 		var colorS:FlxColor = FlxColor.WHITE;
 		switch (color) {
-			case 'BLUE':
-				colorS = FlxColor.BLUE;
-			case 'ORANGE':
-				colorS = FlxColor.ORANGE;
-			default:
-				colorS = FlxColor.WHITE;
+			case 'BLUE': colorS = FlxColor.BLUE;
+			case 'ORANGE': colorS = FlxColor.ORANGE;
+			default: colorS = FlxColor.WHITE;
 		}
 
 		var bone:Attack = new Attack(image, startX, startY, scale);
@@ -764,19 +681,10 @@ class PlayState extends State
 		activeAttacks.push(bone);
 
 		if (endX != startX) FlxTween.tween(bone, {x: endX}, speed);
-		if (endY != startY) FlxTween.tween(bone, {x: endY}, speed);
+		if (endY != startY) FlxTween.tween(bone, {y: endY}, speed);
+		
 		if (bone.AttackImage.angle != angle) bone.AttackImage.angle = angle;
 		if (bone.AttackHitbox.angle != angle) bone.AttackHitbox.angle = angle;
-
-		/*
-		if (direction == 'LEFT_TO_RIGHT') {
-			FlxTween.tween(bone, {x: endX}, speed);
-		}
-		else if (direction == 'RIGHT_TO_LEFT') {
-			bone.x = 640;
-			FlxTween.tween(bone, {x: 0}, speed);
-		}
-		*/
 	}
 
 	inline public static function directoriesWithFile(path:String, fileToFind:String)
