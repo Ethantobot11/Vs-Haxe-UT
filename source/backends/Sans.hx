@@ -14,100 +14,99 @@ import flixel.tweens.FlxEase;
 
 class Sans extends FlxSpriteGroup
 {
-	public var data(default, null):MonsterData;
-	public var body:FlxSprite;
-	public var head:FlxSprite;
-	public var torso:FlxSprite;
-	public var legs:FlxSprite;
-	
-	public var baseBody:FlxSpriteGroup;
-	public var animatedBody:FlxSpriteGroup;
+    public var data(default, null):MonsterData;
+    public var body:FlxSprite;
+    public var head:FlxSprite;
+    public var torso:FlxSprite;
+    public var legs:FlxSprite;
+    public var speech:SpeechBubble;
 
-	// başlangıç pozisyonları
-	var headBaseX:Float;
-	var headBaseY:Float;
-	var bodyBaseX:Float;
-	var bodyBaseY:Float;
+    var headBaseX:Float;
+    var headBaseY:Float;
+    var bodyBaseX:Float;
+    var bodyBaseY:Float;
+    var t:Float = 0;
+    var lines:Array<String> = [
+        "you look like you're\nhaving a bad time.",
+        "heh. you're still\ntrying?",
+        "i'm not mad.\ni'm just disappointed.",
+        "don't you have\nsomething better\nto do?",
+        "this is where\nyou turn back.",
+        "you really thought\nyou could beat me?",
+        "heh heh heh...",
+        "let's pick up\nwhere we left off."
+    ];
 
-	var t:Float = 0;
+    public function new(x:Float = 0, y:Float = 0, name:String):Void
+    {
+        super(x, y);
 
-	public function new(x:Float = 0, y:Float = 0, name:String):Void
-	{
-		super(x, y);
-		baseBody = new FlxSpriteGroup();
-		animatedBody = new FlxSpriteGroup();
+        body = new FlxSprite(x, y + 25);
+        body.frames = Paths.getSparrowAtlas('SansBody/Sans_Body');
+        body.cameras = [PlayState.instance.camGame];
+        if (x == 0) body.screenCenter(X);
+        //add(body);
 
-		body = new FlxSprite(x, y + 25);
-		body.frames = Paths.getSparrowAtlas('SansBody/Sans_Body');
-		body.cameras = [PlayState.instance.camGame];
-		if (x == 0) body.screenCenter(X); //center the sprite
-		add(body);
+        body.animation.addByPrefix('handUp', 'handUp00', 24);
+        body.animation.addByPrefix('handDown', 'handDown00', 24);
+        body.animation.addByPrefix('handLeft', 'handLeft00', 24);
+        body.animation.addByPrefix('handRight', 'handRight00', 24);
+        body.animation.play('idle');
 
-		//basic anims
-		body.animation.addByPrefix('handUp', 'handUp00', 24);
-		body.animation.addByPrefix('handDown', 'handDown00', 24);
-		body.animation.addByPrefix('handLeft', 'handLeft00', 24);
-		body.animation.addByPrefix('handRight', 'handRight00', 24);
-		body.animation.play('idle');
+        torso = new FlxSprite(x, y + 45, Paths.sprite('SansTorso/Default/000'));
+        torso.cameras = [PlayState.instance.camGame];
+        if (x == 0) torso.screenCenter(X);
+        add(torso);
 
-		torso = new FlxSprite(x, y + 45, Paths.sprite('SansTorso/Default/000'));
-		torso.cameras = [PlayState.instance.camGame];
-		if (x == 0) torso.screenCenter(X); //center the sprite
-		add(torso);
+        legs = new FlxSprite(x, y + 95, Paths.sprite('SansLegs/Standing/000'));
+        legs.cameras = [PlayState.instance.camGame];
+        if (x == 0) legs.screenCenter(X);
+        add(legs);
 
-		legs = new FlxSprite(x, y + 95, Paths.sprite('SansLegs/Standing/000'));
-		legs.cameras = [PlayState.instance.camGame];
-		if (x == 0) legs.screenCenter(X); //center the sprite
-		add(legs);
+        head = new FlxSprite(x, y, Paths.sprite('SansHead/Default/000'));
+        head.cameras = [PlayState.instance.camGame];
+        if (x == 0) head.screenCenter(X);
+        add(head);
 
-		head = new FlxSprite(x, y, Paths.sprite('SansHead/Default/000'));
-		head.cameras = [PlayState.instance.camGame];
-		if (x == 0) head.screenCenter(X); //center the sprite
-		add(head);
+        scale.set(2, 2);
 
-		//easy management
-		animatedBody.add(body);
-		baseBody.add(torso);
-		baseBody.add(head);
+        data = {
+            name: name, health: 200, maxHealth: 200,
+            attack: 0, defense: 0, xpReward: 0, goldReward: 0
+        };
 
-		scale.set(2, 2);
+        headBaseX = head.x; headBaseY = head.y;
+        bodyBaseX = torso.x; bodyBaseY = torso.y;
+        speech = new SpeechBubble(PlayState.instance.camGame, this);
+    }
 
-		data = {
-			name: name,
-			health: 200,
-			maxHealth: 200,
-			attack: 0,
-			defense: 0,
-			xpReward: 0,
-			goldReward: 0
-		};
+    public function setExpression(expr:String):Void
+    {
+        head.loadGraphic(Paths.sprite('SansHead/' + expr + '/000'));
+    }
 
-		// Base pozisyonları kaydet
-		headBaseX = head.x;
-		headBaseY = head.y;
-		bodyBaseX = torso.x;
-		bodyBaseY = torso.y;
-	}
+    public function sayRandom():Void
+    {
+        var msg = lines[FlxG.random.int(0, lines.length - 1)];
+        speech.say(msg, 'blconabove', 'txt-sans');
+    }
 
-	override public function update(elapsed:Float)
-	{
-		super.update(elapsed);
-		t += elapsed;
+    public function stopTalking():Void
+    {
+        speech.hide();
+    }
 
-		// --- Bob parametreleri ---
-		var bodyBobAmp = 2.0;
-		var headBobAmp = 2.0;
-		var bobSpeed = 1.0;
+    override public function update(elapsed:Float)
+    {
+        super.update(elapsed);
+        t += elapsed;
 
-		// Bob hareketleri (her biri ayrı)
-		torso.y = bodyBaseY + Math.sin(t * bobSpeed * Math.PI * 2) * bodyBobAmp;
-		head.y = headBaseY + Math.sin((t + 0.1) * bobSpeed * Math.PI * 2) * headBobAmp; // biraz faz farkı
-
-		// Hafif jitter (opsiyonel)
-		var jitter = Math.sin(t * 6.0) * 0.4;
-		torso.x = bodyBaseX + jitter;
-		head.x = headBaseX + jitter * 0.6;
-	}
+        torso.y = bodyBaseY + Math.sin(t * 1.0 * Math.PI * 2) * 2.0;
+        head.y = headBaseY + Math.sin((t + 0.1) * 1.0 * Math.PI * 2) * 2.0;
+        var jitter = Math.sin(t * 6.0) * 0.4;
+        torso.x = bodyBaseX + jitter;
+        head.x = headBaseX + jitter * 0.6;
+    }
 }
 
 

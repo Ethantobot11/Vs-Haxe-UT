@@ -29,19 +29,23 @@ class OverworldState extends State
         infoText.scrollFactor.set();
         infoText.cameras = [camOverlay];
         add(infoText);
+
+        #if TOUCH_CONTROLS
+		addMobilePad('FULL', 'A_B');
+		addMobilePadCamera();
+		#end
     }
 
     override public function update(elapsed:Float)
     {
         super.update(elapsed);
 
-        if (FlxG.keys.justPressed.ESCAPE)
+        if (FlxG.keys.justPressed.ESCAPE #if TOUCH_CONTROLS || mobilePad.buttonB.justPressed #end)
         {
             FlxG.switchState(new TitleState());
         }
         
-        // Press Z to jump straight into a battle for testing
-        if (FlxG.keys.justPressed.Z)
+        if (FlxG.keys.justPressed.Z #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end)
         {
             FlxG.switchState(new PlayState());
         }

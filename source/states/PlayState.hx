@@ -136,7 +136,7 @@ class PlayState extends State
 		hpBar.cameras = [camGame];
 		add(hpBar);
 
-		enemyHPBar = new FlxBar(200, 200, LEFT_TO_RIGHT, Std.int(monster.data.maxHealth * 1.2), 20, monster.data, 'health', 0, monster.data.maxHealth);
+		enemyHPBar = new FlxBar(200, -200, LEFT_TO_RIGHT, Std.int(monster.data.maxHealth * 1.2), 20, monster.data, 'health', 0, monster.data.maxHealth);
 		enemyHPBar.createFilledBar(FlxColor.RED, FlxColor.YELLOW);
 		enemyHPBar.scrollFactor.set();
 		enemyHPBar.cameras = [camGame];
@@ -415,6 +415,7 @@ class PlayState extends State
 						targetChoiceTween.cancel();
 						attackFix = false;
 						FlxG.sound.play(Paths.sound('slice'));
+						playSliceAt(monster.x + monster.width / 2, monster.y + monster.height / 2);
 						targetAttackerUnderlay.x = targetAttackerBase.x;
 						attacked = true;
 						
@@ -627,7 +628,8 @@ class PlayState extends State
 
 	public function startMonsterTurn() {
 		activeAttacks = []; 
-		
+		monster.sayRandom();
+
 		var boxTween:FlxTween = FlxTween.tween(box, {x: 248.875, shapeWidth: 135}, 0.5, {
 			onComplete: function(tween:FlxTween):Void
 			{
@@ -670,18 +672,23 @@ class PlayState extends State
 		attackPassed++;
 
 		if (activeAttacks.length == 0) {
-			trace("No attacks spawned by script! Spawning test attack for GameOver testing.");
-			var testBone:Attack = new Attack("bone_normal", 300, 400, 1);
+			trace("No attacks spawned by script! Spawning test attack inside the box.");
+			var testBone:Attack = new Attack("bone_normal", 100, 280, 1);
 			testBone.color = FlxColor.WHITE;
 			testBone.cameras = [camGame];
 			add(testBone);
 			activeAttacks.push(testBone);
-			FlxTween.tween(testBone, {x: 100}, 2.0);
+			FlxTween.tween(testBone, {x: 500}, 2.0, {
+				onComplete: function(t:FlxTween) {
+					activeAttacks.remove(testBone);
+					remove(testBone);
+				}
+			});
 		}
 
 		new FlxTimer().start(5.0, function(tmr:FlxTimer) {
-			if(isDanmaku && activeAttacks.length == 0) {
-				trace("Script Timeout: Forcing Player Turn");
+			if (isDanmaku) {
+				trace("Turn timeout: forcing Player Turn");
 				startPlayerTurn();
 			}
 		}, 1);
@@ -729,6 +736,33 @@ class PlayState extends State
 		
 		if (bone.AttackImage.angle != angle) bone.AttackImage.angle = angle;
 		if (bone.AttackHitbox.angle != angle) bone.AttackHitbox.angle = angle;
+	}
+
+	function playSliceAt(x:Float, y:Float):Void
+	{
+		var frames:Array<String> = [];
+		for (i in 0...6)
+			frames.push(Paths.sprite('slice_o_' + i));
+
+		var slice = new FlxSprite(x, y, frames[0]);
+		slice.scrollFactor.set();
+		slice.cameras = [camGame];
+		slice.scale.set(2, 2);
+		slice.origin.set(slice.width / 2, slice.height / 2);
+		add(slice);
+
+		var idx = 0;
+		new FlxTimer().start(0.1, function(tmr:FlxTimer)
+		{
+			idx++;
+			if (idx >= frames.length)
+			{
+				remove(slice);
+				tmr.cancel();
+			}
+			else
+				slice.loadGraphic(frames[idx]);
+		}, 6);
 	}
 
 	inline public static function directoriesWithFile(path:String, fileToFind:String)

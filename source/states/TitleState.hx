@@ -55,7 +55,7 @@ class TitleState extends State
 	override public function update(elapsed:Float)
 	{
 		if ((FlxG.keys.justPressed.Z #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end) && titleText.alpha == 1)
-			FlxG.switchState(new PlayState());
+			FlxG.switchState(new OverworldState());
 		else if (FlxG.keys.justPressed.F)
 			FlxG.fullscreen = !FlxG.fullscreen;
 
@@ -65,7 +65,7 @@ class TitleState extends State
 		{
 			if (touch.justPressed)
 			{
-				FlxG.switchState(new PlayState());
+				FlxG.switchState(new OverworldState());
 			}
 		}
 		#end
