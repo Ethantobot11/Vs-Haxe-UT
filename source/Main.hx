@@ -54,7 +54,12 @@ class Main extends Sprite
 	{
 		trace("VS HAXE v" + Application.current.meta.get('version') + " is Initializing...");
 		super();
-		Sys.setCwd(haxe.io.Path.addTrailingSlash(AndroidContext.getExternalFilesDir()));
+		//#if mobile
+		//#if android
+		//StorageUtil.requestPermissions();
+		//#end
+		//Sys.setCwd(StorageUtil.getStorageDirectory());
+		//#end
 		CrashHandler.init();
 
 		#if (openfl <= "9.2.0")

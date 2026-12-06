@@ -6,8 +6,12 @@ import backends.*;
 import scripting.HScript;
 
 #if sys
-import sys.*;
-import sys.io.*;
+import UT.UTFile as File;
+import UT.UTFileSystem as FileSystem;
+import sys.FileStat;
+import sys.io.FileInput;
+import sys.io.FileOutput;
+import sys.io.Process;
 #elseif js
 import js.html.*;
 #end

@@ -102,7 +102,7 @@ class CrashHandler
 	#if sys
 	private static function saveErrorMessage(message:String):Void
 	{
-		final folder:String = Sys.getCwd() + 'logs/';
+		final folder:String = #if !mobile Sys.getCwd() #elseif mobile getStorageDirectory() #end + 'logs/';
 
 		try
 		{
