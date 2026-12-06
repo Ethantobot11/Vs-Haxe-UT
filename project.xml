@@ -3,7 +3,7 @@
 
 	<!-- _________________________ Application Settings _________________________ -->
 
-	<app title="Vs Haxe (UT)" file="vshaxe" packageName="com.arkoselabs.haxefight" package="com.arkoselabs.haxefight" main="Main" version="0.0.1" company="ArkoseLabs" />
+	<app title="Vs Haxe UT" file="VSHAxe" packageName="com.arkoselabs.haxefight" package="com.arkoselabs.haxefight" main="Main" version="0.0.1" company="ArkoseLabs" />
 
 	<!--Switch Export with Unique ApplicationID and Icon-->
 	<set name="APP_ID" value="0x0100f6c013bbc000" />
@@ -115,10 +115,23 @@
 	<config:ios category_type="public.app-category.music-games" />
 	<config:mac category_type="public.app-category.music-games" />
 
-	<icon path="icon16.png" size='16'/>
-	<icon path="icon32.png" size='32'/>
-	<icon path="icon64.png" size='64'/>
-	<icon path="icon.png"/>
+	<haxedef name="message.reporting" value="pretty" />
+	<haxedef name='no-deprecation-warnings' />
+
+	<!--Avoid memory leaks with for loops in HScript-->
+	<haxedef name="loop_unroll_max_cost" value="25" />
+	<haxedef name="DISABLED_MACRO_SUPERLATIVE" if="android" />
+
+	<!--Macro fixes-->
+	<haxeflag name="--macro" value="allowPackage('flash')" />
+	<haxeflag name="--macro" value="include('my.pack')" />
+
+	<haxedef name="SHARE_MOBILE_FILES" if="mobile" />
+
+	<icon path="art/icon16.png" size='16'/>
+	<icon path="art/icon32.png" size='32'/>
+	<icon path="art/icon64.png" size='64'/>
+	<icon path="art/icon.png"/>
 
 	<!--Place custom nodes like icons here (higher priority to override the HaxeFlixel icon)-->
 </project>
