@@ -39,17 +39,17 @@ jobs:
         include:
           - name: Windows
             os: windows-latest
-            buildArgs: "windows -final -D officialBuild"
+            buildArgs: "windows -final -release -D officialBuild"
             artifactName: windowsBuild
             artifactPath: export\release\windows\bin\*
           - name: Android
             os: ubuntu-22.04
-            buildArgs: "android -final -D officialBuild"
+            buildArgs: "android -final -release -D officialBuild"
             artifactName: androidBuild
             artifactPath: "export/release/android/bin/app/build/outputs/apk/release/*.apk"
           - name: iOS
             os: macos-15
-            buildArgs: "ios -final -nosign -D officialBuild"
+            buildArgs: "ios -final -nosign -release -D officialBuild"
             artifactName: iOSBuild
             artifactPath: "export/release/ios/build/Release-iphoneos/VSHaxe.ipa"
     uses: ./.github/workflows/build.yml
@@ -90,6 +90,9 @@ jobs:
         with:
            name: iOSBuild
            path: ${{ github.workspace }}
+
+      - name: Move iOS File
+        run: mv ${{ github.workspace }}/${{ env.PROJECT_NAME }}.ipa /home/runner/${{ env.PROJECT_NAME }}.ipa
 
       - name: Publish The Release
         uses: softprops/action-gh-release@v2

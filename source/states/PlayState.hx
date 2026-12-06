@@ -232,6 +232,15 @@ class PlayState extends State
 	{
 		super.update(elapsed);
 
+		if (FlxG.keys.justPressed.H) {
+			Global.hp -= 20;
+			hpInfo.text = '${Global.hp} / ${Global.maxHp}';
+			if (Global.hp <= 0 && !isDead) {
+				isDead = true;
+				openSubState(new GameOverSubState());
+			}
+		}
+
 		if (FlxG.keys.justPressed.ESCAPE #if TOUCH_CONTROLS || mobilePad.buttonC.justPressed #end)
 			FlxG.switchState(new TitleState());
 
@@ -528,6 +537,7 @@ class PlayState extends State
 	private function actThing()
 	{
 		if(actOptions.length == 0) return;
+		
 		switch (actOptions[arraySelected])
 		{
 			case 'Fuck':
@@ -536,30 +546,53 @@ class PlayState extends State
 				heart.visible = false;
 				dialogText.changeText(1, 'Fuck This Shit We\'re out', false);
 				arrayChoiceSelected = true;
+			default:
+				actPage.visible = false;
+				arrayChoiceMenuOpened = false;
+				heart.visible = false;
+				dialogText.changeText(1, 'You tried to act, but nothing happened.', false);
+				arrayChoiceSelected = true;
 		}
 	}
 
 	private function itemThing()
 	{
 		if(itemOptions.length == 0) return;
+		
 		var itemExist:Bool = false; 
+		var eatText:String = "";
+		
 		switch (itemOptions[arraySelected])
 		{
 			case 'Pie':
-				var eatText:String = 'You ate the Pie,\nyou recovered 99 HP';
 				Global.hp += 99;
-				if (Global.hp > Global.maxHp) {
-					Global.hp = Global.maxHp;
-					eatText = 'You ate the Pie,\nyour HP is maxed';
-				}
-				hpInfo.text = '${Global.hp} / ${Global.maxHp}';
-				itemPage.visible = false;
-				arrayChoiceMenuOpened = false;
-				heart.visible = false;
-				dialogText.changeText(1, eatText, false);
-				arrayChoiceSelected = true;
+				eatText = 'You ate the Pie.\nYou recovered 99 HP.';
+				itemExist = true;
+			case 'SnowPiece':
+				Global.hp += 15;
+				eatText = 'You ate the SnowPiece.\nYou recovered 45 HP.';
+				itemExist = true;
+			case 'I. Noodles':
+				Global.hp += 20;
+				eatText = 'You ate the Instant Noodles.\nYou recovered 12 HP.';
+				itemExist = true;
+			default:
+				eatText = 'You used the ' + itemOptions[arraySelected] + '.\nNothing happened.';
 				itemExist = true;
 		}
+
+		if (Global.hp > Global.maxHp) {
+			Global.hp = Global.maxHp;
+			eatText += '\nYour HP is maxed.';
+		}
+		
+		hpInfo.text = '${Global.hp} / ${Global.maxHp}';
+		itemPage.visible = false;
+		arrayChoiceMenuOpened = false;
+		heart.visible = false;
+		dialogText.changeText(1, eatText, false);
+		arrayChoiceSelected = true;
+
 		if (itemExist) {
 			itemOptions.remove(itemOptions[arraySelected]); 
 			itemPage.updateMenuItems(itemOptions); 
@@ -635,6 +668,17 @@ class PlayState extends State
 	function startAttack() {
 		scripts.call("onStartAttack");
 		attackPassed++;
+
+		if (activeAttacks.length == 0) {
+			trace("No attacks spawned by script! Spawning test attack for GameOver testing.");
+			var testBone:Attack = new Attack("bone_normal", 300, 400, 1);
+			testBone.color = FlxColor.WHITE;
+			testBone.cameras = [camGame];
+			add(testBone);
+			activeAttacks.push(testBone);
+			FlxTween.tween(testBone, {x: 100}, 2.0);
+		}
+
 		new FlxTimer().start(5.0, function(tmr:FlxTimer) {
 			if(isDanmaku && activeAttacks.length == 0) {
 				trace("Script Timeout: Forcing Player Turn");
