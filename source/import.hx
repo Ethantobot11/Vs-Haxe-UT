@@ -6,8 +6,8 @@ import backends.*;
 import scripting.HScript;
 
 #if sys
-import UT.UTFile as File;
-import UT.UTFileSystem as FileSystem;
+import ut.UTFile as File;
+import ut.UTFileSystem as FileSystem;
 import sys.FileStat;
 import sys.io.FileInput;
 import sys.io.FileOutput;

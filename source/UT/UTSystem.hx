@@ -1,4 +1,4 @@
-package funk;
+package ut;
 
 import openfl.Assets;
 import mobile.StorageUtil;
