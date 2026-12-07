@@ -13,7 +13,7 @@ import flixel.util.FlxTimer;
 import states.PlayState;
 import states.TitleState;
 
-class GameOverSubState extends FlxSubState
+class GameOverSubState extends SubState
 {
     var camOver:FlxCamera;
     var heart:FlxSprite;
