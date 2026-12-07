@@ -53,10 +53,10 @@ class Player extends FlxSprite
         velocity.set();
         isMoving = false;
 
-        if (FlxG.keys.pressed.UP #if TOUCH_CONTROLS || OverworldState.mobilePad.buttonUp.justPressed #end) { velocity.y = -speed; playAnim('up'); isMoving = true; }
-        else if (FlxG.keys.pressed.DOWN #if TOUCH_CONTROLS || OverworldState.mobilePad.buttonDown.justPressed #end) { velocity.y = speed; playAnim('down'); isMoving = true; }
-        else if (FlxG.keys.pressed.LEFT #if TOUCH_CONTROLS || OverworldState.mobilePad.buttonLeft.justPressed #end) { velocity.x = -speed; playAnim('left'); isMoving = true; }
-        else if (FlxG.keys.pressed.RIGHT #if TOUCH_CONTROLS || OverworldState.mobilePad.buttonRight.justPressed #end) { velocity.x = speed; playAnim('right'); isMoving = true; }
+        if (FlxG.keys.pressed.UP #if TOUCH_CONTROLS || OverworldState.instance.mobilePad.buttonUp.justPressed #end) { velocity.y = -speed; playAnim('up'); isMoving = true; }
+        else if (FlxG.keys.pressed.DOWN #if TOUCH_CONTROLS || OverworldState.instance.mobilePad.buttonDown.justPressed #end) { velocity.y = speed; playAnim('down'); isMoving = true; }
+        else if (FlxG.keys.pressed.LEFT #if TOUCH_CONTROLS || OverworldState.instance.mobilePad.buttonLeft.justPressed #end) { velocity.x = -speed; playAnim('left'); isMoving = true; }
+        else if (FlxG.keys.pressed.RIGHT #if TOUCH_CONTROLS || OverworldState.instance.mobilePad.buttonRight.justPressed #end) { velocity.x = speed; playAnim('right'); isMoving = true; }
 
         if (isMoving)
         {
