@@ -2,6 +2,8 @@ package backends;
 
 import flixel.FlxSprite;
 import flixel.FlxG;
+import states.OverworldState;
+
 class Player extends FlxSprite
 {
     public var speed:Float = 100;
