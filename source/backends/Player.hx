@@ -3,6 +3,7 @@ package backends;
 import flixel.FlxSprite;
 import flixel.FlxG;
 
+using backends.State;
 class Player extends FlxSprite
 {
     public var speed:Float = 100;
