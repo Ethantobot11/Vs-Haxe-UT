@@ -17,6 +17,10 @@ class Player extends FlxSprite
     var walkCycle:Array<Int> = [0, 1, 2, 3];
     var walkIndex:Int = 0;
 
+    #if TOUCH_CONTROLS
+	//public var mobilePad:MobilePad;
+	#end
+
     public function new(x:Float, y:Float)
     {
         super(x, y);
