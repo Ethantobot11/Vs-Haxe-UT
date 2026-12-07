@@ -40,6 +40,11 @@ class GameOverSubState extends FlxSubState
         heart.visible = true;
         heart.screenCenter();
         PlayState.instance.camGame.visible = false;
+
+        #if TOUCH_CONTROLS
+		addMobilePad('LEFT_RIGHT', 'A');
+		addMobilePadCamera();
+		#end
         new FlxTimer().start(0.5, (tmr:FlxTimer) ->
         {
             FlxG.sound.music.stop();
