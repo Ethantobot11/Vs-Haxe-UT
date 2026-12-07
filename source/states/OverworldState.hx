@@ -12,10 +12,14 @@ class OverworldState extends State
 {
     var player:Player;
     var bg:FlxSprite;
+	public static var instance:OverworldState;
 
     override public function create()
     {
         super.create();
+
+		instance = this;
+		
         bg = new FlxSprite(0, 0, Paths.background('firstroom')); 
         bg.scrollFactor.set();
         add(bg);
