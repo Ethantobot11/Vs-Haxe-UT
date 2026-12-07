@@ -153,13 +153,13 @@ class GameOverSubState extends FlxSubState
 
         if (menuReady)
         {
-            if (FlxG.keys.justPressed.LEFT || FlxG.keys.justPressed.RIGHT)
+            if (FlxG.keys.justPressed.LEFT #if TOUCH_CONTROLS || mobilePad.buttonLeft.justPressed #end || FlxG.keys.justPressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonRight.justPressed #end)
             {
                 selected = selected == 0 ? 1 : 0;
                 FlxG.sound.play(Paths.sound('menumove'));
                 updateSelection();
             }
-            else if (FlxG.keys.justPressed.Z)
+            else if (FlxG.keys.justPressed.Z #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end)
             {
                 FlxG.sound.play(Paths.sound('menuconfirm'));
                 if (selected == 0)
