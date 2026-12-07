@@ -118,7 +118,7 @@ class GameOverSubState extends SubState
         determinedText.text = '';
         determinedText.alpha = 1;
 
-        soul = new FlxSprite(0, 0, Paths.sprite('heart'));
+        soul = new FlxSprite(0, -400, Paths.sprite('heart'));
         soul.color = FlxColor.RED;
         soul.scrollFactor.set();
         soul.cameras = [camOver];
