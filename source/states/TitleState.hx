@@ -2,6 +2,7 @@ package states;
 
 import backends.Paths;
 import backends.State;
+import states.MainMenuState;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.text.FlxText;
@@ -55,7 +56,8 @@ class TitleState extends State
 	override public function update(elapsed:Float)
 	{
 		if ((FlxG.keys.justPressed.Z #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end) && titleText.alpha == 1)
-			FlxG.switchState(new OverworldState());
+			//FlxG.switchState(new OverworldState());
+			FlxG.switchState(new MainMenuState());
 		else if (FlxG.keys.justPressed.F)
 			FlxG.fullscreen = !FlxG.fullscreen;
 

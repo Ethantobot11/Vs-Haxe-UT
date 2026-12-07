@@ -13,7 +13,7 @@ import flixel.util.FlxTimer;
 import states.PlayState;
 import states.TitleState;
 
-class GameOverSubState extends FlxSubState
+class GameOverSubState extends SubState
 {
     var camOver:FlxCamera;
     var heart:FlxSprite;
@@ -40,6 +40,11 @@ class GameOverSubState extends FlxSubState
         heart.visible = true;
         heart.screenCenter();
         PlayState.instance.camGame.visible = false;
+
+        #if TOUCH_CONTROLS
+		addMobilePad('LEFT_RIGHT', 'A');
+		addMobilePadCamera();
+		#end
         new FlxTimer().start(0.5, (tmr:FlxTimer) ->
         {
             FlxG.sound.music.stop();
@@ -113,7 +118,7 @@ class GameOverSubState extends FlxSubState
         determinedText.text = '';
         determinedText.alpha = 1;
 
-        soul = new FlxSprite(0, 0, Paths.sprite('heart'));
+        soul = new FlxSprite(0, -400, Paths.sprite('heart'));
         soul.color = FlxColor.RED;
         soul.scrollFactor.set();
         soul.cameras = [camOver];
@@ -153,13 +158,13 @@ class GameOverSubState extends FlxSubState
 
         if (menuReady)
         {
-            if (FlxG.keys.justPressed.LEFT || FlxG.keys.justPressed.RIGHT)
+            if (FlxG.keys.justPressed.LEFT #if TOUCH_CONTROLS || mobilePad.buttonLeft.justPressed #end || FlxG.keys.justPressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonRight.justPressed #end)
             {
                 selected = selected == 0 ? 1 : 0;
                 FlxG.sound.play(Paths.sound('menumove'));
                 updateSelection();
             }
-            else if (FlxG.keys.justPressed.Z)
+            else if (FlxG.keys.justPressed.Z #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end)
             {
                 FlxG.sound.play(Paths.sound('menuconfirm'));
                 if (selected == 0)

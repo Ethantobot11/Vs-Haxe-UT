@@ -13,6 +13,8 @@ class Global
 	public static var maxHp:Int = 99;
 	public static var attack:Float = 10;
 	public static var defense:Float = 10;
+	public static var playerX:Float = 0;
+	public static var playerY:Float = 0;
 	public static var gold:Int = 0;
 	public static var speed:Int = 2;
 	public static var xp:Int = 0;
@@ -20,6 +22,16 @@ class Global
 	public static var kills:Int = 0;
 	public static var items:Array<String> = ['Pie', 'SnowPiece', 'I. Noodles', 'SnowPiece'];
 	public static var flags:Array<Int> = [for (i in 0...512) 0]; // 512 flags with the value 0.
+	public static var playTime:Float = 0; // seconds
+
+	public static function formatTime():String
+	{
+		var t = Std.int(playTime);
+		var h = Std.int(t / 3600);
+		var m = Std.int((t % 3600) / 60);
+		var s = t % 60;
+		return h + ":" + (m < 10 ? "0" + m : Std.string(m)) + ":" + (s < 10 ? "0" + s : Std.string(s));
+	}
 
 	public static function save():Void
 	{
@@ -37,6 +49,7 @@ class Global
 		save.data.kills = kills;
 		save.data.items = items;
 		save.data.flags = flags;
+		save.data.playTime = playTime;
 		save.close();
 	}
 
@@ -82,6 +95,8 @@ class Global
 
 			if (save.data.flags != null)
 				flags = save.data.flags;
+			if (save.data.playTime != null)
+				playTime = save.data.playTime;
 		}
 
 		save.destroy();

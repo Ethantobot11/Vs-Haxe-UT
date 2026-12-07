@@ -85,10 +85,10 @@ class Sans extends FlxSpriteGroup
         head.loadGraphic(Paths.sprite('SansHead/' + expr + '/000'));
     }
 
-    public function sayRandom():Void
+    public function sayRandom(?callback:Void->Void):Void
     {
         var msg = lines[FlxG.random.int(0, lines.length - 1)];
-        speech.say(msg, 'blconabove', 'txt-sans');
+        speech.say(msg, 'blconabove', 'txt2', callback);
     }
 
     public function stopTalking():Void

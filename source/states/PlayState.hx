@@ -232,6 +232,13 @@ class PlayState extends State
 	{
 		super.update(elapsed);
 
+		Global.playTime += elapsed;
+
+		if (monster.speech.isTyping && (FlxG.keys.justPressed.Z #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end))
+        {
+            monster.speech.skip();
+        }
+
 		if (FlxG.keys.justPressed.H) {
 			Global.hp -= 20;
 			hpInfo.text = '${Global.hp} / ${Global.maxHp}';
@@ -415,7 +422,7 @@ class PlayState extends State
 						targetChoiceTween.cancel();
 						attackFix = false;
 						FlxG.sound.play(Paths.sound('slice'));
-						playSliceAt(monster.x + monster.width / 2, monster.y + monster.height / 2);
+						playSliceAt(monster.head.x + monster.head.width / 2, monster.head.y + monster.head.height / 2);
 						targetAttackerUnderlay.x = targetAttackerBase.x;
 						attacked = true;
 						
@@ -627,21 +634,21 @@ class PlayState extends State
 	}
 
 	public function startMonsterTurn() {
-		activeAttacks = []; 
-		monster.sayRandom();
-
-		var boxTween:FlxTween = FlxTween.tween(box, {x: 248.875, shapeWidth: 135}, 0.5, {
-			onComplete: function(tween:FlxTween):Void
-			{
-				changeChoice();
-				heart.x = ((box.x - box.offset.x) + box.shapeWidth / 2) - heart.width;
-				heart.y = ((box.y - box.offset.y) + box.shapeHeight / 2) - heart.height;
-				heart.visible = true;
-				isDanmaku = true;
-				startAttack();
-			}
+		activeAttacks = [];
+		monster.sayRandom(() -> {
+			var boxTween:FlxTween = FlxTween.tween(box, {x: 248.875, shapeWidth: 135}, 0.5, {
+				onComplete: function(tween:FlxTween):Void
+				{
+					changeChoice();
+					heart.x = ((box.x - box.offset.x) + box.shapeWidth / 2) - heart.width;
+					heart.y = ((box.y - box.offset.y) + box.shapeHeight / 2) - heart.height;
+					heart.visible = true;
+					isDanmaku = true;
+					startAttack();
+				}
+			});
+			boxTween.start();
 		});
-		boxTween.start();
 	}
 
 	public function startPlayerTurn():Void {
