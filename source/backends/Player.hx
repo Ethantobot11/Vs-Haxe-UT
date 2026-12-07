@@ -2,8 +2,6 @@ package backends;
 
 import flixel.FlxSprite;
 import flixel.FlxG;
-
-using backends.State;
 class Player extends FlxSprite
 {
     public var speed:Float = 100;
@@ -16,6 +14,36 @@ class Player extends FlxSprite
     var walkFPS:Float = 6.0;
     var walkCycle:Array<Int> = [0, 1, 2, 3];
     var walkIndex:Int = 0;
+
+    #if TOUCH_CONTROLS
+	public var mobilePad:MobilePad;
+
+	public function addMobilePad(?DPad:String, ?Action:String) {
+		if (mobilePad != null)
+			removeMobilePad();
+
+		mobilePad = new MobilePad(DPad, Action);
+		add(mobilePad);
+
+		mobilePad.alpha = 0.75;
+
+		#if RESIZE_NORMAL_BUTTONS
+		mobilePad.y = 120;
+		#end
+	}
+
+	public function removeMobilePad() {
+		if (mobilePad != null)
+			remove(mobilePad);
+	}
+
+	public function addMobilePadCamera() {
+		var camcontrol = new flixel.FlxCamera();
+		camcontrol.bgColor.alpha = 0;
+		FlxG.cameras.add(camcontrol, false);
+		mobilePad.cameras = [camcontrol];
+	}
+	#end
 
     public function new(x:Float, y:Float)
     {
