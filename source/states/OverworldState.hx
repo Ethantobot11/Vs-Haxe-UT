@@ -5,6 +5,7 @@ import backends.State;
 import backends.Player;
 import backends.SavePoint;
 import backends.Global;
+import flixel.FlxCamera;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.text.FlxText;
@@ -17,30 +18,42 @@ class OverworldState extends State
     var bg:FlxSprite;
     var savePoint:SavePoint;
     var battleTrigger:FlxSprite;
+
+    var camGame:FlxCamera;
     public static var instance:OverworldState;
 
     override public function create()
     {
         super.create();
         instance = this;
+        camGame = new FlxCamera();
+        camGame.bgColor = FlxColor.BLACK;
+        FlxG.cameras.add(camGame, false);
 
         bg = new FlxSprite(0, 0, Paths.background('firstroom'));
-        bg.scrollFactor.set();
+        bg.cameras = [camGame];
         add(bg);
 
-        player = new Player(Global.playerX > 0 ? Global.playerX : FlxG.width / 2 - 300,
-                            Global.playerY > 0 ? Global.playerY : FlxG.height / 2);
+        var spawnX = Global.playerX > 0 ? Global.playerX : Std.int(bg.width / 2);
+        var spawnY = Global.playerY > 0 ? Global.playerY : Std.int(bg.height / 2);
+        player = new Player(spawnX, spawnY);
+        player.cameras = [camGame];
         add(player);
 
         savePoint = new SavePoint(200, 100);
+        savePoint.cameras = [camGame];
         add(savePoint);
 
-        battleTrigger = new FlxSprite(FlxG.width - 70, FlxG.height / 2 - 40);
+        battleTrigger = new FlxSprite(bg.width - 70, Std.int(bg.height / 2) - 40);
         battleTrigger.makeGraphic(40, 80, FlxColor.RED);
-        battleTrigger.scrollFactor.set();
+        battleTrigger.cameras = [camGame];
         add(battleTrigger);
 
-        var infoText = new FlxText(10, 10, 0, "Arrow Keys to Move\nTouch the RED block to battle\nPress ESC to Title", 16);
+        camGame.scrollTarget = player;
+        camGame.setBounds(0, 0, Std.int(bg.width), Std.int(bg.height));
+        FlxG.worldBounds.set(0, 0, Std.int(bg.width), Std.int(bg.height));
+        var infoText = new FlxText(10, 10, 0,
+            "Arrow Keys to Move\nTouch the RED block to battle\nZ near save point = save\nZ elsewhere = menu\nESC to Title", 16);
         infoText.font = Paths.font('Small');
         infoText.color = FlxColor.WHITE;
         infoText.scrollFactor.set();
