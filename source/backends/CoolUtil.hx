@@ -89,12 +89,14 @@ class CoolUtil
 		FlxG.openURL(site);
 		#end
 	}
-	public static function getSavePath(folder:String = 'KralOyuncu'):String {
+	public static function getSavePath(folder:String = 'ArkoseLabs'):String {
+		if (FlxG.stage == null) return folder;
 		@:privateAccess
 		return #if (flixel < "5.0.0") folder #else FlxG.stage.application.meta.get('company')
 			+ '/'
 			+ FlxSave.validate(FlxG.stage.application.meta.get('file')) #end;
 	}
+
 	inline public static function colorFromString(color:String):FlxColor
 	{
 		var hideChars = ~/[\t\n\r]/;

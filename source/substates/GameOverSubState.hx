@@ -2,16 +2,15 @@ package substates;
 
 import backends.Paths;
 import backends.Global;
+import backends.SubState;
 import flixel.FlxCamera;
 import flixel.FlxG;
 import flixel.FlxSprite;
-import flixel.FlxSubState;
 import flixel.text.FlxText;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
-import states.PlayState;
-import states.TitleState;
+import states.*;
 
 class GameOverSubState extends SubState
 {
@@ -152,32 +151,33 @@ class GameOverSubState extends SubState
         soul.y = optionContinue.y - soul.height - 10;
     }
 
-    override public function update(elapsed:Float)
+   override public function update(elapsed:Float)
     {
         super.update(elapsed);
 
-        if (menuReady)
+        if (!menuReady) return;
+
+        var left  = FlxG.keys.justPressed.LEFT  #if TOUCH_CONTROLS || mobilePad.buttonLeft.justPressed  #end;
+        var right = FlxG.keys.justPressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonRight.justPressed #end;
+        var z     = FlxG.keys.justPressed.Z     #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed     #end;
+
+        if (left || right)
         {
-            if (FlxG.keys.justPressed.LEFT #if TOUCH_CONTROLS || mobilePad.buttonLeft.justPressed #end || FlxG.keys.justPressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonRight.justPressed #end)
+            selected = selected == 0 ? 1 : 0;
+            FlxG.sound.play(Paths.sound('menumove'));
+            updateSelection();
+        }
+        else if (z)
+        {
+            FlxG.sound.play(Paths.sound('menuconfirm'));
+            if (selected == 0)
             {
-                selected = selected == 0 ? 1 : 0;
-                FlxG.sound.play(Paths.sound('menumove'));
-                updateSelection();
+                Global.hp = Global.maxHp;
+                FlxG.switchState(new PlayState());
             }
-            else if (FlxG.keys.justPressed.Z #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end)
+            else
             {
-                FlxG.sound.play(Paths.sound('menuconfirm'));
-                if (selected == 0)
-                {
-                    Global.hp = Global.maxHp;
-                    PlayState.instance.isDead = false;
-                    PlayState.instance.camGame.visible = true;
-                    close();
-                }
-                else
-                {
-                    FlxG.switchState(new TitleState());
-                }
+                FlxG.switchState(new MainMenuState());
             }
         }
     }

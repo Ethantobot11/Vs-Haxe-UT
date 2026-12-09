@@ -17,10 +17,6 @@ class Player extends FlxSprite
     var walkCycle:Array<Int> = [0, 1, 2, 3];
     var walkIndex:Int = 0;
 
-    #if TOUCH_CONTROLS
-	//public var mobilePad:MobilePad;
-	#end
-
     public function new(x:Float, y:Float)
     {
         super(x, y);
@@ -46,6 +42,7 @@ class Player extends FlxSprite
         if (loadedFrame == path) return;
         loadedFrame = path;
         loadGraphic(path);
+        scale.set(2, 2);
         updateHitbox();
     }
 
@@ -54,6 +51,8 @@ class Player extends FlxSprite
         super.update(elapsed);
         velocity.set();
         isMoving = false;
+
+        if (OverworldState.instance.dialogue.active) return;
 
         if (FlxG.keys.pressed.UP #if TOUCH_CONTROLS || OverworldState.instance.mobilePad.buttonUp.pressed #end) { velocity.y = -speed; setDirection('up'); isMoving = true; }
         else if (FlxG.keys.pressed.DOWN #if TOUCH_CONTROLS || OverworldState.instance.mobilePad.buttonDown.pressed #end) { velocity.y = speed; setDirection('down'); isMoving = true; }

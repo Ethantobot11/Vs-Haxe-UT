@@ -55,7 +55,8 @@ class OptionsState extends State
 
     function getSeasonMusic():String
     {
-        var month = Date.now().month;
+        var month = Date.now().getMonth();
+
         var season =
             if (month == 11 || month == 0 || month == 1) 'winter'
             else if (month >= 2 && month <= 4) 'spring'
@@ -96,7 +97,7 @@ class OptionsState extends State
         else if (FlxG.keys.justPressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonRight.justPressed #end)
         { adjustVolume(10); }
         else if (FlxG.keys.justPressed.X #if TOUCH_CONTROLS || mobilePad.buttonB.justPressed #end)
-        { FlxG.sound.play(Paths.sound('menumove')); FlxG.switchState(new MainMenuState()); }
+        { State.keepMusic = false; FlxG.sound.play(Paths.sound('menumove')); FlxG.switchState(new MainMenuState()); }
     }
 
     function toggleOption():Void

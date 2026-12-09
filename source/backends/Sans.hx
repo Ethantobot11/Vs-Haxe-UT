@@ -88,7 +88,7 @@ class Sans extends FlxSpriteGroup
     public function sayRandom(?callback:Void->Void):Void
     {
         var msg = lines[FlxG.random.int(0, lines.length - 1)];
-        speech.say(msg, 'blconabove', 'txt2', callback);
+        speech.say(msg, null, 'txt-sans', callback);
     }
 
     public function stopTalking():Void

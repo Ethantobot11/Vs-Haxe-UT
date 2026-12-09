@@ -47,7 +47,6 @@ class Main extends Sprite
 	};
 
 	public static var fpsCounter:FPS;
-
 	public function new()
 	{
 		trace("VS HAXE v" + Application.current.meta.get('version') + " is Initializing...");

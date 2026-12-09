@@ -36,6 +36,7 @@ class PlayState extends State
 	public static var instance:PlayState;
 
 	public var selected:Int = 0;
+	public var introDone:Bool = false;
 
 	final choices:Array<String> = ['Fight', 'Act', 'Item', 'Mercy'];
 
@@ -92,6 +93,11 @@ class PlayState extends State
 
 	public var curArrayMenu:String = null;
 	public var isDead:Bool = false; 
+
+	public var isBlueSoul:Bool = false;
+	var soulVelY:Float = 0;
+	final GRAVITY:Float = 1400;
+	final JUMP:Float = 480;
 
 	public var scripts:ScriptPack;
 
@@ -228,9 +234,30 @@ class PlayState extends State
 		FlxG.sound.playMusic(Paths.music('battle1'));
 	}
 
+	function triggerGameOver(dmg:Int = 0):Void
+	{
+		if (isDead) return;
+		if (dmg > 0)
+		{
+			Global.hp -= dmg;
+			if (hpInfo != null) hpInfo.text = '${Global.hp} / ${Global.maxHp}';
+		}
+		if (Global.hp > 0) return;
+
+		isDead = true;
+
+		#if TOUCH_CONTROLS
+		if (mobilePad != null) mobilePad.visible = false;
+		#end
+
+		openSubState(new GameOverSubState());
+	}
+
 	override public function update(elapsed:Float)
 	{
 		super.update(elapsed);
+
+		if (subState != null) return;
 
 		Global.playTime += elapsed;
 
@@ -244,7 +271,7 @@ class PlayState extends State
 			hpInfo.text = '${Global.hp} / ${Global.maxHp}';
 			if (Global.hp <= 0 && !isDead) {
 				isDead = true;
-				openSubState(new GameOverSubState());
+				triggerGameOver(0);
 			}
 		}
 
@@ -271,7 +298,7 @@ class PlayState extends State
 
 		if (Global.hp <= 0 && !isDead) {
 			isDead = true; 
-			openSubState(new GameOverSubState());
+			triggerGameOver(0);
 		}
 
 		if (!choiceChoiced)
@@ -444,18 +471,29 @@ class PlayState extends State
 			{
 				targetAttackerUnderlay.visible = !targetAttackerUnderlay.visible;
 			}
-			else if (isDanmaku)
+						else if (isDanmaku)
 			{
-				if (FlxG.keys.pressed.UP #if TOUCH_CONTROLS || mobilePad.buttonUp.pressed #end)
-					heart.y -= Global.speed;
-				if (FlxG.keys.pressed.DOWN #if TOUCH_CONTROLS || mobilePad.buttonDown.pressed #end)
-					heart.y += Global.speed;
-				if (FlxG.keys.pressed.LEFT #if TOUCH_CONTROLS || mobilePad.buttonLeft.pressed #end)
-					heart.x -= Global.speed;
-				if (FlxG.keys.pressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonRight.pressed #end)
-					heart.x += Global.speed;
-
-				FlxSpriteUtil.bound(heart, box.x, (box.x + box.shapeWidth), box.y, (box.y + box.shapeHeight));
+				if (isBlueSoul)
+				{
+					if (FlxG.keys.pressed.LEFT  #if TOUCH_CONTROLS || mobilePad.buttonLeft.pressed  #end) heart.x -= Global.speed;
+					if (FlxG.keys.pressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonRight.pressed #end) heart.x += Global.speed;
+					soulVelY += GRAVITY * elapsed;
+					heart.y += soulVelY;
+					var floorY = (box.y + box.shapeHeight) - heart.height - 6;
+					var onGround = heart.y >= floorY;
+					if (onGround) { heart.y = floorY; soulVelY = 0; }
+					var jump = FlxG.keys.justPressed.UP #if TOUCH_CONTROLS || mobilePad.buttonUp.justPressed #end;
+					if (jump && onGround) soulVelY = -JUMP;
+					FlxSpriteUtil.bound(heart, box.x, box.x + box.shapeWidth, box.y, box.y + box.shapeHeight);
+				}
+				else
+				{
+					if (FlxG.keys.pressed.UP    #if TOUCH_CONTROLS || mobilePad.buttonUp.pressed    #end) heart.y -= Global.speed;
+					if (FlxG.keys.pressed.DOWN  #if TOUCH_CONTROLS || mobilePad.buttonDown.pressed  #end) heart.y += Global.speed;
+					if (FlxG.keys.pressed.LEFT  #if TOUCH_CONTROLS || mobilePad.buttonLeft.pressed  #end) heart.x -= Global.speed;
+					if (FlxG.keys.pressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonRight.pressed #end) heart.x += Global.speed;
+					FlxSpriteUtil.bound(heart, box.x, box.x + box.shapeWidth, box.y, box.y + box.shapeHeight);
+				}
 			}
 		}
 
@@ -536,9 +574,10 @@ class PlayState extends State
 	public function handleOverlap(player:FlxSprite, object:FlxSprite):Void
 	{
 		if (object.visible) {
-			Global.hp -= 1;
+			Global.hp = Std.int(Math.max(0, Global.hp - 1));
 			hpInfo.text = '${Global.hp} / ${Global.maxHp}';
-			FlxG.sound.play(Paths.sound('hurtsound')); 
+			FlxG.sound.play(Paths.sound('hurtsound'));
+			if (Global.hp <= 0 && !isDead) { isDead = true; triggerGameOver(0); }
 		}
 	}
 
@@ -633,8 +672,25 @@ class PlayState extends State
 		startMonsterTurn();
 	}
 
-	public function startMonsterTurn() {
+		public function startMonsterTurn() {
 		activeAttacks = [];
+		if (!introDone)
+		{
+			introDone = true;
+			monster.speech.playIntro([
+				"it's a beautiful day outside.",
+				"birds are singing,\nflowers are blooming...",
+				"on days like these,\nkids like you..."
+			], () -> {
+				monster.speech.playIntro(["SHOULD BURN IN HELL."], () -> startNormalTurn());
+			});
+			return;
+		}
+		startNormalTurn();
+	}
+
+	function startNormalTurn()
+	{
 		monster.sayRandom(() -> {
 			var boxTween:FlxTween = FlxTween.tween(box, {x: 248.875, shapeWidth: 135}, 0.5, {
 				onComplete: function(tween:FlxTween):Void
@@ -660,6 +716,9 @@ class PlayState extends State
 		arraySelected = 0;
 		choiceChoiced = false;
 		choiceSelected = false;
+		isBlueSoul = false;
+		heart.color = FlxColor.RED;
+		soulVelY = 0;
 		
 		var boxTween:FlxTween = FlxTween.tween(box, {x: 32, shapeWidth: 570}, 0.5, {
 			onComplete: function(tween:FlxTween):Void
@@ -673,31 +732,30 @@ class PlayState extends State
 		boxTween.start();
 	}
 
-	var attackPassed:Int = 0;
-	function startAttack() {
+		var attackPassed:Int = 0;
+	var patternIndex:Int = 0; // for the test/step mode
+
+	function startAttack()
+	{
 		scripts.call("onStartAttack");
 		attackPassed++;
+		isBlueSoul = false;
+		heart.color = Global.CYAN;
 
-		if (activeAttacks.length == 0) {
-			trace("No attacks spawned by script! Spawning test attack inside the box.");
-			var testBone:Attack = new Attack("bone_normal", 100, 280, 1);
-			testBone.color = FlxColor.WHITE;
-			testBone.cameras = [camGame];
-			add(testBone);
-			activeAttacks.push(testBone);
-			FlxTween.tween(testBone, {x: 500}, 2.0, {
-				onComplete: function(t:FlxTween) {
-					activeAttacks.remove(testBone);
-					remove(testBone);
-				}
-			});
+		switch (patternIndex % 6)
+		{
+			case 0: patternHorizontalSweep();
+			case 1: patternVerticalFall();
+			case 2: patternBlueWall();
+			case 3: patternGappyRow();
+			case 4: patternBoneWall();
+			case 5: patternGasterBlast();
 		}
+		patternIndex++;
 
-		new FlxTimer().start(5.0, function(tmr:FlxTimer) {
-			if (isDanmaku) {
-				trace("Turn timeout: forcing Player Turn");
-				startPlayerTurn();
-			}
+		new FlxTimer().start(7.0, function(tmr:FlxTimer)
+		{
+			if (isDanmaku) startPlayerTurn();
 		}, 1);
 	}
 
@@ -705,13 +763,128 @@ class PlayState extends State
 		for (line in TxtReader.readTxtFile(txt))
 		{
 			var data = line.split("|");
-			if(data.length < 10) continue; // Malformed line check
+			if(data.length < 10) continue;
 			var delay = Std.parseFloat(data[0]);
 
 			new FlxTimer().start(delay, function(tmr:FlxTimer) {
 				spawnBoneAt(data);
 			});
 		}
+	}
+
+	function spawnBone(image:String, x:Float, y:Float, angle:Int, color:FlxColor, toX:Float, toY:Float, time:Float):Void
+	{
+		var bone:Attack = new Attack(image, x, y, 1);
+		bone.color = color;
+		bone.cameras = [camGame];
+		add(bone);
+		activeAttacks.push(bone);
+
+		if (bone.AttackImage.angle != angle) bone.AttackImage.angle = angle;
+		if (bone.AttackHitbox.angle != angle) bone.AttackHitbox.angle = angle;
+
+		FlxTween.tween(bone, {x: toX, y: toY}, time, {
+			onComplete: function(t:FlxTween) {
+				activeAttacks.remove(bone);
+				remove(bone, true);
+			}
+		});
+	}
+
+	function boxBounds()
+	{
+		var l = box.x + 8;
+		var r = box.x + box.shapeWidth + 8;
+		var t = box.y + 8;
+		var b = box.y + box.shapeHeight + 8;
+		return {l: l, r: r, t: t, b: b};
+	}
+
+	function patternHorizontalSweep():Void
+	{
+		var bb = boxBounds();
+		for (i in 0...3)
+			new FlxTimer().start(0.8 * i, function(t)
+				spawnBone('bone_long', bb.l - 60, bb.t + FlxG.random.float(10, bb.b - bb.t - 20), 0, FlxColor.WHITE, bb.r + 60, bb.t + FlxG.random.float(10, bb.b - bb.t - 20), 2.6), 1);
+	}
+
+	function patternVerticalFall():Void
+	{
+		var bb = boxBounds();
+		for (i in 0...4)
+			new FlxTimer().start(0.6 * i, function(t)
+			{
+				var bx = bb.l + (bb.r - bb.l) * (i / 3);
+				spawnBone('BoneV', bx, bb.t - 60, 0, FlxColor.WHITE, bx, bb.b + 60, 2.2);
+			}, 1);
+	}
+
+	function colorOf(c:String):FlxColor
+		return switch (c) { case 'BLUE': Global.CYAN; case 'ORANGE': FlxColor.ORANGE; default: FlxColor.WHITE; }
+
+	function patternBlueWall():Void
+	{
+		isBlueSoul = true; heart.color = Global.CYAN;
+		var bb = boxBounds();
+		for (i in 0...5)
+			new FlxTimer().start(0.5 * i, function(t)
+				spawnBone('bone_long', bb.l - 60, bb.t + i * ((bb.b - bb.t) / 5), 0, Global.CYAN, bb.r + 60, bb.t + i * ((bb.b - bb.t) / 5), 3.0), 1);
+	}
+
+	function patternGappyRow():Void
+	{
+		isBlueSoul = true; heart.color = Global.CYAN;
+		var bb = boxBounds();
+		var gap = FlxG.random.int(0, 4);
+		for (i in 0...5)
+		{
+			if (i == gap) continue;
+			var bx = bb.l + (bb.r - bb.l) * (i / 4);
+			new FlxTimer().start(0.25 * i, function(t)
+				spawnBone('BoneV', bx, bb.t - 60, 0, FlxColor.WHITE, bx, bb.b + 60, 2.4), 1);
+		}
+	}
+
+	function patternBoneWall():Void
+	{
+		isBlueSoul = true; heart.color = Global.CYAN;
+		var bb = boxBounds();
+		for (i in 0...8)
+			new FlxTimer().start(0.7 * i, function(t)
+				spawnBone('bone_normal', bb.l - 40, bb.b - 14, 0, FlxColor.WHITE, bb.r + 40, bb.b - 14, 2.0), 1);
+	}
+
+	function patternGasterBlast():Void
+	{
+		isBlueSoul = false; heart.color = FlxColor.RED;
+		var bb = boxBounds();
+		for (i in 0...3)
+			new FlxTimer().start(1.0 * i, function(t)
+			{
+				var gb = new GasterBlaster(bb.l + FlxG.random.float(0, bb.r - bb.l), bb.t + FlxG.random.float(0, bb.b - bb.t), heart);
+				gb.cameras = [camGame];
+				add(gb);
+			}, 1);
+	}
+
+	function patternMiniBarrage():Void
+	{
+		var bb = boxBounds();
+		for (i in 0...6)
+			new FlxTimer().start(0.4 * i, function(t)
+			{
+				var bx = FlxG.random.float(bb.l, bb.r - 16);
+				spawnBone('bone_mini', bx, bb.t - 40, 0, FlxColor.WHITE, bx, bb.b + 40, 2.0);
+			}, 1);
+	}
+
+	function patternNormalSweep():Void
+	{
+		var bb = boxBounds();
+		new FlxTimer().start(0.0, function(t)
+			spawnBone('bone_normal', bb.l - 50, bb.t + (bb.b - bb.t) * 0.3, 0, FlxColor.WHITE, bb.r + 50, bb.t + (bb.b - bb.t) * 0.3, 2.4), 1);
+		new FlxTimer().start(1.2, function(t)
+			spawnBone('bone_normal', bb.l - 50, bb.t + (bb.b - bb.t) * 0.7, 0, FlxColor.WHITE, bb.r + 50, bb.t + (bb.b - bb.t) * 0.7, 2.4), 1);
 	}
 
 	function spawnBoneAt(data:Array<Dynamic>):Void {
@@ -748,10 +921,21 @@ class PlayState extends State
 	function playSliceAt(x:Float, y:Float):Void
 	{
 		var frames:Array<String> = [];
-		for (i in 0...6)
-			frames.push(Paths.sprite('slice_o_' + i));
+		for (i in 0...6) frames.push(Paths.sprite('slice_o_' + i));
 
-		var slice = new FlxSprite(x, y, frames[0]);
+		var reverse = FlxG.random.bool(50);
+		var order:Array<Int> = [];
+		if (reverse)
+		{
+			var k = 5;
+			while (k >= 0) { order.push(k); k--; }
+		}
+		else
+		{
+			for (i in 0...6) order.push(i);
+		}
+
+		var slice = new FlxSprite(x, y, frames[order[0]]);
 		slice.scrollFactor.set();
 		slice.cameras = [camGame];
 		slice.scale.set(2, 2);
@@ -762,14 +946,9 @@ class PlayState extends State
 		new FlxTimer().start(0.1, function(tmr:FlxTimer)
 		{
 			idx++;
-			if (idx >= frames.length)
-			{
-				remove(slice);
-				tmr.cancel();
-			}
-			else
-				slice.loadGraphic(frames[idx]);
-		}, 6);
+			if (idx >= order.length) { remove(slice); tmr.cancel(); }
+			else slice.loadGraphic(frames[order[idx]]);
+		}, order.length);
 	}
 
 	inline public static function directoriesWithFile(path:String, fileToFind:String)

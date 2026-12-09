@@ -8,6 +8,8 @@ class Global
 {
 	public static var storageType:String = "EXTERNAL_DATA";
 	public static var name:String = 'CHARA';
+	public static var km:Float = 0;
+	public static inline var CYAN:FlxColor = 0x022A80;
 	public static var room:Int = 272;
 	public static var hp:Int = 99;
 	public static var maxHp:Int = 99;

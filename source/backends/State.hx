@@ -9,7 +9,7 @@ import haxe.Timer;
 class State extends FlxState
 {
 	var camOverlay:FlxCamera;
-
+	public static var keepMusic:Bool = false;
 	public var currentFPS(default, null):Int;
 
 	var overlayText:FlxText;
@@ -67,8 +67,9 @@ class State extends FlxState
 		currentTime = 0;
 		times = [];
 
-		if (FlxG.sound.music != null)
+		if (FlxG.sound.music != null && !keepMusic)
 			FlxG.sound.music.stop();
+		keepMusic = false;
 		FlxG.mouse.useSystemCursor = true;
 		FlxG.autoPause = false;
 	}

@@ -2,20 +2,17 @@ package backends;
 
 import flixel.FlxG;
 import flixel.util.FlxSave;
-import openfl.Lib;
 
 class SaveSystem
 {
-    // Save file identifier
     static var SAVE_NAME:String = 'undertale_save';
-    static var COMPANY_NAME:String = 'KralOyuncu';
+    static var COMPANY_NAME:String = 'ArkoseLabs';
 
     public static function saveGame():Void
     {
         var save:FlxSave = new FlxSave();
         save.bind(SAVE_NAME, COMPANY_NAME);
 
-        // Save all game data
         save.data.name = Global.name;
         save.data.room = Global.room;
         save.data.hp = Global.hp;
@@ -31,6 +28,7 @@ class SaveSystem
         save.data.flags = Global.flags.copy();
         save.data.playerX = Global.playerX;
         save.data.playerY = Global.playerY;
+        save.data.playTime = Global.playTime;
 
         save.flush();
         save.close();
@@ -45,7 +43,6 @@ class SaveSystem
 
         if (save.data.name != null)
         {
-            // Load all game data
             Global.name = save.data.name;
             Global.room = save.data.room;
             Global.hp = save.data.hp;
@@ -61,6 +58,7 @@ class SaveSystem
             Global.flags = save.data.flags;
             Global.playerX = save.data.playerX;
             Global.playerY = save.data.playerY;
+            Global.playTime = save.data.playTime;
 
             save.close();
             trace("Game loaded successfully!");
@@ -85,6 +83,7 @@ class SaveSystem
     {
         var save:FlxSave = new FlxSave();
         save.bind(SAVE_NAME, COMPANY_NAME);
+        save.erase();
         save.flush();
         save.close();
         trace("Save deleted!");

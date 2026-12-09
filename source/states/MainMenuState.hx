@@ -2,15 +2,14 @@ package states;
 
 import backends.Paths;
 import backends.Global;
+import backends.CoolUtil;
+import openfl.utils.Assets;
 import flixel.FlxG;
 import flixel.FlxSprite;
-import flixel.FlxState;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.util.FlxSave;
 import backends.State;
-import states.OverworldState;
-import states.NameEntryState;
 
 class MainMenuState extends State
 {
@@ -26,13 +25,23 @@ class MainMenuState extends State
     override public function create()
     {
         super.create();
+        var savePath = CoolUtil.getSavePath();
+        try {
+            var save:FlxSave = new FlxSave();
+            save.bind('file', savePath);
+            hasSave = !save.isEmpty();
+            save.destroy();
+        } catch (e:Dynamic) {
+            trace("Error checking save: " + e);
+            hasSave = false;
+        }
 
-        FlxG.sound.playMusic(Paths.music('mainmenu'));
-
-        var save:FlxSave = new FlxSave();
-        save.bind('file', 'ArkoseLabs');
-        hasSave = !save.isEmpty();
-        save.destroy();
+        try {
+            if (Assets.exists(Paths.music('mainmenu')))
+                FlxG.sound.playMusic(Paths.music('mainmenu'));
+        } catch (e:Dynamic) {
+            trace("Music failed to play (audio init error): " + e);
+        }
 
         btnContinue = new FlxText(FlxG.width * 0.2, FlxG.height * 0.4, 0, hasSave ? "CONTINUE" : "NEW GAME", 32);
         btnContinue.font = Paths.font('DTM-Mono');
@@ -56,9 +65,9 @@ class MainMenuState extends State
         add(heart);
 
         #if TOUCH_CONTROLS
-		addMobilePad("FULL", "A_B");
-		addMobilePadCamera();
-		#end
+        addMobilePad("FULL", "A_B");
+        addMobilePadCamera();
+        #end
 
         updateSelection();
     }
@@ -79,7 +88,7 @@ class MainMenuState extends State
 
             case 1:
                 heart.x = btnReset.x - heart.width - 10;
-                heart.y = btnReset.y + (btnReset.height / 2) - (heart.height / 2);
+                heart.y = btnReset.y + (btnReset.height / 2) - (btnReset.height / 2);
                 btnReset.color = FlxColor.RED;
                 lastHorizontalIndex = 1;
 
@@ -98,34 +107,36 @@ class MainMenuState extends State
         {
             if (selectedIndex == 2) selectedIndex = lastHorizontalIndex;
             updateSelection();
-            FlxG.sound.play(Paths.sound('menumove'));
+            try { FlxG.sound.play(Paths.sound('menumove')); } catch(e:Dynamic) {}
         }
         else if (FlxG.keys.justPressed.DOWN #if TOUCH_CONTROLS || mobilePad.buttonDown.justPressed #end)
         {
             if (selectedIndex != 2) selectedIndex = 2;
             updateSelection();
-            FlxG.sound.play(Paths.sound('menumove'));
+            try { FlxG.sound.play(Paths.sound('menumove')); } catch(e:Dynamic) {}
         }
         else if (FlxG.keys.justPressed.LEFT #if TOUCH_CONTROLS || mobilePad.buttonLeft.justPressed #end)
         {
             if (selectedIndex != 2) selectedIndex = 0;
             updateSelection();
-            FlxG.sound.play(Paths.sound('menumove'));
+            try { FlxG.sound.play(Paths.sound('menumove')); } catch(e:Dynamic) {}
         }
         else if (FlxG.keys.justPressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonRight.justPressed #end)
         {
             if (selectedIndex != 2) selectedIndex = 1;
             updateSelection();
-            FlxG.sound.play(Paths.sound('menumove'));
+            try { FlxG.sound.play(Paths.sound('menumove')); } catch(e:Dynamic) {}
         }
         else if (FlxG.keys.justPressed.Z #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end)
         {
-            FlxG.sound.play(Paths.sound('menuconfirm'));
+            try { FlxG.sound.play(Paths.sound('menuconfirm')); } catch(e:Dynamic) {}
+            State.keepMusic = true;     
             confirmSelection();
         }
         else if (FlxG.keys.justPressed.X #if TOUCH_CONTROLS || mobilePad.buttonB.justPressed #end)
         {
-            FlxG.sound.play(Paths.sound('menumove'));
+            try { FlxG.sound.play(Paths.sound('menumove')); } catch(e:Dynamic) {}
+            State.keepMusic = false;     
             FlxG.switchState(new TitleState());
         }
     }
@@ -138,29 +149,36 @@ class MainMenuState extends State
                 if (hasSave)
                 {
                     Global.load();
+                    State.keepMusic = true;     
                     FlxG.switchState(new OverworldState());
                 }
                 else
                 {
                     Global.hp = Global.maxHp;
                     Global.room = 272;
+                    State.keepMusic = true;
                     FlxG.switchState(new NameEntryState());
                 }
 
             case 1:
-                var save:FlxSave = new FlxSave();
-                save.bind('file', 'ArkoseLabs');
-                //save.clear();
-                save.flush();
-                save.destroy();
+                try {
+                    var savePath = CoolUtil.getSavePath();
+                    var save:FlxSave = new FlxSave();
+                    save.bind('file', savePath);
+                    save.flush();
+                    save.destroy();
+                } catch (e:Dynamic) {
+                    trace("Error clearing save: " + e);
+                }
                 
                 hasSave = false;
                 btnContinue.text = "NEW GAME";
                 selectedIndex = 0;
                 updateSelection();
-                FlxG.sound.play(Paths.sound('menuconfirm'));
+                try { FlxG.sound.play(Paths.sound('menuconfirm')); } catch(e:Dynamic) {}
 
             case 2:
+                State.keepMusic = false;
                 FlxG.switchState(new OptionsState());
         }
     }
