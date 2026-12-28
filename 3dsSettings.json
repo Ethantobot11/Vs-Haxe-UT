@@ -10,9 +10,7 @@
 			"libcwav",
 			"libncsnd"
 		],
-		"defines": [
-			"-D LUA_ALLOWED"
-		],
+		"defines": [],
 		"compileAsCIA": true,
 		"optimizations": {
 			"o2Flag": false,
@@ -21,8 +19,8 @@
 		"deleteTempFiles": true
 	},
 	"metadata": {
-		"title": "Vs-Haxe-UT",
-		"description": "Vs-Haxe-UT for Nintendo 3DS",
-		"author": "ArkoseLabs"
+		"title": "AliA Game 3DS",
+		"description": "Og Game By Ali Alafandy, 3DS Port by Ethantobot.",
+		"author": "Ali Alafandy, Ethantobot"
 	}
 }
