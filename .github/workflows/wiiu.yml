@@ -29,6 +29,15 @@ jobs:
         with:
           ref: wiiu
 
+      - name: Debug git info
+        run: |
+          echo "github.ref: ${{ github.ref }}"
+          echo "github.head_ref: ${{ github.head_ref }}"
+          git branch --show-current
+          git log --oneline -3
+          echo "=== ClientPrefs.hx line 10-15 ==="
+          sed -n '10,15p' wiiu_source/backend/ClientPrefs.hx
+
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
         with:
