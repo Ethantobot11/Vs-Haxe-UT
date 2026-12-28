@@ -26,9 +26,9 @@ jobs:
       commit_hash: ${{ steps.get_commit_hash.outputs.COMMIT_HASH }}
     steps:
       - name: Checkout 3DS branch
-        uses: actions/checkout@v4
-        with:
-          ref: refs/heads/3ds
+        run: |
+          git clone https://github.com/Ethantobot11/Vs-Haxe-UT.git .
+          git checkout 3ds
       - name: Get latest commit hash
         id: get_commit_hash
         run: |
@@ -56,7 +56,7 @@ jobs:
     steps:
       - name: Checkout 3DS branch
         run: |
-          git fetch origin 3ds:3ds
+          git clone https://github.com/Ethantobot11/Vs-Haxe-UT.git .
           git checkout 3ds
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
