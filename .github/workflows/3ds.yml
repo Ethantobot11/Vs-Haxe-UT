@@ -27,8 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@main
-      - name: Checkout 3DS branch
-        run: git checkout 3ds
+        with:
+          ref: 3ds
       - name: Get latest commit hash
         id: get_commit_hash
         run: |
@@ -56,8 +56,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@main
-      - name: Checkout 3DS branch
-        run: git checkout 3ds
+        with:
+          ref: 3ds
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
         with:
