@@ -25,10 +25,10 @@ jobs:
     outputs:
       commit_hash: ${{ steps.get_commit_hash.outputs.COMMIT_HASH }}
     steps:
-      - name: Checkout 3DS branch
+      - name: Checkout
         uses: actions/checkout@main
-        with:
-          ref: 3ds
+      - name: Checkout 3DS branch
+        run: git checkout 3ds
       - name: Get latest commit hash
         id: get_commit_hash
         run: |
@@ -54,10 +54,10 @@ jobs:
               buildFiles/*.3dsx
               buildFiles/3dsx-assets.zip
     steps:
-      - name: Checkout 3DS branch
+      - name: Checkout
         uses: actions/checkout@main
-        with:
-          ref: 3ds
+      - name: Checkout 3DS branch
+        run: git checkout 3ds
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
         with:
