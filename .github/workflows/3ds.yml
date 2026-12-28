@@ -90,7 +90,6 @@ jobs:
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
           haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
-          haxelib run haxe3ds -c -Dnx -Dno_pch
       - name: Convert Images, XMLs & Audio Files (3DS)
         run: |
           python3 convert_assets.py
