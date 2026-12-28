@@ -25,8 +25,8 @@ jobs:
     outputs:
       commit_hash: ${{ steps.get_commit_hash.outputs.COMMIT_HASH }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@main
+      - name: Checkout 3DS branch
+        uses: actions/checkout@v4
         with:
           ref: 3ds
       - name: Get latest commit hash
@@ -54,8 +54,8 @@ jobs:
               buildFiles/*.3dsx
               buildFiles/3dsx-assets.zip
     steps:
-      - name: Checkout
-        uses: actions/checkout@main
+      - name: Checkout 3DS branch
+        uses: actions/checkout@v4
         with:
           ref: 3ds
       - name: Setup Haxe
