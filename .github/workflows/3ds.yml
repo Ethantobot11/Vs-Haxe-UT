@@ -41,7 +41,7 @@ jobs:
     needs: get-commit-hash
     runs-on: ubuntu-latest
     container:
-      image: ${{ inputs.name == 'Nintendo 3DS' && 'devkitpro/devkitarm:latest' || 'devkitpro/devkitppc:latest' }}
+      image: devkitpro/devkitarm:latest
     strategy:
       matrix:
         include:
@@ -121,10 +121,8 @@ jobs:
       - name: Compile Application
         run: |
           export DEVKITPRO=/opt/devkitpro
-          export PATH=${DEVKITPRO}/tools/bin:$PATH
-          rm -rf export/obj
           export DEVKITARM=${DEVKITPRO}/devkitARM
-          export PATH=${DEVKITARM}/bin:$PATH
+          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
           export CXX=arm-none-eabi-g++
           export CC=arm-none-eabi-gcc
           export AR=arm-none-eabi-ar
