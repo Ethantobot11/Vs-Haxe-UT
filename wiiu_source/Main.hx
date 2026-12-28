@@ -17,7 +17,7 @@ class Main {
 		CrashHandler.init();
 
 		if (ClientPrefs.data == null) {
-			ClientPrefs.data = {};
+			ClientPrefs.data = new ClientPrefs();
 		}
 
 		ClientPrefs.init();
