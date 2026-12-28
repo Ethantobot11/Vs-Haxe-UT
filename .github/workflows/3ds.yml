@@ -78,6 +78,19 @@ jobs:
           pip install Pillow --break-system-packages
           sudo apt-get update && sudo apt-get install -y ffmpeg
           export PATH=/opt/devkitpro/tools/bin:$PATH
+      - name: Build and Install 3DS Audio Libraries
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=${DEVKITPRO}/devkitARM
+          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
+          export CXX=arm-none-eabi-g++
+          export CC=arm-none-eabi-gcc
+          export AR=arm-none-eabi-ar
+          export RANLIB=arm-none-eabi-ranlib
+          haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
+          haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
+          haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
+          haxelib run haxe3ds -c -Dnx -Dno_pch
       - name: Convert Images, XMLs & Audio Files (3DS)
         run: |
           python3 convert_assets.py
@@ -105,19 +118,6 @@ jobs:
           else
             echo "Banner audio format matches!"
           fi
-      - name: Build and Install 3DS Audio Libraries
-        run: |
-          export DEVKITPRO=/opt/devkitpro
-          export DEVKITARM=${DEVKITPRO}/devkitARM
-          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
-          export CXX=arm-none-eabi-g++
-          export CC=arm-none-eabi-gcc
-          export AR=arm-none-eabi-ar
-          export RANLIB=arm-none-eabi-ranlib
-          haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
-          haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
-          haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
-          haxelib run haxe3ds -c -Dnx -Dno_pch
       - name: Compile Application
         run: |
           export DEVKITPRO=/opt/devkitpro
