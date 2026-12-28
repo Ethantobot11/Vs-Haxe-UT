@@ -62,6 +62,16 @@ jobs:
         uses: krdlab/setup-haxe@master
         with:
           haxe-version: ${{ env.HAXE_VERSION }}
+      - name: Setup HXCPP 3DS
+        run: |
+          mkdir -p .haxelib
+          haxelib setup .haxelib
+          haxelib git hxcpp https://github.com/PsychEngine-report/hxcpp --quiet
+          cd .haxelib/hxcpp/git/tools/run
+          haxe compile.hxml
+          cd ../hxcpp
+          haxe compile.hxml
+          cd ../../../../
       - name: Setup Virtual Environment and Install Pillow (3DS)
         run: |
           sudo apt-get update && sudo apt-get install -y python3-pip
