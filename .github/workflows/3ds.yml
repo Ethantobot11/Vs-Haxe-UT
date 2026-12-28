@@ -17,6 +17,7 @@ permissions:
 env:
   PROJECT_NAME: Vs-Haxe-UT
   TITLE_ID: 0005000014F4E003
+  HAXE_VERSION: 4.3.6
 
 jobs:
   get-commit-hash:
@@ -24,9 +25,10 @@ jobs:
     outputs:
       commit_hash: ${{ steps.get_commit_hash.outputs.COMMIT_HASH }}
     steps:
-      - name: Check Repository
-        run: |
-          echo "GITHUB_REPOSITORY: $GITHUB_REPOSITORY"
+      - name: Checkout 3DS branch
+        uses: actions/checkout@main
+        with:
+          ref: 3ds
       - name: Get latest commit hash
         id: get_commit_hash
         run: |
@@ -37,6 +39,9 @@ jobs:
   Build-Consoles:
     name: ${{ matrix.name }}
     needs: get-commit-hash
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ inputs.name == 'Nintendo 3DS' && 'devkitpro/devkitarm:latest' || 'devkitpro/devkitppc:latest' }}
     strategy:
       matrix:
         include:
@@ -53,14 +58,91 @@ jobs:
         uses: actions/checkout@main
         with:
           ref: 3ds
-      - uses: ./.github/workflows/consoles.yml
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@master
         with:
-          name: ${{ matrix.name }}
-          os: ${{ matrix.os }}
-          buildArgs: ${{ matrix.buildArgs }}
-          artifactName: ${{ matrix.artifactName }}
-          artifactPath: ${{ matrix.artifactPath }}
-    secrets: inherit
+          haxe-version: ${{ env.HAXE_VERSION }}
+      - name: Setup Virtual Environment and Install Pillow (3DS)
+        run: |
+          sudo apt-get update && sudo apt-get install -y python3-pip
+          pip install Pillow --break-system-packages
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          export PATH=/opt/devkitpro/tools/bin:$PATH
+      - name: Convert Images, XMLs & Audio Files (3DS)
+        run: |
+          python3 convert_assets.py
+      - name: Prepare Banner Audio (3DS)
+        run: |
+          echo "=== Checking for banner audio ==="
+          ls -lh assets/resources/ || echo "resources dir not found"
+          if [ -f "assets/resources/audio_banner.wav" ]; then
+            echo "Copying audio_banner.wav to audio.wav..."
+            cp assets/resources/audio_banner.wav assets/resources/audio.wav
+          else
+            echo "Creating silent fallback..."
+            ffmpeg -y -f lavfi -i anullsrc=r=32768:cl=mono -t 3 -c:a pcm_s16le assets/resources/audio.wav
+          fi
+      - name: Verify Banner Audio Format (3DS)
+        run: |
+          ffprobe -v error -show_entries stream=sample_rate,channels,bits_per_sample,codec_name \
+            -of default=noprint_wrappers=1 assets/resources/audio.wav
+          SAMPLE_RATE=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 assets/resources/audio.wav)
+          CHANNELS=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 assets/resources/audio.wav)
+          echo "Sample rate: $SAMPLE_RATE (need 44100)"
+          echo "Channels: $CHANNELS (need 2)"
+          if [ "$SAMPLE_RATE" != "44100" ] || [ "$CHANNELS" != "2" ]; then
+            echo "::warning::Banner audio format is incorrect!"
+          else
+            echo "Banner audio format matches!"
+          fi
+      - name: Build and Install 3DS Audio Libraries
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=${DEVKITPRO}/devkitARM
+          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
+          export CXX=arm-none-eabi-g++
+          export CC=arm-none-eabi-gcc
+          export AR=arm-none-eabi-ar
+          export RANLIB=arm-none-eabi-ranlib
+          haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
+          haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
+          haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
+          haxelib run haxe3ds -c -Dnx -Dno_pch
+      - name: Compile Application
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export PATH=${DEVKITPRO}/tools/bin:$PATH
+          rm -rf export/obj
+          export DEVKITARM=${DEVKITPRO}/devkitARM
+          export PATH=${DEVKITARM}/bin:$PATH
+          export CXX=arm-none-eabi-g++
+          export CC=arm-none-eabi-gcc
+          export AR=arm-none-eabi-ar
+          export RANLIB=arm-none-eabi-ranlib
+          haxelib run haxe3ds -c -Dnx -Dno_pch
+      - name: Verify Build Output
+        run: |
+          echo "=== Checking build output ==="
+          ls -lh export/output/ 2>/dev/null || echo "No output directory"
+          ls -lh buildFiles/ 2>/dev/null || echo "No buildFiles directory"
+      - name: Archive and Upload Workspace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: workspace-debug-3ds
+          path: |
+            export/
+            buildFiles/
+          if-no-files-found: ignore
+      - name: Upload Final Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3DSBuild
+          path: |
+            buildFiles/*.cia
+            buildFiles/*.3dsx
+            buildFiles/3dsx-assets.zip
+          if-no-files-found: warn
 
   Releaser:
     needs: [get-commit-hash, Build-Consoles]
@@ -71,19 +153,15 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
       - name: Download 3DS Build
         uses: actions/download-artifact@main
         with:
-           name: 3DSBuild
-           path: buildFiles/
-
+          name: 3DSBuild
+          path: buildFiles/
       - name: Move 3DSX
         run: mv buildFiles/output.3dsx buildFiles/${{ env.PROJECT_NAME }}.3dsx
-
       - name: Move 3DS CIA
         run: mv buildFiles/output.cia buildFiles/${{ env.PROJECT_NAME }}.cia
-
       - name: Compute next build number
         id: build_number
         env:
@@ -96,7 +174,6 @@ jobs:
           while gh release view "devbuild-$NUM" >/dev/null 2>&1; do NUM=$((NUM + 1)); done
           echo "NUMBER=$NUM" >> "$GITHUB_OUTPUT"
           echo "TAG=devbuild-$NUM" >> "$GITHUB_OUTPUT"
-
       - name: Publish The Release
         uses: softprops/action-gh-release@v2
         with:
