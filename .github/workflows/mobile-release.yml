@@ -1,7 +1,10 @@
-name: Mobile + Release
-on: workflow_dispatch
+name: Mobile + Release + Consoles
 
-permissions: write-all
+on:
+  workflow_dispatch:
+
+permissions:
+  write-all
 
 env:
   PROJECT_NAME: VSHaxe
@@ -35,6 +38,7 @@ jobs:
     name: ${{ matrix.name }}
     needs: get-commit-hash
     strategy:
+      fail-fast: false
       matrix:
         include:
           - name: Windows
@@ -60,8 +64,24 @@ jobs:
         artifactName: ${{ matrix.artifactName }}
         artifactPath: ${{ matrix.artifactPath }}
 
+  build-wiiu:
+    name: Wii U
+    needs: get-commit-hash
+    uses: ./.github/workflows/wiiu.yml
+    with:
+      version: ${{ needs.get-commit-hash.outputs.commit_hash }}
+    secrets: inherit
+
+  build-3ds:
+    name: Nintendo 3DS
+    needs: get-commit-hash
+    uses: ./.github/workflows/3ds.yml
+    with:
+      version: ${{ needs.get-commit-hash.outputs.commit_hash }}
+    secrets: inherit
+
   Releaser:
-    needs: [get-commit-hash, build]
+    needs: [get-commit-hash, build, build-wiiu, build-3ds]
     runs-on: ubuntu-latest
     permissions: write-all
     steps:
@@ -75,7 +95,7 @@ jobs:
         run: |
           cd /home/runner/windowsBuild
           zip -r "/home/runner/${{ env.PROJECT_NAME }}-Windows.zip" .
-          
+
       - name: Download Android Build
         uses: actions/download-artifact@main
         with:
@@ -94,13 +114,31 @@ jobs:
       - name: Move iOS File
         run: mv ${{ github.workspace }}/${{ env.PROJECT_NAME }}.ipa /home/runner/${{ env.PROJECT_NAME }}.ipa
 
+      - name: Download Wii U Build
+        uses: actions/download-artifact@main
+        with:
+          name: WiiUBuild
+          path: /home/runner/wiiuBuild
+
+      - name: Download 3DS Build
+        uses: actions/download-artifact@main
+        with:
+          name: 3DSBuild
+          path: /home/runner/threeDSBuild
+
       - name: Publish The Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "HOTIFX 0.71 (V${{ needs.get-commit-hash.outputs.commit_hash }})"
+          name: "Vs-Haxe-UT v${{ needs.get-commit-hash.outputs.commit_hash }}"
           tag_name: "release-${{ needs.get-commit-hash.outputs.commit_hash }}"
           make_latest: true
           files: |
             /home/runner/*-Windows.zip
             /home/runner/*.ipa
             /home/runner/*.apk
+            /home/runner/wiiuBuild/*.wuhb
+            /home/runner/wiiuBuild/*-wiiu.zip
+            /home/runner/wiiuBuild/*-WUP.zip
+            /home/runner/threeDSBuild/*.cia
+            /home/runner/threeDSBuild/*.3dsx
+            /home/runner/threeDSBuild/*-assets.zip
