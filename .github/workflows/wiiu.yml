@@ -26,6 +26,16 @@ jobs:
     steps:
       - name: Checkout (wiiu branch)
         uses: actions/checkout@main
+        with:
+          ref: wiiu
+
+      - name: Debug git info
+        run: |
+          echo "github.ref: ${{ github.ref }}"
+          git branch --show-current
+          git log --oneline -3
+          echo "=== ClientPrefs.hx line 1-15 ==="
+          sed -n '1,15p' wiiu_source/backend/ClientPrefs.hx
 
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master

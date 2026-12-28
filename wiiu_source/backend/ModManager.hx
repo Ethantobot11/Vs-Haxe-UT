@@ -1,8 +1,9 @@
 package backend;
 
+import haxe.Json;
+import haxe.Reflect;
 import sys.FileSystem;
 import sys.io.File;
-import haxe.Json;
 
 using StringTools;
 
@@ -18,6 +19,8 @@ class ModManager {
 	public var external:Bool = false;
 
 	public static var mods:Array<ModManager> = [];
+
+	public function new() {}
 
 	public static function activePaths():Array<String> {
 		var out:Array<String> = [];

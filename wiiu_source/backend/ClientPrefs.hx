@@ -1,6 +1,7 @@
 package backend;
 
 import haxe.Json;
+import haxe.Reflect;
 import sys.FileSystem;
 import sys.io.File;
 
@@ -10,6 +11,8 @@ import sys.io.File;
  */
 class ClientPrefs {
 	public static var data:ClientPrefs = new ClientPrefs();
+
+	public function new() {}
 
 	public var downScroll:Bool = false;
 	public var middleScroll:Bool = false;
