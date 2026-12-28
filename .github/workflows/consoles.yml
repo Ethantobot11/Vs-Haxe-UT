@@ -18,10 +18,6 @@ on:
       artifactPath:
         required: true
         type: string
-      ref:
-        required: false
-        type: string
-        default: ${{ github.ref }}
 
 env:
   HAXE_VERSION: 4.3.6
@@ -33,11 +29,6 @@ jobs:
     container:
       image: ${{ inputs.name == 'Nintendo 3DS' && 'devkitpro/devkitarm:latest' || 'devkitpro/devkitppc:latest' }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@main
-        with:
-          ref: ${{ github.ref }}
-
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
         with:
