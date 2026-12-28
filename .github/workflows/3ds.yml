@@ -28,7 +28,7 @@ jobs:
       - name: Checkout 3DS branch
         uses: actions/checkout@v4
         with:
-          ref: 3ds
+          ref: refs/heads/3ds
       - name: Get latest commit hash
         id: get_commit_hash
         run: |
@@ -57,7 +57,7 @@ jobs:
       - name: Checkout 3DS branch
         uses: actions/checkout@v4
         with:
-          ref: 3ds
+          ref: refs/heads/3ds
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
         with:
