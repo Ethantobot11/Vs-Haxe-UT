@@ -55,9 +55,9 @@ jobs:
               buildFiles/3dsx-assets.zip
     steps:
       - name: Checkout 3DS branch
-        uses: actions/checkout@v4
-        with:
-          ref: refs/heads/3ds
+        run: |
+          git fetch origin 3ds:3ds
+          git checkout 3ds
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
         with:
