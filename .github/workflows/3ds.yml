@@ -177,6 +177,7 @@ jobs:
 
           # Build 3DSX with make (default target, no bannertool needed)
           make clean && make
+          mkdir -p ../buildFiles
           cp -r output/* ../buildFiles/
           cd ..
       - name: Verify Build Output
