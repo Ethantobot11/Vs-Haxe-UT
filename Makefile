@@ -11,7 +11,7 @@
 # All paths are relative to the export/ directory.
 #
 # Needs: haxe, hxcpp (PsychEngine-report/hxcpp), haxe3ds, libcwav, libncsnd,
-#        devkitPro (devkitARM + 3ds-dev + portlibs), bannertool, makerom
+#        devkitPro (devkitARM + 3ds-dev + portlibs), makerom
 # -----------------------------------------------------------------------------
 
 DEVKITPRO  ?= /opt/devkitpro
@@ -42,6 +42,8 @@ all: 3dsx cia
 	@echo built ... $(3DSX)
 
 # --- Installable CIA title --------------------------------------------------
+# bannertool doesn't execute in the devkitpro container, so CIA is built
+# without a banner. The banner is optional for CIA installation.
 cia: $(ELF)
 	@[ -f $(ELF) ] || { echo "ERROR: $(ELF) missing - run 'haxelib run haxe3ds -c' first"; exit 1; }
 	@if [ -f "$(BANNER)" ]; then \
@@ -52,7 +54,7 @@ cia: $(ELF)
 	fi
 	@echo built ... $(CIA)
 
-# Banner + icon (SMDH) for the CIA installable title (optional - bannertool may not work in all containers)
+# Banner + icon (SMDH) for the CIA installable title (optional - bannertool may not work)
 $(SMDH): $(ICON)
 	@bannertool makesmdh -s "$(TITLE)" -l "$(TITLE)" -p "$(AUTHOR)" -i $(ICON) -o $(SMDH) 2>/dev/null || echo "WARNING: bannertool failed, skipping SMDH"
 
@@ -60,4 +62,5 @@ $(BANNER): $(SMDH)
 	@bannertool makebnr -a $(SMDH) -o $(BANNER) 2>/dev/null || echo "WARNING: bannertool failed, skipping banner"
 
 clean:
-	rm -rf $(TARGET) $(3DSX) $(CIA) $(SMDH) $(BANNER) obj
+	rm -f $(TARGET) $(3DSX) $(CIA) $(SMDH) $(BANNER)
+	rm -rf obj

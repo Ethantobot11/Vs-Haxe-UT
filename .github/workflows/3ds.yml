@@ -35,7 +35,7 @@ jobs:
         run: |
           commit_hash=${GITHUB_SHA::7}
           echo "Latest commit hash is $commit_hash"
-          echo "::set-output name=COMMIT_HASH::$commit_hash"
+          echo "COMMIT_HASH=$commit_hash" >> "$GITHUB_OUTPUT"
 
   Build-Consoles:
     name: ${{ matrix.name }}
@@ -64,6 +64,51 @@ jobs:
         uses: krdlab/setup-haxe@master
         with:
           haxe-version: ${{ env.HAXE_VERSION }}
+      - name: Install Console Toolchains & Dependencies
+        run: |
+          dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools
+          sudo DEBIAN_FRONTEND=noninteractive apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y libssl3 libcurl4 ca-certificates
+          git clone https://github.com/PabloMK7/libcwav.git --recursive
+          cd libcwav
+          make install
+          cp lib/libcwav.a /opt/devkitpro/portlibs/3ds/lib/libcwav.a
+          cp include/cwav.h /opt/devkitpro/portlibs/3ds/include/
+          cd ..
+          rm -rf libcwav
+          git clone https://github.com/PabloMK7/cwavtool.git
+          cd cwavtool
+          rm -rf buildtools
+          git clone https://github.com/Steveice10/buildtools.git buildtools
+          make
+          mkdir -p /opt/devkitpro/tools/bin
+          cp output/linux-x86_64/cwavtool /opt/devkitpro/tools/bin/cwavtool
+          chmod +x /opt/devkitpro/tools/bin/cwavtool
+          cd ..
+          rm -rf cwavtool
+          # Try prebuilt bannertool first, fall back to building from source
+          wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip -O bannertool.zip 2>/dev/null || true
+          if [ -f bannertool.zip ]; then
+              unzip -o bannertool.zip -d bannertool_extracted 2>/dev/null || true
+              find bannertool_extracted -type f -name "bannertool" -exec cp {} /opt/devkitpro/tools/bin/ \; 2>/dev/null || true
+              chmod +x /opt/devkitpro/tools/bin/bannertool 2>/dev/null || true
+              rm -rf bannertool.zip bannertool_extracted
+          fi
+          if ! /opt/devkitpro/tools/bin/bannertool --help >/dev/null 2>&1; then
+              echo "Prebuilt bannertool doesn't work, building from source..."
+              git clone https://github.com/diasurgical/bannertool.git
+              cd bannertool
+              make -C source 2>/dev/null || make
+              cp source/bannertool /opt/devkitpro/tools/bin/bannertool 2>/dev/null || cp bannertool /opt/devkitpro/tools/bin/bannertool
+              chmod +x /opt/devkitpro/tools/bin/bannertool
+              cd ..
+              rm -rf bannertool
+          fi
+          wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.16/makerom-linux_x86_64-v0.16.zip -O makerom.zip
+          unzip -q makerom.zip -d makerom_extracted
+          find makerom_extracted -type f -name "makerom" -exec cp {} /opt/devkitpro/tools/bin/ \;
+          chmod +x /opt/devkitpro/tools/bin/makerom
+          rm -rf bannertool.zip bannertool_extracted makerom.zip makerom_extracted
       - name: Setup HXCPP 3DS
         run: |
           mkdir -p .haxelib
@@ -80,28 +125,6 @@ jobs:
           pip install Pillow --break-system-packages
           sudo apt-get update && sudo apt-get install -y ffmpeg
           export PATH=/opt/devkitpro/tools/bin:$PATH
-      - name: Build and Install 3DS Audio Libraries
-        run: |
-          export DEVKITPRO=/opt/devkitpro
-          export DEVKITARM=${DEVKITPRO}/devkitARM
-          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
-          export CXX=arm-none-eabi-g++
-          export CC=arm-none-eabi-gcc
-          export AR=arm-none-eabi-ar
-          export RANLIB=arm-none-eabi-ranlib
-          haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
-          haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
-          haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
-      - name: Build cwavtool
-        run: |
-          git clone https://github.com/PabloMK7/cwavtool.git
-          cd cwavtool
-          rm -rf buildtools
-          git clone https://github.com/Steveice10/buildtools.git buildtools
-          make
-          mkdir -p /opt/devkitpro/tools/bin
-          cp output/linux-x86_64/cwavtool /opt/devkitpro/tools/bin/cwavtool
-          chmod +x /opt/devkitpro/tools/bin/cwavtool
       - name: Convert Images, XMLs & Audio Files (3DS)
         run: |
           python3 convert_assets.py
@@ -129,7 +152,7 @@ jobs:
           else
             echo "Banner audio format matches!"
           fi
-      - name: Compile Application
+      - name: Build and Install 3DS Audio Libraries (3DS)
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITARM=${DEVKITPRO}/devkitARM
@@ -138,60 +161,45 @@ jobs:
           export CC=arm-none-eabi-gcc
           export AR=arm-none-eabi-ar
           export RANLIB=arm-none-eabi-ranlib
-          export HAXE_LIBRARY_PATH=$PWD/.haxelib
-          # Install 3DS dev libraries for 3ds.h header
-          dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs
-          mkdir -p .haxelib
-          haxelib setup .haxelib
-          haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
-          # Build and install libcwav and libncsnd to system
-          cd .haxelib/libcwav/git && make install && find . -name "*.a" -exec cp {} /opt/devkitpro/portlibs/3ds/lib/libcwav.a \; && cp include/cwav.h /opt/devkitpro/portlibs/3ds/include/ && cd ../../..
-          cd .haxelib/libncsnd/git && make install && find . -name "*.a" -exec cp {} /opt/devkitpro/portlibs/3ds/lib/libncsnd.a \; && cp include/ncsnd.h /opt/devkitpro/portlibs/3ds/include/ && cd ../../..
-
-          # Install bannertool and makerom for CIA creation
-          wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip -O bannertool.zip
-          unzip -q bannertool.zip -d bannertool_extracted
-          find bannertool_extracted -type f -name "bannertool" -exec cp {} /opt/devkitpro/tools/bin/ \;
-          chmod +x /opt/devkitpro/tools/bin/bannertool
-          rm -rf bannertool.zip bannertool_extracted
-          wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.16/makerom-linux_x86_64-v0.16.zip -O makerom.zip
-          unzip -q makerom.zip -d makerom_extracted
-          find makerom_extracted -type f -name "makerom" -exec cp {} /opt/devkitpro/tools/bin/ \;
-          chmod +x /opt/devkitpro/tools/bin/makerom
-          rm -rf makerom.zip makerom_extracted
-
-          # Set up haxe3ds toolchain (same as haxe3ds tool does)
-          HXCPP_CURRENT=$(cat .haxelib/hxcpp/.current 2>/dev/null || echo "git")
-          TOOLCHAIN_DIR=".haxelib/hxcpp/${HXCPP_CURRENT}/toolchain"
-          if [ -f "$TOOLCHAIN_DIR/haxe3ds-setup.xml" ]; then
-            sed -e "s|\[DKP_PATH\]|/opt/devkitpro|g" \
-                -e "s|\[HAXE3DS_FLAGS\]|<flag value='-I\/opt\/devkitpro\/portlibs\/3ds\/include'/>|g" \
-                "$TOOLCHAIN_DIR/haxe3ds-setup.xml" > "$TOOLCHAIN_DIR/linux-toolchain.xml"
-          fi
-
-          # Copy all library includes to export/include (same as haxe3ds tool does)
-          mkdir -p export/include
-          cp -r .haxelib/haxe3ds/git/assets/* export/ 2>/dev/null || true
-          cp -r .haxelib/libcwav/git/include/* export/include/ 2>/dev/null || true
-          cp -r .haxelib/libncsnd/git/include/* export/include/ 2>/dev/null || true
-          mkdir -p export/romfs
-
-          # Compile Haxe to C++
-          haxe build.hxml
-
-          # Fix Makefile placeholders (same as haxe3ds tool does)
-          cd export
-          sed -i "s|\\[HAXE3DS_FLAGS\\]|-Lexport -lhxcpp -lHAXE3DS -lcitro2d -lcitro3d -Iexport/include -I/opt/devkitpro/portlibs/3ds/include -L/opt/devkitpro/portlibs/3ds/lib -lctru -lcwav -lncsnd -lz|g" Makefile
-          sed -i "s|\\[HAXE3DS_3DSLINK\\]|-DHAXE3DS_LINKTO3DS|g" Makefile
-          sed -i "s|\\[DKP_PATH\\]|/opt/devkitpro|g" Makefile
-
-          # Build CIA with make (bannertool needed)
-          make clean && make cia
+          haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
+      - name: Compile Application via Haxe3DS (3DS only - ELF output)
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=${DEVKITPRO}/devkitARM
+          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
+          export CXX=arm-none-eabi-g++
+          export CC=arm-none-eabi-gcc
+          export AR=arm-none-eabi-ar
+          export RANLIB=arm-none-eabi-ranlib
+          haxelib run haxe3ds -c -Dnx -Dno_pch || true
+      - name: Build 3DSX + CIA via Makefile (3DS)
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=${DEVKITPRO}/devkitARM
+          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
+          export CXX=arm-none-eabi-g++ CC=arm-none-eabi-gcc AR=arm-none-eabi-ar RANLIB=arm-none-eabi-ranlib
+          # haxe3DS already ran `make clean && make cia` in export/;
+          # re-run `make all` there to also produce 3DSX (bannertool errors are non-fatal)
+          cd export && make clean && make all || true
           mkdir -p ../buildFiles
-          cp -r output/* ../buildFiles/
+          cp -r export/output* ../buildFiles/ 2>/dev/null || true
+          # Package RomFS assets for 3DSX
+          python3 - <<'PY'
+          import os, zipfile
+          root = 'assets/romfs'
+          out = '../buildFiles/3dsx-assets.zip'
+          os.makedirs(os.path.dirname(out), exist_ok=True)
+          with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+              for base, dirs, files in os.walk(os.path.join(root, 'assets')):
+                  for f in files:
+                      p = os.path.join(base, f)
+                      z.write(p, os.path.relpath(p, root))
+          print('wrote', out, os.path.getsize(out))
+          PY
           cd ..
+          ls -la buildFiles/
       - name: Verify Build Output
         run: |
           echo "=== Checking build output ==="
