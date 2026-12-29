@@ -183,6 +183,10 @@ jobs:
                 "$TOOLCHAIN_DIR/haxe3ds-setup.xml" > "$TOOLCHAIN_DIR/linux-toolchain.xml"
           fi
 
+          # Copy haxe3ds assets to export (same as haxe3ds tool does)
+          mkdir -p export/include
+          cp -r .haxelib/haxe3ds/git/assets/* export/ 2>/dev/null || true
+
           # Compile Haxe to C++
           haxe build.hxml
 
