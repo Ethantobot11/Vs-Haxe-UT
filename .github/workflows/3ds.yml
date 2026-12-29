@@ -167,18 +167,18 @@ jobs:
           export AR=arm-none-eabi-ar
           export RANLIB=arm-none-eabi-ranlib
           haxelib run haxe3ds -c -Dnx -Dno_pch || true
-      - name: Build 3DSX + CIA via Makefile (3DS)
+      - name: Build 3DSX alongside CIA (3DS)
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITARM=${DEVKITPRO}/devkitARM
           export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
           export CXX=arm-none-eabi-g++ CC=arm-none-eabi-gcc AR=arm-none-eabi-ar RANLIB=arm-none-eabi-ranlib
-          # haxe3DS deletes export/ after building; recreate it and re-run make
-          # to produce both 3DSX and CIA (bannertool errors are non-fatal)
+          # haxe3DS already built output.cia in export/ (compileAsCIA: true);
+          # now build output.3dsx too (Homebrew Launcher executable)
           mkdir -p export
-          cd export && make clean && make all || true
+          cd export && make 3dsx || true
           mkdir -p ../buildFiles
-          cp -r output* ../buildFiles/ 2>/dev/null || true
+          cp -r output.cia output.3dsx ../buildFiles/ 2>/dev/null || true
           # Package RomFS assets for 3DSX
           python3 - <<'PY'
           import os, zipfile
