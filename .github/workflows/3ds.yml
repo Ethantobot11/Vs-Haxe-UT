@@ -173,8 +173,8 @@ jobs:
           sed -i "s|\\[HAXE3DS_FLAGS\\]|-I/opt/devkitpro/portlibs/3ds/include -L/opt/devkitpro/portlibs/3ds/lib -lctru -lcwav -lncsnd -lz|g" Makefile
           sed -i "s|\\[DKP_PATH\\]|/opt/devkitpro|g" Makefile
 
-          # Build 3DSX with make (no bannertool needed)
-          make clean && make 3dsx
+          # Build 3DSX with make (default target, no bannertool needed)
+          make clean && make
           cp -r output/* ../buildFiles/
           cd ..
       - name: Verify Build Output
