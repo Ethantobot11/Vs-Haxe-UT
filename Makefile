@@ -62,5 +62,6 @@ $(BANNER): $(SMDH)
 	@bannertool makebnr -a $(SMDH) -o $(BANNER) 2>/dev/null || echo "WARNING: bannertool failed, skipping banner"
 
 clean:
-	rm -f $(TARGET) $(3DSX) $(CIA) $(SMDH) $(BANNER)
+	# Don't delete $(TARGET) (the ELF) - haxe3DS built it; make only packages it
+	rm -f $(3DSX) $(CIA) $(SMDH) $(BANNER)
 	rm -rf obj
