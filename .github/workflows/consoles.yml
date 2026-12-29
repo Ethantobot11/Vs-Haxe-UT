@@ -201,17 +201,18 @@ jobs:
           export RANLIB=powerpc-eabi-ranlib
           haxelib run haxe3ds -c -Dwiiu -Dno_pch -Dwiiu -Dwup
 
-      - name: Build 3DSX + CIA (3DS)
+      - name: Build 3DSX + CIA via Makefile (3DS)
         if: inputs.name == 'Nintendo 3DS'
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITARM=${DEVKITPRO}/devkitARM
           export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
           export CXX=arm-none-eabi-g++ CC=arm-none-eabi-gcc AR=arm-none-eabi-ar RANLIB=arm-none-eabi-ranlib
-          # Build both 3DSX and CIA via Makefile
-          make clean && make all || true
+          # haxe3DS already ran `make clean && make cia` in export/;
+          # re-run `make all` there to also produce 3DSX (bannertool errors are non-fatal)
+          cd export && make clean && make all || true
           mkdir -p ../buildFiles
-          cp -r export/* ../buildFiles/ 2>/dev/null || true
+          cp -r export/output* ../buildFiles/ 2>/dev/null || true
           # Package RomFS assets for 3DSX
           python3 - <<'PY'
           import os, zipfile

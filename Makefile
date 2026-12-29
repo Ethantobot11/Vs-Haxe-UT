@@ -1,14 +1,14 @@
 # -----------------------------------------------------------------------------
 # Vs-Haxe-UT - Nintendo 3DS build (Haxe3DS + hxcpp)
 #
-#   make 3dsx  -> export/output.3dsx (Homebrew Launcher executable)
-#   make cia   -> export/output.cia  (installable title)
+#   make 3dsx  -> output.3dsx (Homebrew Launcher executable)
+#   make cia   -> output.cia  (installable title)
 #   make all   -> 3dsx + cia
 #   make clean
 #
-# haxe build.hxml (run by the Haxe3DS tool or CI) compiles the game and
-# produces export/output (the linked ARM ELF). This Makefile only packages
-# that ELF into a .3dsx and/or a .cia using devkitPro's bannertool + makerom.
+# haxe3DS compiles the game and produces export/output (the linked ARM ELF),
+# then copies this Makefile to export/ and runs `make clean && make all`.
+# All paths are relative to the export/ directory.
 #
 # Needs: haxe, hxcpp (PsychEngine-report/hxcpp), haxe3ds, libcwav, libncsnd,
 #        devkitPro (devkitARM + 3ds-dev + portlibs), bannertool, makerom
@@ -18,16 +18,15 @@ DEVKITPRO  ?= /opt/devkitpro
 DEVKITARM  ?= $(DEVKITPRO)/devkitARM
 PATH := $(DEVKITARM)/bin:$(DEVKITPRO)/tools/bin:$(PATH)
 
+# When make runs from export/ (as haxe3DS does), paths are relative to export/
 TARGET := output
-BUILD  := export
+ICON   := ../resources/icon.png
+SMDH   := icon.smdh
+BANNER := banner.bnr
 
-ELF    := $(BUILD)/$(TARGET)
-ICON   := resources/icon.png
-SMDH   := $(BUILD)/icon.smdh
-BANNER := $(BUILD)/banner.bnr
-
-3DSX   := $(BUILD)/$(TARGET).3dsx
-CIA    := $(BUILD)/$(TARGET).cia
+3DSX   := $(TARGET).3dsx
+CIA    := $(TARGET).cia
+ELF    := $(TARGET)
 
 TITLE  := Vs-Haxe-UT
 AUTHOR := ArkoseLabs
@@ -38,13 +37,13 @@ all: 3dsx cia
 
 # --- Homebrew Launcher executable -------------------------------------------
 3dsx: $(ELF)
-	@[ -f $(ELF) ] || { echo "ERROR: $(ELF) missing - run 'haxe build.hxml' first"; exit 1; }
+	@[ -f $(ELF) ] || { echo "ERROR: $(ELF) missing - run 'haxelib run haxe3ds -c' first"; exit 1; }
 	makerom -f 3dsx -o $(3DSX) $(ELF) -icon $(ICON)
 	@echo built ... $(3DSX)
 
 # --- Installable CIA title --------------------------------------------------
 cia: $(ELF)
-	@[ -f $(ELF) ] || { echo "ERROR: $(ELF) missing - run 'haxe build.hxml' first"; exit 1; }
+	@[ -f $(ELF) ] || { echo "ERROR: $(ELF) missing - run 'haxelib run haxe3ds -c' first"; exit 1; }
 	@if [ -f "$(BANNER)" ]; then \
 		makerom -f cia -o $(CIA) $(ELF) -banner $(BANNER); \
 	else \
@@ -61,4 +60,4 @@ $(BANNER): $(SMDH)
 	@bannertool makebnr -a $(SMDH) -o $(BANNER) 2>/dev/null || echo "WARNING: bannertool failed, skipping banner"
 
 clean:
-	rm -rf $(BUILD)
+	rm -rf $(TARGET) $(3DSX) $(CIA) $(SMDH) $(BANNER) obj
