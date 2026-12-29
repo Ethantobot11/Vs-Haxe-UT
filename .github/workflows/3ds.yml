@@ -143,6 +143,17 @@ jobs:
           export RANLIB=arm-none-eabi-ranlib
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
+      - name: Setup HXCPP 3DS
+        run: |
+          mkdir -p .haxelib
+          haxelib setup .haxelib
+          haxelib git hxcpp https://github.com/PsychEngine-report/hxcpp --quiet
+          cd .haxelib/hxcpp/git/tools/run
+          haxe compile.hxml
+          cd ../hxcpp
+          haxe compile.hxml
+          cd ../../../../
+
       - name: Compile Application (haxe build.hxml -> ELF)
         run: |
           export DEVKITPRO=/opt/devkitpro
