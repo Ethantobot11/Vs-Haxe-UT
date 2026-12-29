@@ -138,7 +138,7 @@ jobs:
           export CC=arm-none-eabi-gcc
           export AR=arm-none-eabi-ar
           export RANLIB=arm-none-eabi-ranlib
-          haxelib run haxe3ds -c -Dnx -Dno_pch
+          haxe build.hxml
       - name: Verify Build Output
         run: |
           echo "=== Checking build output ==="
