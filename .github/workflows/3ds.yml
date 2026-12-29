@@ -86,7 +86,7 @@ jobs:
           chmod +x /opt/devkitpro/tools/bin/cwavtool
           cd ..
           rm -rf cwavtool
-          # Try prebuilt bannertool (may not execute in this container; CIA builds without banner)
+          # Try prebuilt bannertool (may not execute; CIA builds without banner)
           wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip -O bannertool.zip 2>/dev/null || true
           if [ -f bannertool.zip ]; then
               unzip -o bannertool.zip -d bannertool_extracted 2>/dev/null || true
@@ -94,24 +94,11 @@ jobs:
               chmod +x /opt/devkitpro/tools/bin/bannertool 2>/dev/null || true
               rm -rf bannertool.zip bannertool_extracted
           fi
-          if ! /opt/devkitpro/tools/bin/bannertool --help >/dev/null 2>&1; then
-              echo "WARNING: bannertool not available; CIA will be built without banner"
-          fi
           wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.16/makerom-linux_x86_64-v0.16.zip -O makerom.zip
           unzip -q makerom.zip -d makerom_extracted
           find makerom_extracted -type f -name "makerom" -exec cp {} /opt/devkitpro/tools/bin/ \;
           chmod +x /opt/devkitpro/tools/bin/makerom
           rm -rf bannertool.zip bannertool_extracted makerom.zip makerom_extracted
-      - name: Setup HXCPP 3DS
-        run: |
-          mkdir -p .haxelib
-          haxelib setup .haxelib
-          haxelib git hxcpp https://github.com/PsychEngine-report/hxcpp --quiet
-          cd .haxelib/hxcpp/git/tools/run
-          haxe compile.hxml
-          cd ../hxcpp
-          haxe compile.hxml
-          cd ../../../../
       - name: Setup Virtual Environment and Install Pillow (3DS)
         run: |
           sudo apt-get update && sudo apt-get install -y python3-pip
@@ -156,8 +143,7 @@ jobs:
           export RANLIB=arm-none-eabi-ranlib
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
-          haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
-      - name: Compile Application via Haxe3DS (3DS only - ELF output)
+      - name: Compile Application (haxe build.hxml -> ELF)
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITARM=${DEVKITPRO}/devkitARM
@@ -166,19 +152,18 @@ jobs:
           export CC=arm-none-eabi-gcc
           export AR=arm-none-eabi-ar
           export RANLIB=arm-none-eabi-ranlib
-          haxelib run haxe3ds -c -Dnx -Dno_pch || true
-      - name: Build 3DSX alongside CIA (3DS)
+          haxe build.hxml
+          ls -lh export/output 2>/dev/null || echo "No output ELF"
+      - name: Package 3DSX + CIA (Makefile)
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITARM=${DEVKITPRO}/devkitARM
           export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
           export CXX=arm-none-eabi-g++ CC=arm-none-eabi-gcc AR=arm-none-eabi-ar RANLIB=arm-none-eabi-ranlib
-          # haxe3DS already built output.cia in export/ (compileAsCIA: true);
-          # now build output.3dsx too (Homebrew Launcher executable)
-          mkdir -p export
-          cd export && make 3dsx || true
+          # Makefile paths are relative to export/; run make from there
+          cd export && make clean && make all || true
           mkdir -p ../buildFiles
-          cp -r output.cia output.3dsx ../buildFiles/ 2>/dev/null || true
+          cp -r output* ../buildFiles/ 2>/dev/null || true
           # Package RomFS assets for 3DSX
           python3 - <<'PY'
           import os, zipfile
