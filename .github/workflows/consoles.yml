@@ -43,6 +43,8 @@ jobs:
         run: |
           if [ "${{ inputs.name }}" = "Nintendo 3DS" ]; then
             dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools
+            sudo DEBIAN_FRONTEND=noninteractive apt-get update
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y libssl3 libcurl4 ca-certificates
             git clone https://github.com/PabloMK7/libcwav.git --recursive
             cd libcwav
             make install
