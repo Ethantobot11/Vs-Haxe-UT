@@ -132,17 +132,6 @@ jobs:
           else
             echo "Banner audio format matches!"
           fi
-      - name: Build and Install 3DS Audio Libraries (3DS)
-        run: |
-          export DEVKITPRO=/opt/devkitpro
-          export DEVKITARM=${DEVKITPRO}/devkitARM
-          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
-          export CXX=arm-none-eabi-g++
-          export CC=arm-none-eabi-gcc
-          export AR=arm-none-eabi-ar
-          export RANLIB=arm-none-eabi-ranlib
-          haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
-          haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
       - name: Setup HXCPP 3DS
         run: |
           mkdir -p .haxelib
@@ -153,6 +142,9 @@ jobs:
           cd ../hxcpp
           haxe compile.hxml
           cd ../../../../
+          haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
+          haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
+          haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
 
       - name: Compile Application (haxe build.hxml -> ELF)
         run: |
