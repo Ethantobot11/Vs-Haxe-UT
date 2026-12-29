@@ -170,7 +170,7 @@ jobs:
 
           # Fix Makefile placeholders (same as haxe3ds tool does)
           cd export
-          sed -i "s|\\[HAXE3DS_FLAGS\\]|-Lexport -lhxcpp -lHAXE3DS -Iexport/include -I/opt/devkitpro/portlibs/3ds/include -L/opt/devkitpro/portlibs/3ds/lib -lctru -lcwav -lncsnd -lz|g" Makefile
+          sed -i "s|\\[HAXE3DS_FLAGS\\]|-Lexport -lhxcpp -lHAXE3DS -lcitro2d -lcitro3d -Iexport/include -I/opt/devkitpro/portlibs/3ds/include -L/opt/devkitpro/portlibs/3ds/lib -lctru -lcwav -lncsnd -lz|g" Makefile
           sed -i "s|\\[HAXE3DS_3DSLINK\\]|-DHAXE3DS_LINKTO3DS|g" Makefile
           sed -i "s|\\[DKP_PATH\\]|/opt/devkitpro|g" Makefile
 
