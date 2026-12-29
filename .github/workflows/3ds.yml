@@ -139,6 +139,8 @@ jobs:
           export AR=arm-none-eabi-ar
           export RANLIB=arm-none-eabi-ranlib
           export HAXE_LIBRARY_PATH=$PWD/.haxelib
+          # Install 3DS dev libraries for 3ds.h header
+          dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs
           mkdir -p .haxelib
           haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
 
