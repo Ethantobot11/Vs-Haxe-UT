@@ -232,7 +232,13 @@ jobs:
           name: 3DSBuild
           path: buildFiles/
       - name: Move CIA
-        run: mv buildFiles/output.cia buildFiles/${{ env.PROJECT_NAME }}.cia
+        run: |
+          CIA_FILE=$(find buildFiles -name "*.cia" | head -1)
+          if [ -n "$CIA_FILE" ]; then
+            mv "$CIA_FILE" "buildFiles/${{ env.PROJECT_NAME }}.cia"
+          else
+            echo "WARNING: No .cia file found in buildFiles/"
+          fi
       - name: Compute next build number
         id: build_number
         env:
