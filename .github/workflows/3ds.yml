@@ -220,8 +220,6 @@ jobs:
           path: buildFiles/
       - name: Move 3DSX
         run: mv buildFiles/output.3dsx buildFiles/${{ env.PROJECT_NAME }}.3dsx
-      - name: Move 3DS CIA
-        run: mv buildFiles/output.cia buildFiles/${{ env.PROJECT_NAME }}.cia
       - name: Compute next build number
         id: build_number
         env:
