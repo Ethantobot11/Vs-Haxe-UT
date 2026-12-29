@@ -145,10 +145,8 @@ jobs:
           haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
-          # Create stub haxe3ds_Utils.h where hxcpp-generated Error.cpp will look for it
-          mkdir -p export/haxe3ds/applet .haxelib/haxe3ds/git
-          printf '#pragma once\n\n#include <3ds.h>\n#include <stdio.h>\n' > export/haxe3ds/applet/haxe3ds_Utils.h 2>/dev/null || true
-          printf '#pragma once\n\n#include <3ds.h>\n#include <stdio.h>\n' > .haxelib/haxe3ds/git/haxe3ds_Utils.h 2>/dev/null || true
+          # Stub out missing haxe3ds_Utils.h include in Haxe3DS Error.hx
+          find .haxelib/haxe3ds/git -name "Error.hx" -exec sed -i 's/#include "haxe3ds_Utils.h"/\/\/ stubbed out haxe3ds_Utils.h/' {} \; 2>/dev/null || true
 
       - name: Compile Application (haxe build.hxml -> ELF)
         run: |
