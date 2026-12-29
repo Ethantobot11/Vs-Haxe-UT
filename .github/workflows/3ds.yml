@@ -150,18 +150,6 @@ jobs:
           cd .haxelib/libcwav/git && make install && find . -name "*.a" -exec cp {} /opt/devkitpro/portlibs/3ds/lib/libcwav.a \; && cp include/cwav.h /opt/devkitpro/portlibs/3ds/include/ && cd ../../..
           cd .haxelib/libncsnd/git && make install && find . -name "*.a" -exec cp {} /opt/devkitpro/portlibs/3ds/lib/libncsnd.a \; && cp include/ncsnd.h /opt/devkitpro/portlibs/3ds/include/ && cd ../../..
 
-          # Install bannertool and makerom for CIA creation
-          wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip -O bannertool.zip
-          unzip -q bannertool.zip -d bannertool_extracted
-          find bannertool_extracted -type f -name "bannertool" -exec cp {} /opt/devkitpro/tools/bin/ \;
-          chmod +x /opt/devkitpro/tools/bin/bannertool
-          rm -rf bannertool.zip bannertool_extracted
-          wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.16/makerom-linux_x86_64-v0.16.zip -O makerom.zip
-          unzip -q makerom.zip -d makerom_extracted
-          find makerom_extracted -type f -name "makerom" -exec cp {} /opt/devkitpro/tools/bin/ \;
-          chmod +x /opt/devkitpro/tools/bin/makerom
-          rm -rf makerom.zip makerom_extracted
-
           # Set up haxe3ds toolchain (same as haxe3ds tool does)
           HXCPP_CURRENT=$(cat .haxelib/hxcpp/.current 2>/dev/null || echo "git")
           TOOLCHAIN_DIR=".haxelib/hxcpp/${HXCPP_CURRENT}/toolchain"
@@ -182,13 +170,11 @@ jobs:
 
           # Fix Makefile placeholders (same as haxe3ds tool does)
           cd export
-          HAXE3DS_FLAGS="-lHAXE3DS -lcitro2d -lcitro3d -lctru -lcwav -lncsnd -lhxcpp -Iexport/include -I$PWD/../.haxelib/haxe3ds/git/assets/include -I$PWD/../.haxelib/libcwav/git/include -I$PWD/../.haxelib/libncsnd/git/include -L$PWD/../.haxelib/libcwav/git/lib -L$PWD/../.haxelib/libncsnd/git/lib -L/opt/devkitpro/portlibs/3ds/lib -I/opt/devkitpro/portlibs/3ds/include -lz"
-          sed -i "s|\\[HAXE3DS_FLAGS\\]|$HAXE3DS_FLAGS|g" Makefile
-          sed -i "s|\\[HAXE3DS_3DSLINK\\]|-DHAXE3DS_LINKTO3DS|g" Makefile
+          sed -i "s|\\[HAXE3DS_FLAGS\\]|-I/opt/devkitpro/portlibs/3ds/include -L/opt/devkitpro/portlibs/3ds/lib -lctru -lcwav -lncsnd -lz|g" Makefile
           sed -i "s|\\[DKP_PATH\\]|/opt/devkitpro|g" Makefile
 
-          # Build CIA/3DSX with make
-          make clean && make cia
+          # Build 3DSX with make (no bannertool needed)
+          make clean && make 3dsx
           cp -r output/* ../buildFiles/
           cd ..
       - name: Verify Build Output

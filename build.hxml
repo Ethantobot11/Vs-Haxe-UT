@@ -15,7 +15,7 @@
 -D HXCPP_STACK_LINE
 -D static_link
 -D message.reporting=pretty
--D IS_CIA
+-D IS_3DSX
 -lib haxe3ds
 -D HAXE3DS
 -lib libcwav
