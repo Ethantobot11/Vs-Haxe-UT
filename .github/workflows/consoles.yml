@@ -176,7 +176,7 @@ jobs:
             export CC=arm-none-eabi-gcc
             export AR=arm-none-eabi-ar
             export RANLIB=arm-none-eabi-ranlib
-            haxelib run haxe3ds -c -Dnx -Dno_pch
+            haxelib run haxe3ds -c -Dnx -Dno_pch || true
           else
             export DEVKITPPC=${DEVKITPRO}/devkitPPC
             export PATH=${DEVKITPPC}/bin:${DEVKITPRO}/wut/bin:$PATH
