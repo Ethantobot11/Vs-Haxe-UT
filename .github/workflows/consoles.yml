@@ -67,9 +67,11 @@ jobs:
             cd ..
             rm -rf cwavtool
             wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip -O bannertool.zip
-            unzip -q bannertool.zip -d bannertool_extracted
-            cp bannertool_extracted/linux-x86_64/bannertool /opt/devkitpro/tools/bin/bannertool
+            unzip -o bannertool.zip -d bannertool_extracted
+            ls -lh bannertool_extracted/
+            find bannertool_extracted -type f -name "bannertool" -exec cp {} /opt/devkitpro/tools/bin/bannertool \;
             chmod +x /opt/devkitpro/tools/bin/bannertool
+            /opt/devkitpro/tools/bin/bannertool --help 2>&1 | head -5 || echo "WARNING: bannertool may not work in this container"
             wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.16/makerom-linux_x86_64-v0.16.zip -O makerom.zip
             unzip -q makerom.zip -d makerom_extracted
             find makerom_extracted -type f -name "makerom" -exec cp {} /opt/devkitpro/tools/bin/ \;
