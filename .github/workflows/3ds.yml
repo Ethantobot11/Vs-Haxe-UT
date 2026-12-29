@@ -145,6 +145,8 @@ jobs:
           haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
+          # Copy Haxe3DS Utils header to hxcpp include dir so Error.cpp can find it
+          cp source/haxe3ds_Utils.h .haxelib/hxcpp/git/include/haxe3ds_Utils.h 2>/dev/null || true
 
       - name: Compile Application (haxe build.hxml -> ELF)
         run: |

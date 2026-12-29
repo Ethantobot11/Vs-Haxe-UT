@@ -22,5 +22,4 @@
 -D LIBCWAV
 -lib libncsnd
 -D LIBNCSND
---cxx -I.haxelib/haxe3ds/git/assets/include
 -cpp export
