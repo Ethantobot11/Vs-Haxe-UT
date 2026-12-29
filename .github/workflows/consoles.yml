@@ -185,6 +185,42 @@ jobs:
             haxelib run haxe3ds -c -Dwiiu -Dno_pch -Dwiiu -Dwup
           fi
 
+      - name: Build 3DSX alongside the CIA (3DS)
+        if: inputs.name == 'Nintendo 3DS'
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=${DEVKITPRO}/devkitARM
+          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
+          export CXX=arm-none-eabi-g++ CC=arm-none-eabi-gcc AR=arm-none-eabi-ar RANLIB=arm-none-eabi-ranlib
+          # Keep the CIA that haxe3ds already built (compileAsCIA: true)
+          cp buildFiles/output.cia /tmp/output.cia 2>/dev/null || true
+          # Rebuild for 3DSX (Homebrew Launcher)
+          python3 - <<'PY'
+          import json
+          p = '3dsSettings.json'
+          with open(p) as f:
+              cfg = json.load(f)
+          cfg['settings']['compileAsCIA'] = False
+          with open(p, 'w') as f:
+              json.dump(cfg, f, indent=4)
+          PY
+          haxelib run haxe3ds -c -Dnx -Dno_pch || true
+          cp /tmp/output.cia buildFiles/output.cia 2>/dev/null || true
+          # Package the RomFS assets used by the 3DSX build
+          python3 - <<'PY'
+          import os, zipfile
+          root = 'assets/romfs'
+          out = 'buildFiles/3dsx-assets.zip'
+          os.makedirs('buildFiles', exist_ok=True)
+          with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+              for base, dirs, files in os.walk(os.path.join(root, 'assets')):
+                  for f in files:
+                      p = os.path.join(base, f)
+                      z.write(p, os.path.relpath(p, root))
+          print('wrote', out, os.path.getsize(out))
+          PY
+          ls -la buildFiles
+
       - name: Verify Build Output
         if: always()
         run: |
