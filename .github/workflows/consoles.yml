@@ -176,58 +176,48 @@ jobs:
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
           haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
-          haxelib run haxe3ds -c -Dnx -Dno_pch || true
 
-      - name: Compile Application (Unified via haxe3ds tool)
+      - name: Compile Application via Haxe3DS (3DS only - ELF output)
+        if: inputs.name == 'Nintendo 3DS'
         run: |
           export DEVKITPRO=/opt/devkitpro
-          export PATH=${DEVKITPRO}/tools/bin:$PATH
-          rm -rf export/obj
-          if [ "${{ inputs.name }}" = "Nintendo 3DS" ]; then
-            export DEVKITARM=${DEVKITPRO}/devkitARM
-            export PATH=${DEVKITARM}/bin:$PATH
-            export CXX=arm-none-eabi-g++
-            export CC=arm-none-eabi-gcc
-            export AR=arm-none-eabi-ar
-            export RANLIB=arm-none-eabi-ranlib
-            haxelib run haxe3ds -c -Dnx -Dno_pch || true
-          else
-            export DEVKITPPC=${DEVKITPRO}/devkitPPC
-            export PATH=${DEVKITPPC}/bin:${DEVKITPRO}/wut/bin:$PATH
-            export CXX=powerpc-eabi-g++
-            export CC=powerpc-eabi-gcc
-            export AR=powerpc-eabi-ar
-            export RANLIB=powerpc-eabi-ranlib
-            haxelib run haxe3ds -c -Dwiiu -Dno_pch -Dwiiu -Dwup
-          fi
+          export DEVKITARM=${DEVKITPRO}/devkitARM
+          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
+          export CXX=arm-none-eabi-g++
+          export CC=arm-none-eabi-gcc
+          export AR=arm-none-eabi-ar
+          export RANLIB=arm-none-eabi-ranlib
+          haxelib run haxe3ds -c -Dnx -Dno_pch || true
 
-      - name: Build 3DSX alongside the CIA (3DS)
+      - name: Compile Application via Haxe3DS (Wii U)
+        if: inputs.name == 'Wii U'
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITPPC=${DEVKITPRO}/devkitPPC
+          export PATH=${DEVKITPPC}/bin:${DEVKITPRO}/wut/bin:$PATH
+          export CXX=powerpc-eabi-g++
+          export CC=powerpc-eabi-gcc
+          export AR=powerpc-eabi-ar
+          export RANLIB=powerpc-eabi-ranlib
+          haxelib run haxe3ds -c -Dwiiu -Dno_pch -Dwiiu -Dwup
+
+      - name: Build 3DSX + CIA (3DS)
         if: inputs.name == 'Nintendo 3DS'
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITARM=${DEVKITPRO}/devkitARM
           export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
           export CXX=arm-none-eabi-g++ CC=arm-none-eabi-gcc AR=arm-none-eabi-ar RANLIB=arm-none-eabi-ranlib
-          # Keep the CIA that haxe3ds already built (compileAsCIA: true)
-          cp buildFiles/output.cia /tmp/output.cia 2>/dev/null || true
-          # Rebuild for 3DSX (Homebrew Launcher)
-          python3 - <<'PY'
-          import json
-          p = '3dsSettings.json'
-          with open(p) as f:
-              cfg = json.load(f)
-          cfg['settings']['compileAsCIA'] = False
-          with open(p, 'w') as f:
-              json.dump(cfg, f, indent=4)
-          PY
-          haxelib run haxe3ds -c -Dnx -Dno_pch || true
-          cp /tmp/output.cia buildFiles/output.cia 2>/dev/null || true
-          # Package the RomFS assets used by the 3DSX build
+          # Build both 3DSX and CIA via Makefile
+          make clean && make all || true
+          mkdir -p ../buildFiles
+          cp -r export/* ../buildFiles/ 2>/dev/null || true
+          # Package RomFS assets for 3DSX
           python3 - <<'PY'
           import os, zipfile
           root = 'assets/romfs'
-          out = 'buildFiles/3dsx-assets.zip'
-          os.makedirs('buildFiles', exist_ok=True)
+          out = '../buildFiles/3dsx-assets.zip'
+          os.makedirs(os.path.dirname(out), exist_ok=True)
           with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
               for base, dirs, files in os.walk(os.path.join(root, 'assets')):
                   for f in files:
@@ -235,7 +225,8 @@ jobs:
                       z.write(p, os.path.relpath(p, root))
           print('wrote', out, os.path.getsize(out))
           PY
-          ls -la buildFiles
+          cd ..
+          ls -la buildFiles/
 
       - name: Verify Build Output
         if: always()
