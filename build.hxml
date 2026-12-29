@@ -22,6 +22,4 @@
 -D LIBCWAV
 -lib libncsnd
 -D LIBNCSND
-# Haxe3DS headers (haxe3ds_Utils.h)
--I .haxelib/haxe3ds/git/assets/include
 -cpp export
