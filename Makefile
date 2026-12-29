@@ -34,7 +34,7 @@ AUTHOR := ArkoseLabs
 
 .PHONY: all cia 3dsx clean
 
-all: 3dsx
+all: 3dsx cia
 
 # --- Homebrew Launcher executable -------------------------------------------
 3dsx: $(ELF)
@@ -43,17 +43,22 @@ all: 3dsx
 	@echo built ... $(3DSX)
 
 # --- Installable CIA title --------------------------------------------------
-cia: $(ELF) $(BANNER)
+cia: $(ELF)
 	@[ -f $(ELF) ] || { echo "ERROR: $(ELF) missing - run 'haxe build.hxml' first"; exit 1; }
-	makerom -f cia -o $(CIA) $(ELF) -banner $(BANNER)
+	@if [ -f "$(BANNER)" ]; then \
+		makerom -f cia -o $(CIA) $(ELF) -banner $(BANNER); \
+	else \
+		echo "WARNING: No banner.bnr available, building CIA without banner"; \
+		makerom -f cia -o $(CIA) $(ELF); \
+	fi
 	@echo built ... $(CIA)
 
-# Banner + icon (SMDH) for the CIA installable title
+# Banner + icon (SMDH) for the CIA installable title (optional - bannertool may not work in all containers)
 $(SMDH): $(ICON)
-	bannertool makesmdh -s "$(TITLE)" -l "$(TITLE)" -p "$(AUTHOR)" -i $(ICON) -o $(SMDH)
+	@bannertool makesmdh -s "$(TITLE)" -l "$(TITLE)" -p "$(AUTHOR)" -i $(ICON) -o $(SMDH) 2>/dev/null || echo "WARNING: bannertool failed, skipping SMDH"
 
 $(BANNER): $(SMDH)
-	bannertool makebnr -a $(SMDH) -o $(BANNER)
+	@bannertool makebnr -a $(SMDH) -o $(BANNER) 2>/dev/null || echo "WARNING: bannertool failed, skipping banner"
 
 clean:
 	rm -rf $(BUILD)
