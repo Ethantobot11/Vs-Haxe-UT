@@ -177,7 +177,7 @@ jobs:
           # re-run `make all` there to also produce 3DSX (bannertool errors are non-fatal)
           cd export && make clean && make all || true
           mkdir -p ../buildFiles
-          cp -r export/output* ../buildFiles/ 2>/dev/null || true
+          cp -r output* ../buildFiles/ 2>/dev/null || true
           # Package RomFS assets for 3DSX
           python3 - <<'PY'
           import os, zipfile
