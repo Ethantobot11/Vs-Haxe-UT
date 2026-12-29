@@ -86,7 +86,7 @@ jobs:
           chmod +x /opt/devkitpro/tools/bin/cwavtool
           cd ..
           rm -rf cwavtool
-          # Try prebuilt bannertool first, fall back to building from source
+          # Try prebuilt bannertool (may not execute in this container; CIA builds without banner)
           wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip -O bannertool.zip 2>/dev/null || true
           if [ -f bannertool.zip ]; then
               unzip -o bannertool.zip -d bannertool_extracted 2>/dev/null || true
@@ -95,14 +95,7 @@ jobs:
               rm -rf bannertool.zip bannertool_extracted
           fi
           if ! /opt/devkitpro/tools/bin/bannertool --help >/dev/null 2>&1; then
-              echo "Prebuilt bannertool doesn't work, building from source..."
-              git clone https://github.com/diasurgical/bannertool.git
-              cd bannertool
-              make -C source 2>/dev/null || make
-              cp source/bannertool /opt/devkitpro/tools/bin/bannertool 2>/dev/null || cp bannertool /opt/devkitpro/tools/bin/bannertool
-              chmod +x /opt/devkitpro/tools/bin/bannertool
-              cd ..
-              rm -rf bannertool
+              echo "WARNING: bannertool not available; CIA will be built without banner"
           fi
           wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.16/makerom-linux_x86_64-v0.16.zip -O makerom.zip
           unzip -q makerom.zip -d makerom_extracted
