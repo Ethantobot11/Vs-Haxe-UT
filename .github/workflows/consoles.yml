@@ -48,10 +48,25 @@ jobs:
             make install
             cp lib/libcwav.a /opt/devkitpro/portlibs/3ds/lib/libcwav.a
             cp include/cwav.h /opt/devkitpro/portlibs/3ds/include/
-            cd .. && rm -rf libcwav
+            if [ -f "libncsnd/lib/libncsnd.a" ]; then
+                cp libncsnd/lib/libncsnd.a /opt/devkitpro/portlibs/3ds/lib/libncsnd.a
+                cp libncsnd/include/ncsnd.h /opt/devkitpro/portlibs/3ds/include/
+            fi
+            cd ..
+            rm -rf libcwav
+            git clone https://github.com/PabloMK7/cwavtool.git
+            cd cwavtool
+            rm -rf buildtools
+            git clone https://github.com/Steveice10/buildtools.git buildtools
+            make
+            mkdir -p /opt/devkitpro/tools/bin
+            cp output/linux-x86_64/cwavtool /opt/devkitpro/tools/bin/cwavtool
+            chmod +x /opt/devkitpro/tools/bin/cwavtool
+            cd ..
+            rm -rf cwavtool
             wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip -O bannertool.zip
             unzip -q bannertool.zip -d bannertool_extracted
-            find bannertool_extracted -type f -name "bannertool" -exec cp {} /opt/devkitpro/tools/bin/ \;
+            cp bannertool_extracted/linux-x86_64/bannertool /opt/devkitpro/tools/bin/bannertool
             chmod +x /opt/devkitpro/tools/bin/bannertool
             wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.16/makerom-linux_x86_64-v0.16.zip -O makerom.zip
             unzip -q makerom.zip -d makerom_extracted
