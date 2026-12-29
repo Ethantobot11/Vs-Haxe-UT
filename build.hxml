@@ -1,4 +1,5 @@
 -cp source
+-main Main
 -lib haxe3ds
 -D nx
 -D no_pch
