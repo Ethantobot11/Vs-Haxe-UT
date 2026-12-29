@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+    <name>Vs-Haxe-UT</name>
+    <coder>ArkoseLabs</coder>
+    <version>0.1</version>
+    <release_date>20261229000000</release_date>
+    <category>F</category>
+    <description>
+        Vs-Haxe-UT on Wii
+        G2X-Wii port
+    </description>
+</app>

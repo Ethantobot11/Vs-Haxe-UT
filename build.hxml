@@ -1,0 +1,24 @@
+# Vs-Haxe-UT - Wii build (G2X-Wii directly)
+# PNG+XML atlases, OGG/MP3 audio
+
+-cp source
+-cp wii_source
+-main Main
+
+-lib hxcpp
+-lib g2x
+
+# Wii
+-D wii
+-D HAXEWII
+
+# SDL2 backend (video/GX, PNG loading, audio)
+-D sdl
+-D sdl_image
+-D sdl_mixer
+
+-D HXCPP_STACK_TRACE
+-D HXCPP_STACK_LINE
+-D message.reporting=pretty
+
+-cpp export
