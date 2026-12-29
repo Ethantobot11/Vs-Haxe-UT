@@ -145,11 +145,11 @@ jobs:
           haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
-          # Create stub haxe3ds_Utils.h in haxelib include dirs so Error.cpp compiles
-          mkdir -p .haxelib/haxe3ds/git .haxelib/haxe3ds/git/haxe3ds .haxelib/hxcpp/git/include
+          # Stub out missing haxe3ds_Utils.h include in Haxe3DS Error.hx wherever it lives
+          find .haxelib -name "Error.hx" -exec sed -i 's/#include "haxe3ds_Utils.h"/\/\/ stubbed out haxe3ds_Utils.h/' {} \; 2>/dev/null || true
+          # Also create the header file in case it's needed elsewhere
+          mkdir -p .haxelib/haxe3ds/git
           printf '#pragma once\n\n#include <3ds.h>\n#include <stdio.h>\n' > .haxelib/haxe3ds/git/haxe3ds_Utils.h 2>/dev/null || true
-          printf '#pragma once\n\n#include <3ds.h>\n#include <stdio.h>\n' > .haxelib/haxe3ds/git/haxe3ds/haxe3ds_Utils.h 2>/dev/null || true
-          printf '#pragma once\n\n#include <3ds.h>\n#include <stdio.h>\n' > .haxelib/hxcpp/git/include/haxe3ds_Utils.h 2>/dev/null || true
           # Stub out missing haxe3ds_Utils.h include in Haxe3DS Error.hx
           find .haxelib/haxe3ds/git -name "Error.hx" -exec sed -i 's/#include "haxe3ds_Utils.h"/\/\/ stubbed out haxe3ds_Utils.h/' {} \; 2>/dev/null || true
 
