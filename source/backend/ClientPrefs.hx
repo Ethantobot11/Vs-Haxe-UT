@@ -13,6 +13,8 @@ import sys.io.File;
  * 3DS client preferences.
  */
 class ClientPrefs {
+	public function new() {}
+
 	public static var data:ClientPrefs = null;
 
 	public var downScroll:Bool = false;

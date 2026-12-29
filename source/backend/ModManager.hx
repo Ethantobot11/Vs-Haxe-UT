@@ -12,6 +12,8 @@ using StringTools;
  * Minimal mod manager for 3DS.
  */
 class ModManager {
+	public function new() {}
+
 	public var name:String;
 	public var path:String;
 	public var description:String;
