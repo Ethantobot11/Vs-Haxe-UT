@@ -173,8 +173,9 @@ jobs:
           export DEVKITARM=${DEVKITPRO}/devkitARM
           export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
           export CXX=arm-none-eabi-g++ CC=arm-none-eabi-gcc AR=arm-none-eabi-ar RANLIB=arm-none-eabi-ranlib
-          # haxe3DS already ran `make clean && make cia` in export/;
-          # re-run `make all` there to also produce 3DSX (bannertool errors are non-fatal)
+          # haxe3DS deletes export/ after building; recreate it and re-run make
+          # to produce both 3DSX and CIA (bannertool errors are non-fatal)
+          mkdir -p export
           cd export && make clean && make all || true
           mkdir -p ../buildFiles
           cp -r output* ../buildFiles/ 2>/dev/null || true

@@ -16,7 +16,7 @@
 			"o2Flag": false,
 			"gFlag": false
 		},
-		"deleteTempFiles": true
+		"deleteTempFiles": false
 	},
 	"metadata": {
 		"title": "Vs-Haxe-UT",
