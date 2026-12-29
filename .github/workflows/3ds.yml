@@ -146,6 +146,9 @@ jobs:
           haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
+          # Build and install libcwav and libncsnd to system
+          cd .haxelib/libcwav/git && make install && cp lib/libcwav.a /opt/devkitpro/portlibs/3ds/lib/ && cp include/cwav.h /opt/devkitpro/portlibs/3ds/include/ && cd ../../..
+          cd .haxelib/libncsnd/git && make install && cp lib/libncsnd.a /opt/devkitpro/portlibs/3ds/lib/ && cp include/ncsnd.h /opt/devkitpro/portlibs/3ds/include/ && cd ../../..
 
           # Create build.hxml (same as haxe3ds tool would generate)
           cat > build.hxml << 'HXML'
