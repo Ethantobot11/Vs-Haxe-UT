@@ -16,8 +16,8 @@
 -D static_link
 -D message.reporting=pretty
 -D IS_CIA
--lib haxe3ds
--D HAXE3DS
+# -lib haxe3ds removed: Haxe3DS applicate Error.hx references missing haxe3ds_Utils.h
+# -D HAXE3DS removed
 -lib libcwav
 -D LIBCWAV
 -lib libncsnd
