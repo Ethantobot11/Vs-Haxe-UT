@@ -13,7 +13,7 @@ import sys.io.File;
  * 3DS client preferences.
  */
 class ClientPrefs {
-	public static var data:ClientPrefs = new ClientPrefs();
+	public static var data:ClientPrefs = null;
 
 	public var downScroll:Bool = false;
 	public var middleScroll:Bool = false;
@@ -25,11 +25,14 @@ class ClientPrefs {
 	private static var path:String = "sdmc:/3ds/VsHaxeUT/prefs.json";
 
 	public static function init():Void {
+		if (data == null) data = new ClientPrefs();
 		try {
 			#if !wiiu
+			#if IS_CIA
 			if (FS.mountSaveData("sdmc", 16, 1).isFail()) {
 				trace("Failed to mount save data");
 			}
+			#end
 			#end
 
 			if (FileSystem.exists(path)) {

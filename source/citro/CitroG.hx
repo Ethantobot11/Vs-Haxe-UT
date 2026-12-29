@@ -237,7 +237,11 @@ class CitroG {
 		if (substate != null) substate.close();
 		state.destroy();
 
+		#if IS_CIA
 		if (save.flush()) FS.flushAndCommit();
+		#else
+		save.flush();
+		#end
 		FS.exit();
 
 		caches.clear();

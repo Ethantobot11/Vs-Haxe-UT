@@ -17,8 +17,7 @@ class Main
 	public static function main():Void
 	{
 		CrashHandler.init();
-		ClientPrefs.loadDefaultKeys();
-		ClientPrefs.loadPrefs();
+		ClientPrefs.init();
 
 		#if ACHIEVEMENTS_ALLOWED
 		Achievements.load();

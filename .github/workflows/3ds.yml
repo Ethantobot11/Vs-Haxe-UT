@@ -138,7 +138,10 @@ jobs:
           export CC=arm-none-eabi-gcc
           export AR=arm-none-eabi-ar
           export RANLIB=arm-none-eabi-ranlib
-          haxe build.hxml
+          mkdir -p .haxelib
+          haxelib setup .haxelib
+          haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
+          haxelib run haxe3ds -c -Dnx -Dno_pch
       - name: Verify Build Output
         run: |
           echo "=== Checking build output ==="
