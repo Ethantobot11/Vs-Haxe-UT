@@ -144,32 +144,32 @@ jobs:
 
           # Create build.hxml (same as haxe3ds tool would generate)
           cat > build.hxml << 'HXML'
--cp source
--main Main
--lib hxcpp
--D loop_unroll_max_cost=0
--D no_ssl
--D no_pch
--D nx
--D haxe3ds
--D HAXE3DS
--D MODS_ALLOWED
--D CITROENGINE
--D HAXE_OUTPUT_PART=HAXE3DS
--D HXCPP_SINGLE_THREADED_APP
--D HXCPP_STACK_TRACE
--D HXCPP_STACK_LINE
--D static_link
--D message.reporting=pretty
--lib haxe3ds
--D HAXE3DS
--lib libcwav
--D LIBCWAV
--lib libncsnd
--D LIBNCSND
--D IS_CIA
--cpp export
-HXML
+          -cp source
+          -main Main
+          -lib hxcpp
+          -D loop_unroll_max_cost=0
+          -D no_ssl
+          -D no_pch
+          -D nx
+          -D haxe3ds
+          -D HAXE3DS
+          -D MODS_ALLOWED
+          -D CITROENGINE
+          -D HAXE_OUTPUT_PART=HAXE3DS
+          -D HXCPP_SINGLE_THREADED_APP
+          -D HXCPP_STACK_TRACE
+          -D HXCPP_STACK_LINE
+          -D static_link
+          -D message.reporting=pretty
+          -lib haxe3ds
+          -D HAXE3DS
+          -lib libcwav
+          -D LIBCWAV
+          -lib libncsnd
+          -D LIBNCSND
+          -D IS_CIA
+          -cpp export
+          HXML
 
           # Set up haxe3ds toolchain (same as haxe3ds tool does)
           HXCPP_CURRENT=$(cat .haxelib/hxcpp/.current 2>/dev/null || echo "git")
