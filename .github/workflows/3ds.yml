@@ -164,6 +164,7 @@ jobs:
           cp -r .haxelib/haxe3ds/git/assets/* export/ 2>/dev/null || true
           cp -r .haxelib/libcwav/git/include/* export/include/ 2>/dev/null || true
           cp -r .haxelib/libncsnd/git/include/* export/include/ 2>/dev/null || true
+          mkdir -p export/romfs
 
           # Compile Haxe to C++
           haxe build.hxml
