@@ -34,7 +34,7 @@ AUTHOR := ArkoseLabs
 
 .PHONY: all cia 3dsx clean
 
-all: cia 3dsx
+all: 3dsx
 
 # --- Homebrew Launcher executable -------------------------------------------
 3dsx: $(ELF)
