@@ -47,6 +47,7 @@ jobs:
           mkdir -p .haxelib
           haxelib setup .haxelib
           haxelib git hxcpp https://github.com/Ethantobot11/hxcpp-wiiu --quiet
+          # Build hxcpp's own tools so the wiiu/wii toolchains are registered
           (cd .haxelib/hxcpp/git/tools/hxcpp && haxe compile.hxml)
           haxelib git g2x https://github.com/Ethantobot11/G2X-WiiU --quiet
           haxelib list
@@ -58,15 +59,16 @@ jobs:
           export PATH=${DEVKITPPC}/bin:${DEVKITPRO}/tools/bin:$PATH
           haxe build.hxml
           make wuhb
-          wget -q https://raw.githubusercontent.com/ihaveamac/nuspacker/master/NUSPacker.jar -O NUSPacker.jar
-          make wup NUSPACKER="java -jar $(pwd)/NUSPacker.jar" 2>/dev/null || true
+          wget -q https://raw.githubusercontent.com/Ethantobot11/nuspacker/master/NUSPacker.jar -O NUSPacker.jar
+          # WUP must not be silently empty: let NUSPacker errors surface.
+          make wup NUSPACKER="java -jar $(pwd)/NUSPacker.jar"
           mkdir -p wup_zip/${TITLE_ID}
           [ -d export/wup_out ] && cp export/wup_out/* wup_zip/${TITLE_ID}/ || true
-          (cd wup_zip && zip -r ../Vs-Haxe-UT-WUP.zip ${TITLE_ID}) 2>/dev/null || true
+          (cd wup_zip && zip -r ../Vs-Haxe-UT-WUP.zip ${TITLE_ID})
           cp export/Main.wuhb Vs-Haxe-UT.wuhb
           make bundle
           cp export/Vs-Haxe-UT-wiiu.zip Vs-Haxe-UT-wiiu.zip
-          ls -lh Vs-Haxe-UT.wuhb Vs-Haxe-UT-wiiu.zip
+          ls -lh Vs-Haxe-UT.wuhb Vs-Haxe-UT-wiiu.zip Vs-Haxe-UT-WUP.zip 2>/dev/null || true
 
       - name: Archive and Upload Workspace for Inspection (Wii U)
         if: always()

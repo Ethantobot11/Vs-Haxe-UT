@@ -73,7 +73,9 @@ RPX_NAME   ?= app.rpx
 WUP_DIR    := $(BUILD)/wup
 WUP_OUT    := $(BUILD)/wup_out
 
-GROUP_ID   := 0000$(shell echo $(TITLE_ID) | cut -c11-14)
+# group_id is a 4-char hex field (e.g. E002 from 0005000014F4E002),
+# do NOT pad it with a leading "0000".
+GROUP_ID   := $(shell echo $(TITLE_ID) | cut -c11-14)
 
 wup: rpx content
 	rm -rf $(WUP_DIR) $(WUP_OUT)
@@ -87,8 +89,9 @@ wup: rpx content
 	sed -e 's/@TITLE_ID@/$(TITLE_ID)/g' -e 's/@GROUP_ID@/$(GROUP_ID)/g' -e 's/@APP_NAME@/$(APP_NAME)/g' -e 's/@APP_SHORT@/$(APP_SHORT)/g' -e 's/@APP_AUTHOR@/$(APP_AUTHOR)/g' -e 's/WUP-P-VH02/WUP-P-$(shell echo $(TITLE_ID) | cut -c11-14)/g' resources/wup/meta.xml > $(WUP_DIR)/meta/meta.xml
 	sed -e 's/@TITLE_ID@/$(TITLE_ID)/g' -e 's/@GROUP_ID@/$(GROUP_ID)/g' resources/wup/app.xml > $(WUP_DIR)/code/app.xml
 	sed -e 's/@GROUP_ID@/$(GROUP_ID)/g' -e 's/@RPX_NAME@/$(RPX_NAME)/g' resources/wup/cos.xml > $(WUP_DIR)/code/cos.xml
-	$(NUSPACKER) -in $(WUP_DIR) -out $(WUP_OUT) -tID $(TITLE_ID) -encryptKeyWith $(COMMON_KEY) 2>/dev/null || true
-	@echo built ... $(WUP_OUT) (WUP optional)
+	$(NUSPACKER) -in $(WUP_DIR) -out $(WUP_OUT) -tID $(TITLE_ID) -encryptKeyWith $(COMMON_KEY)
+	python3 tools/fix_wup.py $(WUP_OUT) $(TITLE_ID) $(COMMON_KEY)
+	@echo built ... $(WUP_OUT)
 
 # ---- RPX + assets bundle for Homebrew Launcher (TimRamisu) ----
 RPX_ASSETS := $(BUILD)/rpx-assets

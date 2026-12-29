@@ -1,0 +1,22 @@
+{
+	"settings": {
+		"linkOptions": {
+			"ip": "",
+			"linkToConsole": false,
+			"openEmuIfTransferFailed": false
+		},
+		"libraries": ["hxcpp"],
+		"defines": [],
+		"compileAsWUP": true,
+		"optimizations": {
+			"gFlag": false,
+			"o2Flag": true
+		},
+		"deleteTempFiles": false
+	},
+	"metadata": {
+		"title": "Vs-Haxe-UT",
+		"description": "Vs-Haxe-UT Wii U port",
+		"author": "ArkoseLabs"
+	}
+}
