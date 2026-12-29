@@ -73,20 +73,32 @@ RPX_NAME   ?= app.rpx
 WUP_DIR    := $(BUILD)/wup
 WUP_OUT    := $(BUILD)/wup_out
 
-# group_id is a 4-char hex field (e.g. E002 from 0005000014F4E002),
-# do NOT pad it with a leading "0000".
-GROUP_ID   := $(shell echo $(TITLE_ID) | cut -c11-14)
+# group_id is a 4-byte hex field (e.g. 0000E002 from 0005000014F4E002),
+# padded with leading zeros to match length="4" in meta.xml (FNF format).
+GROUP_ID   := 0000$(shell echo $(TITLE_ID) | cut -c11-14)
+
+# Wii U meta images required by the Home Menu:
+#   iconTex.tga      128x128  32-bit BGRA  (system menu icon)
+#   bootTvTex.tga    1280x720 24-bit BGR   (TV boot screen)
+#   bootDrcTex.tga   854x480  24-bit BGR   (GamePad boot screen)
+#   bootLogoTex.tga  170x42   32-bit BGRA  (boot logo, derived from icon)
+WIIU_META  := $(WUP_DIR)/meta
 
 wup: rpx content
 	rm -rf $(WUP_DIR) $(WUP_OUT)
-	mkdir -p $(WUP_DIR)/code $(WUP_DIR)/content $(WUP_DIR)/meta
+	mkdir -p $(WUP_DIR)/code $(WUP_DIR)/content $(WIIU_META)
 	cp $(RPX) $(WUP_DIR)/code/$(RPX_NAME)
 	cp -r $(CONTENT)/* $(WUP_DIR)/content/
-	cp -f resources/wup/*.tga $(WUP_DIR)/meta/ 2>/dev/null || true
-	[ ! -f resources/wup/bootSound.btsnd ] || cp -f resources/wup/bootSound.btsnd $(WUP_DIR)/meta/
-	[ ! -f resources/wup/bootMovie.h264 ] || cp -f resources/wup/bootMovie.h264 $(WUP_DIR)/meta/
-	python3 tools/fix_wup_tga.py $(WUP_DIR)/meta 2>/dev/null || true
-	sed -e 's/@TITLE_ID@/$(TITLE_ID)/g' -e 's/@GROUP_ID@/$(GROUP_ID)/g' -e 's/@APP_NAME@/$(APP_NAME)/g' -e 's/@APP_SHORT@/$(APP_SHORT)/g' -e 's/@APP_AUTHOR@/$(APP_AUTHOR)/g' -e 's/WUP-P-VH02/WUP-P-$(shell echo $(TITLE_ID) | cut -c11-14)/g' resources/wup/meta.xml > $(WUP_DIR)/meta/meta.xml
+	# Generate Wii U channel meta images from PNG sources (FNF/DELTASHIT style)
+	[ ! -f "$(ICON)" ] || convert "$(ICON)" -resize 128x128 "$(WIIU_META)/iconTex.tga"
+	[ ! -f "$(BANNER)" ] || convert "$(BANNER)" -resize 854x480 "$(WIIU_META)/bootDrcTex.tga"
+	[ ! -f "$(BANNER)" ] || convert "$(BANNER)" -resize 1280x720 "$(WIIU_META)/bootTvTex.tga"
+	[ ! -f "$(ICON)" ] || convert "$(ICON)" -resize 170x42 "$(WIIU_META)/bootLogoTex.tga"
+	cp -f resources/wup/*.tga $(WIIU_META)/ 2>/dev/null || true
+	[ ! -f resources/wup/bootSound.btsnd ] || cp -f resources/wup/bootSound.btsnd $(WIIU_META)/
+	[ ! -f resources/wup/bootMovie.h264 ] || cp -f resources/wup/bootMovie.h264 $(WIIU_META)/
+	python3 tools/fix_wup_tga.py $(WIIU_META)
+	sed -e 's/@TITLE_ID@/$(TITLE_ID)/g' -e 's/@GROUP_ID@/$(GROUP_ID)/g' -e 's/@APP_NAME@/$(APP_NAME)/g' -e 's/@APP_SHORT@/$(APP_SHORT)/g' -e 's/@APP_AUTHOR@/$(APP_AUTHOR)/g' -e 's/WUP-P-VH02/WUP-P-$(shell echo $(TITLE_ID) | cut -c11-14)/g' resources/wup/meta.xml > $(WIIU_META)/meta.xml
 	sed -e 's/@TITLE_ID@/$(TITLE_ID)/g' -e 's/@GROUP_ID@/$(GROUP_ID)/g' resources/wup/app.xml > $(WUP_DIR)/code/app.xml
 	sed -e 's/@GROUP_ID@/$(GROUP_ID)/g' -e 's/@RPX_NAME@/$(RPX_NAME)/g' resources/wup/cos.xml > $(WUP_DIR)/code/cos.xml
 	$(NUSPACKER) -in $(WUP_DIR) -out $(WUP_OUT) -tID $(TITLE_ID) -encryptKeyWith $(COMMON_KEY)
