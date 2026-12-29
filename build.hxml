@@ -22,5 +22,4 @@
 -D LIBCWAV
 -lib libncsnd
 -D LIBNCSND
--cmd cp source/haxe3ds_Utils.h .haxelib/haxe3ds/git/haxe3ds_Utils.h
 -cpp export
