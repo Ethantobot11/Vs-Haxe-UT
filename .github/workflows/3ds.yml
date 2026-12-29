@@ -183,8 +183,14 @@ jobs:
           # Compile Haxe to C++
           haxe build.hxml
 
-          # Build CIA/3DSX with make
+          # Fix Makefile placeholders (same as haxe3ds tool does)
           cd export
+          HAXE3DS_FLAGS="-lHAXE3DS -lcitro2d -lcitro3d -lctru -lcwav -lncsnd -lhxcpp -Iexport/include -I$PWD/../.haxelib/haxe3ds/git/assets/include -I$PWD/../.haxelib/libcwav/git/include -I$PWD/../.haxelib/libncsnd/git/include -L\"/opt/devkitpro/portlibs/3ds/lib\" -I\"/opt/devkitpro/portlibs/3ds/include\" -lz"
+          sed -i "s|\\[HAXE3DS_FLAGS\\]|$HAXE3DS_FLAGS|g" Makefile
+          sed -i "s|\\[HAXE3DS_3DSLINK\\]|-DHAXE3DS_LINKTO3DS|g" Makefile
+          sed -i "s|\\[DKP_PATH\\]|/opt/devkitpro|g" Makefile
+
+          # Build CIA/3DSX with make
           make clean && make cia
           cp -r output/* ../buildFiles/
           cd ..
