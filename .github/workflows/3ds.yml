@@ -177,7 +177,10 @@ jobs:
           HXCPP_CURRENT=$(cat .haxelib/hxcpp/.current 2>/dev/null || echo "git")
           TOOLCHAIN_DIR=".haxelib/hxcpp/${HXCPP_CURRENT}/toolchain"
           if [ -f "$TOOLCHAIN_DIR/haxe3ds-setup.xml" ]; then
-            cp "$TOOLCHAIN_DIR/haxe3ds-setup.xml" "$TOOLCHAIN_DIR/linux-toolchain.xml"
+            # Replace [DKP_PATH] and [HAXE3DS_FLAGS] placeholders
+            sed -e "s|\[DKP_PATH\]|/opt/devkitpro|g" \
+                -e "s|\[HAXE3DS_FLAGS\]|<flag value='-I\/opt\/devkitpro\/portlibs\/3ds\/include'/>|g" \
+                "$TOOLCHAIN_DIR/haxe3ds-setup.xml" > "$TOOLCHAIN_DIR/linux-toolchain.xml"
           fi
 
           # Compile Haxe to C++
