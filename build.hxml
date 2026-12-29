@@ -1,7 +1,6 @@
 # Vs-Haxe-UT - Wii build (G2X-Wii directly)
 # PNG+XML atlases, OGG/MP3 audio
 
--cp source
 -cp wii_source
 -main Main
 
