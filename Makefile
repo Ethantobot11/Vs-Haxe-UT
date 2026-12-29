@@ -91,8 +91,8 @@ wup: rpx content
 	cp -r $(CONTENT)/* $(WUP_DIR)/content/
 	# Generate Wii U channel meta images from PNG sources (FNF/DELTASHIT style)
 	[ ! -f "$(ICON)" ] || convert "$(ICON)" -resize 128x128 "$(WIIU_META)/iconTex.tga"
-	[ ! -f "$(BANNER)" ] || convert "$(BANNER)" -resize 854x480 "$(WIIU_META)/bootDrcTex.tga"
-	[ ! -f "$(BANNER)" ] || convert "$(BANNER)" -resize 1280x720 "$(WIIU_META)/bootTvTex.tga"
+	[ ! -f "$(BANNER)" ] || convert "$(BANNER)" -resize 854x480! "$(WIIU_META)/bootDrcTex.tga"
+	[ ! -f "$(BANNER)" ] || convert "$(BANNER)" -resize 1280x720! "$(WIIU_META)/bootTvTex.tga"
 	[ ! -f "$(ICON)" ] || convert "$(ICON)" -resize 170x42 "$(WIIU_META)/bootLogoTex.tga"
 	cp -f resources/wup/*.tga $(WIIU_META)/ 2>/dev/null || true
 	[ ! -f resources/wup/bootSound.btsnd ] || cp -f resources/wup/bootSound.btsnd $(WIIU_META)/
