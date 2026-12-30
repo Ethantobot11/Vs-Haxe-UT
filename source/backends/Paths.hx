@@ -1,6 +1,5 @@
 package backends;
 
-import backends.ModManager;
 using StringTools;
 
 /**
