@@ -1,6 +1,7 @@
 package backends;
 
 import citro.object.CitroSprite;
+import citro.object.CitroObject;
 import citro.backend.CitroColor;
 
 class SavePoint extends CitroSprite

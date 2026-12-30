@@ -10,6 +10,7 @@ import backends.Global;
 import citro.CitroG;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
+import citro.object.CitroObject;
 import citro.backend.CitroColor;
 import substates.MenuSubState;
 
