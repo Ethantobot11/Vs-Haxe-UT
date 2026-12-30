@@ -1,5 +1,6 @@
 package backends;
 
+import citro.CitroG;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
 
