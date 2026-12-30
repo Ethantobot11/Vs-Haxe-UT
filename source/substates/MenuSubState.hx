@@ -21,7 +21,7 @@ class MenuSubState extends SubState
         add(box);
 
         var txt = new CitroText(bx+14, by+14, bw-28, '', 28);
-        txt.font = Paths.font('DTM-Mono'); txt.color = CitroColor.WHITE;
+        txt.color = CitroColor.WHITE;
         txt.resetText('* NAME: ' + Global.name +
                       '\n* LV: ' + Global.lv +
                       '\n* HP: ' + Global.hp + '/' + Global.maxHp +
@@ -31,7 +31,7 @@ class MenuSubState extends SubState
         add(txt);
 
         var back = new CitroText(bx, by + bh + 8, bw, '* Press X to return', 22);
-        back.font = Paths.font('DTM-Mono'); back.color = CitroColor.WHITE;
+        back.color = CitroColor.WHITE;
         back.scrollFactor.set();
         add(back);
 

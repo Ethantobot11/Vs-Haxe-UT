@@ -47,7 +47,6 @@ class OverworldDialogue
         setupPortrait(portraitKey);
 
         text = new CitroText(textX, by + 14, Std.int(textW), '', 28);
-        text.font = Paths.font('DTM-Mono');
         text.color = citro.backend.CitroColor.WHITE;
         CitroG.state.add(text);
 

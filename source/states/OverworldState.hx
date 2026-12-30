@@ -59,7 +59,6 @@ class OverworldState extends State
 
         var infoText = new CitroText(10, 10, 0,
             "Arrows = move | Z near FLOWEY/SAVE = talk\nZ elsewhere = menu | ESC = title", 16);
-        infoText.font = Paths.font('Small');
         infoText.color = CitroColor.WHITE;
         add(infoText);
 

@@ -40,7 +40,6 @@ class ActBar
 
 	private function addOption(option:CitroText, ID:Int, ?skipTextAnim:Bool = false) {
 		var ins = PlayState.instance;
-		option.font = Paths.font('DTM-Mono');
 		option.scrollFactor.set();
 		items.add(option);
 		if (skipTextAnim) startAndSkip(option);

@@ -34,11 +34,11 @@ class OptionsState extends State
         for (i in 0...options.length)
         {
             var txt = new CitroText(CitroG.WIDTH * 0.3, startY + (i * spacing), 0, options[i], 24);
-            txt.font = Paths.font('DTM-Mono'); txt.color = CitroColor.WHITE;
+            txt.color = CitroColor.WHITE;
             add(txt); texts.push(txt);
 
             var valTxt = new CitroText(CitroG.WIDTH * 0.55, startY + (i * spacing), 0, values[i], 24);
-            valTxt.font = Paths.font('DTM-Mono'); valTxt.color = CitroColor.WHITE;
+            valTxt.color = CitroColor.WHITE;
             add(valTxt); valueTexts.push(valTxt);
         }
 

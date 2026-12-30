@@ -79,7 +79,6 @@ class GameOverSubState extends SubState
     function showDeterminedText():Void
     {
         determinedText = new CitroText(0, gameOverImg.y + gameOverImg.height + 30, CitroG.WIDTH, '', 24);
-        determinedText.font = Paths.font('DTM-Mono');
         determinedText.color = CitroColor.WHITE;
         add(determinedText);
 
@@ -112,12 +111,10 @@ class GameOverSubState extends SubState
         add(soul);
 
         optionContinue = new CitroText(0, soul.y + 60, CitroG.WIDTH / 2, 'CONTINUE', 28);
-        optionContinue.font = Paths.font('DTM-Mono');
         optionContinue.color = CitroColor.WHITE;
         add(optionContinue);
 
         optionLeave = new CitroText(CitroG.WIDTH / 2, soul.y + 60, CitroG.WIDTH / 2, 'GIVE UP', 28);
-        optionLeave.font = Paths.font('DTM-Mono');
         optionLeave.color = CitroColor.WHITE;
         add(optionLeave);
 

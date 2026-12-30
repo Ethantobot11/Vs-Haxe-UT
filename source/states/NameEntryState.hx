@@ -32,7 +32,7 @@ class NameEntryState extends State
         {
             var c = i % cols, r = Std.int(i / cols);
             var t = new CitroText(startX + c*stepX, startY + r*stepY, 0, all[i], 24);
-            t.font = Paths.font('DTM-Mono'); t.color = CitroColor.WHITE;
+            t.color = CitroColor.WHITE;
             t.scrollFactor.set(); add(t); cells.push(t);
         }
 
@@ -43,7 +43,7 @@ class NameEntryState extends State
         box.scrollFactor.set(); add(box);
 
         nameText = new CitroText(bx+14, by+20, bw-28, '* NAME: ', 28);
-        nameText.font = Paths.font('DTM-Mono'); nameText.color = CitroColor.WHITE;
+        nameText.color = CitroColor.WHITE;
         nameText.scrollFactor.set(); add(nameText);
 
         heart = new CitroSprite(0,0);

@@ -41,17 +41,14 @@ class MainMenuState extends State
         }
 
         btnContinue = new CitroText(CitroG.WIDTH * 0.2, CitroG.HEIGHT * 0.4, 0, hasSave ? "CONTINUE" : "NEW GAME", 32);
-        btnContinue.font = Paths.font('DTM-Mono');
         btnContinue.color = CitroColor.WHITE;
         add(btnContinue);
 
         btnReset = new CitroText(CitroG.WIDTH * 0.6, CitroG.HEIGHT * 0.4, 0, "RESET", 32);
-        btnReset.font = Paths.font('DTM-Mono');
         btnReset.color = CitroColor.WHITE;
         add(btnReset);
 
         btnOptions = new CitroText(CitroG.WIDTH * 0.4, CitroG.HEIGHT * 0.6, 0, "OPTIONS", 32);
-        btnOptions.font = Paths.font('DTM-Mono');
         btnOptions.color = CitroColor.WHITE;
         add(btnOptions);
 
