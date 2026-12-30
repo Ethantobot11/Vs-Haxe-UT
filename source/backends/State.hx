@@ -1,5 +1,6 @@
 package backends;
 
+import citro.CitroG;
 import citro.state.CitroState;
 import citro.object.CitroText;
 import citro.object.CitroObject;
