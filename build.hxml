@@ -3,7 +3,6 @@
 
 # libs
 -lib hxcpp
--lib haxe3ds
 -lib libcwav
 -lib libncsnd
 
