@@ -29,6 +29,9 @@ jobs:
     container:
       image: ${{ inputs.name == 'Nintendo 3DS' && 'devkitpro/devkitarm:latest' || 'devkitpro/devkitppc:latest' }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@main
+
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
         with:
@@ -37,14 +40,12 @@ jobs:
       - name: Install System Dependencies (Wii U)
         if: inputs.name == 'Wii U'
         run: |
-          apt-get update && apt-get install -y build-essential git wget curl zip
+          apt-get update && apt-get install -y build-essential git wget curl       
 
       - name: Install Console Toolchains & Dependencies
         run: |
           if [ "${{ inputs.name }}" = "Nintendo 3DS" ]; then
             dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools
-            sudo DEBIAN_FRONTEND=noninteractive apt-get update
-            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y libssl3 libcurl4 ca-certificates
             git clone https://github.com/PabloMK7/libcwav.git --recursive
             cd libcwav
             make install
@@ -66,61 +67,43 @@ jobs:
             chmod +x /opt/devkitpro/tools/bin/cwavtool
             cd ..
             rm -rf cwavtool
-            # Try prebuilt bannertool first, fall back to building from source
-            wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip -O bannertool.zip 2>/dev/null || true
-            if [ -f bannertool.zip ]; then
-                unzip -o bannertool.zip -d bannertool_extracted 2>/dev/null || true
-                find bannertool_extracted -type f -name "bannertool" -exec cp {} /opt/devkitpro/tools/bin/ \; 2>/dev/null || true
-                chmod +x /opt/devkitpro/tools/bin/bannertool 2>/dev/null || true
-                rm -rf bannertool.zip bannertool_extracted
-            fi
-            if ! /opt/devkitpro/tools/bin/bannertool --help >/dev/null 2>&1; then
-                echo "Prebuilt bannertool doesn't work, building from source..."
-                git clone https://github.com/diasurgical/bannertool.git
-                cd bannertool
-                make -C source 2>/dev/null || make
-                cp source/bannertool /opt/devkitpro/tools/bin/bannertool 2>/dev/null || cp bannertool /opt/devkitpro/tools/bin/bannertool
-                chmod +x /opt/devkitpro/tools/bin/bannertool
-                cd ..
-                rm -rf bannertool
-            fi
+            wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip -O bannertool.zip
+            unzip -q bannertool.zip -d bannertool_extracted
+            find bannertool_extracted -type f -name "bannertool" -exec cp {} /opt/devkitpro/tools/bin/ \;
+            chmod +x /opt/devkitpro/tools/bin/bannertool
             wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.16/makerom-linux_x86_64-v0.16.zip -O makerom.zip
             unzip -q makerom.zip -d makerom_extracted
             find makerom_extracted -type f -name "makerom" -exec cp {} /opt/devkitpro/tools/bin/ \;
             chmod +x /opt/devkitpro/tools/bin/makerom
             rm -rf bannertool.zip bannertool_extracted makerom.zip makerom_extracted
+            
           elif [ "${{ inputs.name }}" = "Wii U" ]; then
             dkp-pacman -S --noconfirm --needed devkitppc-gcc wut wut-tools general-tools wiiu-dev
-            sudo DEBIAN_FRONTEND=noninteractive apt-get update
-            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-17-jre-headless imagemagick
-            sudo mkdir -p /opt/devkitpro/tools/bin
-            sudo wget -q https://raw.githubusercontent.com/Ethantobot11/nuspacker/master/NUSPacker.jar -O /opt/devkitpro/tools/bin/NUSPacker.jar
-            dkp-pacman -S --noconfirm --needed wiiu-sdl2 wiiu-sdl2_image wiiu-sdl2_ttf wiiu-sdl2_mixer
+            haxelib git hxu_wut https://github.com/Ethantobot11/HxU_WUT --quiet
+            haxelib git hxu_libnotifications https://github.com/Ethantobot11/HxU_LibNotifications --quiet
+            haxelib git hxu_libmappedmemory https://github.com/Ethantobot11/HxU_LibMappedMemory --quiet
+            haxelib git slushiutilsU https://github.com/Ethantobot11/slushiUtilsU --quiet
+            haxelib git hxu_sdl2 https://github.com/Ethantobot11/HxU_SDL2 --quiet
+            haxelib git hxu_sdl_fontcache https://github.com/Ethantobot11/HxU_SDL_FontCache --quiet
+            haxelib git hxu_jansson https://github.com/Ethantobot11/HxU_Jansson --quiet
+            haxelib git hxu_vorbis https://github.com/Ethantobot11/HxU_Vorbis --quiet
+            
+            haxelib list
           fi
 
-      - name: Setup HXCPP 3DS
+      - name: Build HXCPP Runner and Tools (3DS)
         if: inputs.name == 'Nintendo 3DS'
         run: |
           mkdir -p .haxelib
           haxelib setup .haxelib
           haxelib git hxcpp https://github.com/PsychEngine-report/hxcpp --quiet
-          cd .haxelib/hxcpp/git/tools/run
-          haxe compile.hxml
-          cd ../hxcpp
-          haxe compile.hxml
-          cd $GITHUB_WORKSPACE
 
-      - name: Setup HXCPP Wii U
-        if: inputs.name == 'Wii U'
-        run: |
-          mkdir -p .haxelib
-          haxelib setup .haxelib
-          haxelib git hxcpp https://github.com/Ethantobot11/hxcpp-wiiu --quiet
           cd .haxelib/hxcpp/git/tools/run
           haxe compile.hxml
           cd ../hxcpp
           haxe compile.hxml
-          cd $GITHUB_WORKSPACE
+          cd ../../../../          
+          
 
       - name: Setup Virtual Environment and Install Pillow (3DS)
         if: inputs.name == 'Nintendo 3DS'
@@ -140,17 +123,22 @@ jobs:
         run: |
           echo "=== Checking for banner audio ==="
           ls -lh assets/resources/ || echo "resources dir not found"
+          
           if [ -f "assets/resources/audio_banner.wav" ]; then
             echo "Copying audio_banner.wav to audio.wav..."
             cp assets/resources/audio_banner.wav assets/resources/audio.wav
+            echo "Verifying copy..."
+            ls -lh assets/resources/audio.wav
           else
+            echo "ERROR: audio_banner.wav not found! Banner will use fallback sound."
             echo "Creating silent fallback..."
             ffmpeg -y -f lavfi -i anullsrc=r=32768:cl=mono -t 3 -c:a pcm_s16le assets/resources/audio.wav
           fi
 
-      - name: Verify Banner Audio Format (3DS)
+      - name: Verify Banner Audio Format
         if: inputs.name == 'Nintendo 3DS'
         run: |
+          echo "=== Final banner audio check ==="
           ffprobe -v error -show_entries stream=sample_rate,channels,bits_per_sample,codec_name \
             -of default=noprint_wrappers=1 assets/resources/audio.wav
           SAMPLE_RATE=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 assets/resources/audio.wav)
@@ -158,9 +146,9 @@ jobs:
           echo "Sample rate: $SAMPLE_RATE (need 44100)"
           echo "Channels: $CHANNELS (need 2)"
           if [ "$SAMPLE_RATE" != "44100" ] || [ "$CHANNELS" != "2" ]; then
-            echo "::warning::Banner audio format is incorrect!"
+            echo "::warning::Banner audio format is incorrect! Home Menu may use fallback sound."
           else
-            echo "Banner audio format matches!"
+            echo "✓ Banner audio format matches the working haxe3ds reference!"
           fi
 
       - name: Build and Install 3DS Audio Libraries (3DS)
@@ -173,21 +161,14 @@ jobs:
           export CC=arm-none-eabi-gcc
           export AR=arm-none-eabi-ar
           export RANLIB=arm-none-eabi-ranlib
+
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
           haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
+          haxelib git ellawy https://github.com/AliAlafandy/ellawy linc-test --quiet
+          haxelib install format --quiet
 
-      - name: Compile Application via Haxe3DS (3DS only - ELF output)
-        if: inputs.name == 'Nintendo 3DS'
-        run: |
-          export DEVKITPRO=/opt/devkitpro
-          export DEVKITARM=${DEVKITPRO}/devkitARM
-          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
-          export CXX=arm-none-eabi-g++
-          export CC=arm-none-eabi-gcc
-          export AR=arm-none-eabi-ar
-          export RANLIB=arm-none-eabi-ranlib
-          haxelib run haxe3ds -c -Dnx -Dno_pch || true
+          haxelib run haxe3ds -c -Dnx -Dno_pch
 
       - name: Compile Application via Haxe3DS (Wii U)
         if: inputs.name == 'Wii U'
@@ -207,13 +188,11 @@ jobs:
           export DEVKITPRO=/opt/devkitpro
           export DEVKITARM=${DEVKITPRO}/devkitARM
           export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
-          export CXX=arm-none-eabi-g++ CC=arm-none-eabi-gcc AR=arm-none-eabi-ar RANLIB=arm-none-eabi-ranlib
-          # haxe3DS already ran `make clean && make cia` in export/;
-          # re-run `make all` there to also produce 3DSX (bannertool errors are non-fatal)
+          export CXX=arm-none-eabi-g++ CC=arm-none-eabi-gcc
+          AR=arm-none-eabi-ar RANLIB=arm-none-eabi-ranlib
           cd export && make clean && make all || true
           mkdir -p ../buildFiles
           cp -r export/output* ../buildFiles/ 2>/dev/null || true
-          # Package RomFS assets for 3DSX
           python3 - <<'PY'
           import os, zipfile
           root = 'assets/romfs'

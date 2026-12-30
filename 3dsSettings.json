@@ -6,9 +6,7 @@
 			"link3dsToConsole": true
 		},
 		"libraries": [
-			"haxe3ds",
-			"libcwav",
-			"libncsnd"
+			"haxe3ds"
 		],
 		"defines": [],
 		"compileAsCIA": true,
