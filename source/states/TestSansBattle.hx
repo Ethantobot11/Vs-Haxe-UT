@@ -48,7 +48,7 @@ class TestSansBattle extends State
         heart.color = CitroColor.RED;
         add(heart);
 
-        label = new CitroText(10, 10, 0, "Z = next pattern | X = back to menu", 20);
+        label = new CitroText(10, 10, "Z = next pattern | X = back to menu");
         label.color = CitroColor.WHITE;
         add(label);
 

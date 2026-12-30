@@ -57,8 +57,7 @@ class OverworldState extends State
         battleTrigger2.makeGraphic(40, 80, CitroColor.RED);
         //add(battleTrigger2);
 
-        var infoText = new CitroText(10, 10, 0,
-            "Arrows = move | Z near FLOWEY/SAVE = talk\nZ elsewhere = menu | ESC = title", 16);
+        var infoText = new CitroText(10, 10, "Arrows = move | Z near FLOWEY/SAVE = talk\nZ elsewhere = menu | ESC = title");
         infoText.color = CitroColor.WHITE;
         add(infoText);
 

@@ -31,7 +31,7 @@ class NameEntryState extends State
         for (i in 0...all.length)
         {
             var c = i % cols, r = Std.int(i / cols);
-            var t = new CitroText(startX + c*stepX, startY + r*stepY, 0, all[i], 24);
+            var t = new CitroText(startX + c*stepX, startY + r*stepY, all[i]);
             t.color = CitroColor.WHITE;
             add(t); cells.push(t);
         }
@@ -42,7 +42,7 @@ class NameEntryState extends State
         box.makeGraphic(bw, bh, CitroColor.BLACK);
         add(box);
 
-        nameText = new CitroText(bx+14, by+20, bw-28, '* NAME: ', 28);
+        nameText = new CitroText(bx+14, by+20, '* NAME: ');
         nameText.color = CitroColor.WHITE;
         add(nameText);
 

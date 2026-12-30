@@ -46,15 +46,15 @@ class State extends CitroState
 	{
 		super.create();
 
-		overlayText = new CitroText(12, 12, 0, "FPS: 0", 12);
+		overlayText = new CitroText(12, 12, "FPS: 0");
 		add(overlayText);
 		currentFPS = 0;
 		cacheCount = 0;
 		currentTime = 0;
 		times = [];
 
-		if (CitroG.sound.music != null && !keepMusic)
-			CitroG.sound.music.stop();
+		if (CitroG.sound.currentMusic != null && !keepMusic)
+			CitroG.sound.stopMusic();
 		keepMusic = false;
 	}
 

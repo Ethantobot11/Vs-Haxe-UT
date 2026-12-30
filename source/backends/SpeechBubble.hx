@@ -20,7 +20,7 @@ class SpeechBubble
         bubble.loadGraphic(Paths.sprite('blconabove'));
         bubble.visible = false;
 
-        text = new CitroText(0, 0, 120, '', 16);
+        text = new CitroText(0, 0, '');
         text.color = CitroColor.BLACK;
         text.visible = false;
     }

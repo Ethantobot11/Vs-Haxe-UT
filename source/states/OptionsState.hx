@@ -33,11 +33,11 @@ class OptionsState extends State
 
         for (i in 0...options.length)
         {
-            var txt = new CitroText(CitroG.WIDTH * 0.3, startY + (i * spacing), 0, options[i], 24);
+            var txt = new CitroText(CitroG.WIDTH * 0.3, startY + (i * spacing), options[i]);
             txt.color = CitroColor.WHITE;
             add(txt); texts.push(txt);
 
-            var valTxt = new CitroText(CitroG.WIDTH * 0.55, startY + (i * spacing), 0, values[i], 24);
+            var valTxt = new CitroText(CitroG.WIDTH * 0.55, startY + (i * spacing), values[i]);
             valTxt.color = CitroColor.WHITE;
             add(valTxt); valueTexts.push(valTxt);
         }
@@ -118,17 +118,17 @@ class OptionsState extends State
     {
         if (selectedIndex == 1)
         {
-            var vol = Math.round(CitroG.sound.musicVolume * 100) + amount;
+            var vol = Math.round(CitroG.sound.volume * 100) + amount;
             vol = Std.int(Math.max(0, Math.min(100, vol)));
-            CitroG.sound.musicVolume = vol / 100;
+            CitroG.sound.volume = vol / 100;
             values[1] = vol + "%"; valueTexts[1].text = values[1];
             CitroG.sound.play(Paths.sound('menumove'));
         }
         else if (selectedIndex == 2)
         {
-            var vol = Math.round(CitroG.sound.soundVolume * 100) + amount;
+            var vol = Math.round(CitroG.sound.volume * 100) + amount;
             vol = Std.int(Math.max(0, Math.min(100, vol)));
-            CitroG.sound.soundVolume = vol / 100;
+            CitroG.sound.volume = vol / 100;
             values[2] = vol + "%"; valueTexts[2].text = values[2];
             CitroG.sound.play(Paths.sound('menumove'));
         }

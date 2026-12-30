@@ -20,7 +20,7 @@ class MenuSubState extends SubState
         box.makeGraphic(bw, bh, CitroColor.BLACK);
         add(box);
 
-        var txt = new CitroText(bx+14, by+14, bw-28, '', 28);
+        var txt = new CitroText(bx+14, by+14, '');
         txt.color = CitroColor.WHITE;
         txt.resetText('* NAME: ' + Global.name +
                       '\n* LV: ' + Global.lv +
@@ -30,7 +30,7 @@ class MenuSubState extends SubState
         txt.start(0.03, true);
         add(txt);
 
-        var back = new CitroText(bx, by + bh + 8, bw, '* Press X to return', 22);
+        var back = new CitroText(bx, by + bh + 8, '* Press X to return');
         back.color = CitroColor.WHITE;
         add(back);
 
