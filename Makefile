@@ -19,14 +19,14 @@ DEVKITARM  ?= $(DEVKITPRO)/devkitARM
 PATH := $(DEVKITARM)/bin:$(DEVKITPRO)/tools/bin:$(PATH)
 
 # When make runs from export/ (as haxe3DS does), paths are relative to export/
-TARGET := output
+# Haxe3DS outputs the ELF as either output (a file) or output/output.elf (inside dir)
+ELF := $(firstword $(wildcard output/*.elf output))
 ICON   := ../resources/icon.png
 SMDH   := icon.smdh
 BANNER := banner.bnr
 
 3DSX   := $(TARGET).3dsx
 CIA    := $(TARGET).cia
-ELF    := $(TARGET)
 
 TITLE  := Vs-Haxe-UT
 AUTHOR := ArkoseLabs
@@ -62,6 +62,6 @@ $(BANNER): $(SMDH)
 	@bannertool makebnr -a $(SMDH) -o $(BANNER) 2>/dev/null || echo "WARNING: bannertool failed, skipping banner"
 
 clean:
-	# Don't delete $(TARGET) (the ELF) - haxe3DS built it; make only packages it
+	# Don't delete $(ELF) (the ELF) - haxe3DS built it; make only packages it
 	rm -f $(3DSX) $(CIA) $(SMDH) $(BANNER)
 	rm -rf obj
