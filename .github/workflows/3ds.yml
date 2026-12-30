@@ -158,6 +158,10 @@ jobs:
           export RANLIB=arm-none-eabi-ranlib
           haxe build.hxml
           ls -lh export/output 2>/dev/null || echo "No output ELF"
+      - name: Copy Makefile to export/ (haxe3ds normally does this)
+        run: |
+          cp assets/Makefile export/Makefile 2>/dev/null || true
+          ls -lh export/Makefile 2>/dev/null || echo "No Makefile in export/"
       - name: Build 3DSX + CIA via Makefile (3DS)
         run: |
           export DEVKITPRO=/opt/devkitpro
