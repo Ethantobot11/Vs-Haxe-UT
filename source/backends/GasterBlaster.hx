@@ -25,7 +25,6 @@ class GasterBlaster extends CitroGroup
         else
             head.makeGraphic(48, 48, CitroColor.WHITE);
         head.origin.set(head.width / 2, head.height / 2);
-        head.scrollFactor.set();
         add(head);
 
         var ang = Math.atan2(target.y - y, target.x - x) * 180 / Math.PI;
@@ -40,7 +39,6 @@ class GasterBlaster extends CitroGroup
         beam.makeGraphic(4, 800, Global.CYAN);
         beam.origin.set(2, 0);
         beam.angle = ang - 90;
-        beam.scrollFactor.set();
         add(beam);
 
         new CitroTimer().start(0.15, function(t)

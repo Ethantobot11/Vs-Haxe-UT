@@ -33,23 +33,23 @@ class NameEntryState extends State
             var c = i % cols, r = Std.int(i / cols);
             var t = new CitroText(startX + c*stepX, startY + r*stepY, 0, all[i], 24);
             t.color = CitroColor.WHITE;
-            t.scrollFactor.set(); add(t); cells.push(t);
+            add(t); cells.push(t);
         }
 
         var bw = 570, bh = 80;
         var bx = Std.int((CitroG.WIDTH - bw)/2), by = CitroG.HEIGHT - 140;
         var box = new CitroSprite(bx, by);
         box.makeGraphic(bw, bh, CitroColor.BLACK);
-        box.scrollFactor.set(); add(box);
+        add(box);
 
         nameText = new CitroText(bx+14, by+20, bw-28, '* NAME: ', 28);
         nameText.color = CitroColor.WHITE;
-        nameText.scrollFactor.set(); add(nameText);
+        add(nameText);
 
         heart = new CitroSprite(0,0);
         heart.loadGraphic(Paths.sprite('heart'));
         heart.color = CitroColor.RED; heart.scale.set(0.8,0.8);
-        heart.scrollFactor.set(); add(heart);
+        add(heart);
 
         #if TOUCH_CONTROLS
 		addMobilePad("FULL", "A_B");

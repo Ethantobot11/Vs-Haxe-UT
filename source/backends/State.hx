@@ -47,7 +47,6 @@ class State extends CitroState
 		super.create();
 
 		overlayText = new CitroText(12, 12, 0, "FPS: 0", 12);
-		overlayText.scrollFactor.set();
 		add(overlayText);
 		currentFPS = 0;
 		cacheCount = 0;

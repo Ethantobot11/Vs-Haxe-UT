@@ -93,7 +93,6 @@ class OverworldDialogue
 
         if (portrait != null)
         {
-            portrait.scrollFactor.set();
             CitroG.state.add(portrait);
             textX = portrait.x + portrait.width + 12;
             textW = bx + bw - 14 - textX;

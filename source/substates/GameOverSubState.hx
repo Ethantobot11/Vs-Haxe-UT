@@ -188,7 +188,6 @@ private class HeartShard extends CitroSprite
         super(x, y);
         loadGraphic(Paths.sprite('heartshards'));
         color = CitroColor.RED;
-        scrollFactor.set();
         var dir = CitroG.random.float(0, 360) * Math.PI / 180;
         var sp = 210;
         velocity.x = Math.cos(dir) * sp;

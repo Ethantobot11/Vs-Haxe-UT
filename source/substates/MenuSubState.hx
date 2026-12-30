@@ -32,7 +32,6 @@ class MenuSubState extends SubState
 
         var back = new CitroText(bx, by + bh + 8, bw, '* Press X to return', 22);
         back.color = CitroColor.WHITE;
-        back.scrollFactor.set();
         add(back);
 
         #if TOUCH_CONTROLS
