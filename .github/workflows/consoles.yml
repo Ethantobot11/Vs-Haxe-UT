@@ -163,7 +163,7 @@ jobs:
             echo "Banner audio format matches!"
           fi
 
-      - name: Build and Install 3DS Audio Libraries (3DS)
+      - name: Compile Application via Haxe3DS
         if: inputs.name == 'Nintendo 3DS'
         run: |
           export DEVKITPRO=/opt/devkitpro
@@ -176,17 +176,7 @@ jobs:
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
           haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
-
-      - name: Compile Application via Haxe3DS (3DS only - ELF output)
-        if: inputs.name == 'Nintendo 3DS'
-        run: |
-          export DEVKITPRO=/opt/devkitpro
-          export DEVKITARM=${DEVKITPRO}/devkitARM
-          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
-          export CXX=arm-none-eabi-g++
-          export CC=arm-none-eabi-gcc
-          export AR=arm-none-eabi-ar
-          export RANLIB=arm-none-eabi-ranlib
+          
           haxelib run haxe3ds -c -Dnx -Dno_pch || true
 
       - name: Compile Application via Haxe3DS (Wii U)
