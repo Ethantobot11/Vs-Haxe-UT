@@ -1,6 +1,7 @@
 package backends;
 
 import citro.CitroSave;
+import citro.backend.CitroColor;
 
 class Global
 {
