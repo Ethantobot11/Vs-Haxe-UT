@@ -6,7 +6,7 @@ import sys.io.FileOutput;
 import sys.FileSystem;
 import citro.CitroG;
 import citro.state.CitroState;
-import states.MainMenuState;
+import states.MainMenuState as MenuState;
 
 class CrashHandler
 {
