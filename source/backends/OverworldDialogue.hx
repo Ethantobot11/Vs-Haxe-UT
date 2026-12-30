@@ -15,7 +15,7 @@ class OverworldDialogue
     var lineSounds:Array<String> = [];
     var idx:Int = 0;
     var onDone:Void->Void;
-    var bx:Int = 0; var by:Int = 0; var bw:Int = 570; var bh:Int = 135;
+    var bx:Int = 0; var by:Int = 0; var bw:Int = 340; var bh:Int = 90;
     var textX:Float = 0; var textW:Float = 0;
     var pFrames:Array<String> = null;
     var pIdx:Int = 0; var pTimer:Float = 0; var pDelay:Float = 1 / 6;
@@ -37,7 +37,7 @@ class OverworldDialogue
         this.onDone = onDone;
         active = true;
 
-        bw = 570; bh = 135;
+        bw = 340; bh = 90;
         bx = Std.int((CitroG.WIDTH - bw) / 2);
         by = Std.int((CitroG.HEIGHT - bh - 30));
 

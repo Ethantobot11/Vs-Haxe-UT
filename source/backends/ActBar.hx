@@ -25,13 +25,13 @@ class ActBar
 				textOption1 = new CitroText(ins.box.x + 14, ins.box.y + 14, '* example');
 				addOption(textOption1, 0, skipTextAnim);
 			} if (createdOptions == 2 && optionCount >= 2) {
-				textOption2 = new CitroText(ins.box.x + 314, ins.box.y + 14, '* example');
+				textOption2 = new CitroText(ins.box.x + 170, ins.box.y + 14, '* example');
 				addOption(textOption2, 1, skipTextAnim);
 			} if (createdOptions == 3 && optionCount >= 3) {
 				textOption3 = new CitroText(ins.box.x + 14, ins.box.y + 54, '* example');
 				addOption(textOption3, 2, skipTextAnim);
 			} if (createdOptions == 4 && optionCount >= 4) {
-				textOption4 = new CitroText(ins.box.x + 314, ins.box.y + 54, '* example');
+				textOption4 = new CitroText(ins.box.x + 170, ins.box.y + 54, '* example');
 				addOption(textOption4, 3, skipTextAnim);
 			}
 		}

@@ -14,8 +14,8 @@ class MenuSubState extends SubState
     {
         super.create();
 
-        var bw = 570, bh = 200;
-        var bx = Std.int((CitroG.WIDTH - bw)/2), by = 200;
+        var bw = 340, bh = 150;
+        var bx = Std.int((CitroG.WIDTH - bw)/2), by = 80;
         var box = new CitroSprite(bx, by);
         box.makeGraphic(bw, bh, CitroColor.BLACK);
         add(box);

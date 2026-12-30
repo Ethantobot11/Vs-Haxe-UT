@@ -27,7 +27,7 @@ class NameEntryState extends State
 
         all = letters.copy(); all.push('DONE');
 
-        var startX = 120, startY = 120, stepX = 44, stepY = 40;
+        var startX = 60, startY = 80, stepX = 30, stepY = 25;
         for (i in 0...all.length)
         {
             var c = i % cols, r = Std.int(i / cols);
@@ -36,8 +36,8 @@ class NameEntryState extends State
             add(t); cells.push(t);
         }
 
-        var bw = 570, bh = 80;
-        var bx = Std.int((CitroG.WIDTH - bw)/2), by = CitroG.HEIGHT - 140;
+        var bw = 340, bh = 80;
+        var bx = Std.int((CitroG.WIDTH - bw)/2), by = CitroG.HEIGHT - 100;
         var box = new CitroSprite(bx, by);
         box.makeGraphic(bw, bh, CitroColor.BLACK);
         add(box);
@@ -48,7 +48,7 @@ class NameEntryState extends State
 
         heart = new CitroSprite(0,0);
         heart.loadGraphic(Paths.sprite('heart'));
-        heart.color = CitroColor.RED; heart.scale.set(0.8,0.8);
+        heart.color = CitroColor.RED; heart.scale.set(0.6,0.6);
         add(heart);
 
         #if TOUCH_CONTROLS

@@ -39,13 +39,14 @@ class TestSansBattle extends State
     {
         super.create();
 
-        box = new CitroSprite(32, 250);
-        box.makeGraphic(570, 135, CitroColor.BLACK);
+        box = new CitroSprite(30, 140);
+        box.makeGraphic(340, 90, CitroColor.BLACK);
         add(box);
 
-        heart = new CitroSprite(300, 300);
+        heart = new CitroSprite(200, 180);
         heart.loadGraphic(Paths.sprite('heart'));
         heart.color = CitroColor.RED;
+        heart.scale.set(0.6, 0.6);
         add(heart);
 
         label = new CitroText(10, 10, "Z = next pattern | X = back to menu");

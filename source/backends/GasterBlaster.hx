@@ -36,7 +36,7 @@ class GasterBlaster extends CitroGroup
     {
         var rad = ang * Math.PI / 180;
         beam = new CitroSprite(head.x, head.y);
-        beam.makeGraphic(4, 800, Global.CYAN);
+        beam.makeGraphic(4, 300, Global.CYAN);
         beam.origin.set(2, 0);
         beam.angle = ang - 90;
         add(beam);

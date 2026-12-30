@@ -52,13 +52,14 @@ class PlayState extends State
         monster = new Sans(0, 50, "Sans");
         add(monster);
 
-        box = new CitroSprite(32, 250);
-        box.makeGraphic(570, 135, CitroColor.BLACK);
+        box = new CitroSprite(30, 140);
+        box.makeGraphic(340, 90, CitroColor.BLACK);
         add(box);
 
-        heart = new CitroSprite(300, 300);
+        heart = new CitroSprite(200, 180);
         heart.loadGraphic(Paths.sprite('heart'));
         heart.color = CitroColor.RED;
+        heart.scale.set(0.6, 0.6);
         add(heart);
 
         #if TOUCH_CONTROLS
@@ -154,7 +155,7 @@ class PlayState extends State
     public function startNormalTurn()
     {
         monster.sayRandom(() -> {
-            var boxTween:CitroTween = CitroTween.tween(box, {x: 248.875, width: 135}, 0.5, {
+            var boxTween:CitroTween = CitroTween.tween(box, {x: 150, width: 90}, 0.5, {
                 onComplete: function(tween:CitroTween):Void
                 {
                     changeChoice();
@@ -182,7 +183,7 @@ class PlayState extends State
         heart.color = CitroColor.RED;
         soulVelY = 0;
 
-        var boxTween:CitroTween = CitroTween.tween(box, {x: 32, width: 570}, 0.5, {
+        var boxTween:CitroTween = CitroTween.tween(box, {x: 30, width: 340}, 0.5, {
             onComplete: function(tween:CitroTween):Void
             {
                 changeChoice();
