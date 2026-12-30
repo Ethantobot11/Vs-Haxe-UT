@@ -8,7 +8,7 @@ permissions:
 
 env:
   PROJECT_NAME: VHUT
-  REPO_PATH: Ethantobot11/FNF-V0.1
+  REPO_PATH: Ethantobot11/Vs-Haxe-UT
 
 jobs:
   Build-Consoles:
