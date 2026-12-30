@@ -2,6 +2,7 @@ package backends;
 
 import citro.state.CitroState;
 import citro.object.CitroText;
+import citro.object.CitroObject;
 import citro.backend.CitroColor;
 import haxe.Timer;
 
