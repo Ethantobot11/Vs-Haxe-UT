@@ -147,6 +147,16 @@ jobs:
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
           haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
+      - name: Setup HXCPP 3DS
+        run: |
+          mkdir -p .haxelib
+          haxelib setup .haxelib
+          haxelib git hxcpp https://github.com/PsychEngine-report/hxcpp --quiet
+          cd .haxelib/hxcpp/git/tools/run
+          haxe compile.hxml
+          cd ../hxcpp
+          haxe compile.hxml
+          cd ../../../../
       - name: Compile Application via haxe build.hxml (3DS only - ELF output)
         run: |
           export DEVKITPRO=/opt/devkitpro
