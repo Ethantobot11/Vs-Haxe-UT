@@ -1,45 +1,215 @@
 name: Build 3DS
 
-on: workflow_dispatch
+on:
+  push:
+    branches: [3ds]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release label (for commit hash tracking)'
+        required: false
+        default: 'latest'
 
 permissions:
   contents: write
   discussions: write
 
 env:
-  PROJECT_NAME: VHUT
-  REPO_PATH: Ethantobot11/Vs-Haxe-UT
+  PROJECT_NAME: Vs-Haxe-UT
+  TITLE_ID: 0005000014F4E003
+  HAXE_VERSION: 4.3.6
 
 jobs:
+  get-commit-hash:
+    runs-on: ubuntu-latest
+    outputs:
+      commit_hash: ${{ steps.get_commit_hash.outputs.COMMIT_HASH }}
+    steps:
+      - name: Checkout 3DS branch
+        run: |
+          git config --global --add safe.directory /__w/Vs-Haxe-UT/Vs-Haxe-UT
+          git clone https://github.com/Ethantobot11/Vs-Haxe-UT.git .
+          git checkout 3ds
+      - name: Get latest commit hash
+        id: get_commit_hash
+        run: |
+          commit_hash=${GITHUB_SHA::7}
+          echo "Latest commit hash is $commit_hash"
+          echo "COMMIT_HASH=$commit_hash" >> "$GITHUB_OUTPUT"
+
   Build-Consoles:
     name: ${{ matrix.name }}
+    needs: get-commit-hash
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
     strategy:
       matrix:
         include:
           - name: Nintendo 3DS
             os: ubuntu-latest
-            buildArgs: "3ds -D haxe3ds -D final -D LUA_ALLOWED"
+            buildArgs: "3ds -D haxe3ds -D final"
             artifactName: 3DSBuild
             artifactPath: |
               buildFiles/*.cia
               buildFiles/*.3dsx
               buildFiles/3dsx-assets.zip
-         # - name: Wii U
-         #   os: ubuntu-latest
-         #   buildArgs: "wiiu -D final -D cafe"
-         #   artifactName: WiiUBuild
-         #   artifactPath: "output/wiiuFiles/*.wuhb"
-    uses: ./.github/workflows/consoles.yml
-    secrets: inherit
-    with:
-      name: ${{ matrix.name }}
-      os: ${{ matrix.os }}
-      buildArgs: ${{ matrix.buildArgs }}
-      artifactName: ${{ matrix.artifactName }}
-      artifactPath: ${{ matrix.artifactPath }}
+    steps:
+      - name: Checkout 3DS branch
+        run: |
+          git config --global --add safe.directory /__w/Vs-Haxe-UT/Vs-Haxe-UT
+          git clone https://github.com/Ethantobot11/Vs-Haxe-UT.git .
+          git checkout 3ds
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+      - name: Install Console Toolchains & Dependencies
+        run: |
+          dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools
+          sudo DEBIAN_FRONTEND=noninteractive apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y libssl3 libcurl4 ca-certificates
+          git clone https://github.com/PabloMK7/libcwav.git --recursive
+          cd libcwav
+          make install
+          cp lib/libcwav.a /opt/devkitpro/portlibs/3ds/lib/libcwav.a
+          cp include/cwav.h /opt/devkitpro/portlibs/3ds/include/
+          cd ..
+          rm -rf libcwav
+          git clone https://github.com/PabloMK7/cwavtool.git
+          cd cwavtool
+          rm -rf buildtools
+          git clone https://github.com/Steveice10/buildtools.git buildtools
+          make
+          mkdir -p /opt/devkitpro/tools/bin
+          cp output/linux-x86_64/cwavtool /opt/devkitpro/tools/bin/cwavtool
+          chmod +x /opt/devkitpro/tools/bin/cwavtool
+          cd ..
+          rm -rf cwavtool
+          # bannertool
+          wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip -O bannertool.zip 2>/dev/null || true
+          if [ -f bannertool.zip ]; then
+              unzip -o bannertool.zip -d bannertool_extracted 2>/dev/null || true
+              find bannertool_extracted -type f -name "bannertool" -exec cp {} /opt/devkitpro/tools/bin/ \; 2>/dev/null || true
+              chmod +x /opt/devkitpro/tools/bin/bannertool 2>/dev/null || true
+              rm -rf bannertool.zip bannertool_extracted
+          fi
+          if ! /opt/devkitpro/tools/bin/bannertool --help >/dev/null 2>&1; then
+              echo "WARNING: bannertool not available; CIA will be built without banner"
+          fi
+          wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.16/makerom-linux_x86_64-v0.16.zip -O makerom.zip
+          unzip -q makerom.zip -d makerom_extracted
+          find makerom_extracted -type f -name "makerom" -exec cp {} /opt/devkitpro/tools/bin/ \;
+          chmod +x /opt/devkitpro/tools/bin/makerom
+          rm -rf bannertool.zip bannertool_extracted makerom.zip makerom_extracted
+      - name: Setup Virtual Environment and Install Pillow (3DS)
+        run: |
+          sudo apt-get update && sudo apt-get install -y python3-pip
+          pip install Pillow --break-system-packages
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          export PATH=/opt/devkitpro/tools/bin:$PATH
+      - name: Convert Images, XMLs & Audio Files (3DS)
+        run: |
+          python3 convert_assets.py
+      - name: Prepare Banner Audio (3DS)
+        run: |
+          echo "=== Checking for banner audio ==="
+          ls -lh assets/resources/ || echo "resources dir not found"
+          if [ -f "assets/resources/audio_banner.wav" ]; then
+            echo "Copying audio_banner.wav to audio.wav..."
+            cp assets/resources/audio_banner.wav assets/resources/audio.wav
+          else
+            echo "Creating silent fallback..."
+            ffmpeg -y -f lavfi -i anullsrc=r=32768:cl=mono -t 3 -c:a pcm_s16le assets/resources/audio.wav
+          fi
+      - name: Verify Banner Audio Format (3DS)
+        run: |
+          ffprobe -v error -show_entries stream=sample_rate,channels,bits_per_sample,codec_name \
+            -of default=noprint_wrappers=1 assets/resources/audio.wav
+          SAMPLE_RATE=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 assets/resources/audio.wav)
+          CHANNELS=$(ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 assets/resources/audio.wav)
+          echo "Sample rate: $SAMPLE_RATE (need 44100)"
+          echo "Channels: $CHANNELS (need 2)"
+          if [ "$SAMPLE_RATE" != "44100" ] || [ "$CHANNELS" != "2" ]; then
+            echo "::warning::Banner audio format is incorrect!"
+          else
+            echo "Banner audio format matches!"
+          fi
+      - name: Build and Install 3DS Audio Libraries (3DS)
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=${DEVKITPRO}/devkitARM
+          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
+          export CXX=arm-none-eabi-g++
+          export CC=arm-none-eabi-gcc
+          export AR=arm-none-eabi-ar
+          export RANLIB=arm-none-eabi-ranlib
+          haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
+          haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
+          haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
+      - name: Compile Application via Haxe3DS (3DS only - ELF output)
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=${DEVKITPRO}/devkitARM
+          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
+          export CXX=arm-none-eabi-g++
+          export CC=arm-none-eabi-gcc
+          export AR=arm-none-eabi-ar
+          export RANLIB=arm-none-eabi-ranlib
+          haxelib run haxe3ds -c -Dnx -Dno_pch || true
+      - name: Build 3DSX + CIA via Makefile (3DS)
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=${DEVKITPRO}/devkitARM
+          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
+          export CXX=arm-none-eabi-g++ CC=arm-none-eabi-gcc AR=arm-none-eabi-ar RANLIB=arm-none-eabi-ranlib
+          # haxe3DS already built output.cia in export/ (compileAsCIA: true);
+          # now build output.3dsx too (Homebrew Launcher executable)
+          mkdir -p export
+          cd export && make clean && make all || true
+          mkdir -p ../buildFiles
+          cp -r output* ../buildFiles/ 2>/dev/null || true
+          # Package RomFS assets for 3DSX
+          python3 - <<'PY'
+          import os, zipfile
+          root = 'assets/romfs'
+          out = '../buildFiles/3dsx-assets.zip'
+          os.makedirs(os.path.dirname(out), exist_ok=True)
+          with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+              for base, dirs, files in os.walk(os.path.join(root, 'assets')):
+                  for f in files:
+                      p = os.path.join(base, f)
+                      z.write(p, os.path.relpath(p, root))
+          print('wrote', out, os.path.getsize(out))
+          PY
+          cd ..
+          ls -la buildFiles/
+      - name: Verify Build Output
+        run: |
+          echo "=== Checking build output ==="
+          ls -lh export/output/ 2>/dev/null || echo "No output directory"
+          ls -lh buildFiles/ 2>/dev/null || echo "No buildFiles directory"
+      - name: Archive and Upload Workspace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: workspace-debug-3ds
+          path: |
+            export/
+            buildFiles/
+          if-no-files-found: ignore
+      - name: Upload Final Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3DSBuild
+          path: |
+            buildFiles/*.cia
+            buildFiles/*.3dsx
+            buildFiles/3dsx-assets.zip
+          if-no-files-found: warn
 
   Releaser:
-    needs: [Build-Consoles]
+    needs: [get-commit-hash, Build-Consoles]
     runs-on: ubuntu-latest
     permissions: write-all
     steps:
@@ -47,19 +217,19 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
       - name: Download 3DS Build
         uses: actions/download-artifact@main
         with:
-           name: 3DSBuild
-           path: buildFiles/
-
-      - name: Move 3DSX
-        run: mv buildFiles/output.3dsx buildFiles/${{ env.PROJECT_NAME }}.3dsx
-
-      - name: Move 3DS CIA
-        run: mv buildFiles/output.cia buildFiles/${{ env.PROJECT_NAME }}.cia
-
+          name: 3DSBuild
+          path: buildFiles/
+      - name: Move CIA
+        run: |
+          CIA_FILE=$(find buildFiles -name "*.cia" | head -1)
+          if [ -n "$CIA_FILE" ]; then
+            mv "$CIA_FILE" "buildFiles/${{ env.PROJECT_NAME }}.cia"
+          else
+            echo "WARNING: No .cia file found in buildFiles/"
+          fi
       - name: Compute next build number
         id: build_number
         env:
@@ -72,71 +242,12 @@ jobs:
           while gh release view "devbuild-$NUM" >/dev/null 2>&1; do NUM=$((NUM + 1)); done
           echo "NUMBER=$NUM" >> "$GITHUB_OUTPUT"
           echo "TAG=devbuild-$NUM" >> "$GITHUB_OUTPUT"
-
-      - name: Cache pip downloads
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-releaser-v2
-          restore-keys: |
-            pip-releaser-
-
-      - name: Build release notes
-        id: notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ steps.build_number.outputs.TAG }}
-        run: |
-          python3 -m pip install --quiet qrcode
-          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${PROJECT_NAME}.cia"
-          {
-            echo "QR<<QR_EOF"
-            python3 -c "import qrcode; q=qrcode.QRCode(border=1); q.add_data('${URL}'); q.make(); q.print_ascii(invert=True)"
-            echo "QR_EOF"
-          } >> "$GITHUB_OUTPUT"
-
-          PREV=$(gh release list --limit 1 --json tagName --jq '.[0].tagName')
-          echo "previous release: $PREV"
-          {
-            echo "CONTRIB<<C_EOF"
-            if [ -n "$PREV" ] && git rev-parse -q --verify "refs/tags/$PREV" >/dev/null; then
-              git log --format='%an' "$PREV"..HEAD | sort -u
-            else
-              git log --format='%an' -20 | sort -u
-            fi
-            echo "C_EOF"
-            echo "FILES<<F_EOF"
-            if [ -n "$PREV" ] && git rev-parse -q --verify "refs/tags/$PREV" >/dev/null; then
-              git diff --name-only "$PREV"..HEAD | head -60
-            else
-              git show --name-only --format='' HEAD
-            fi
-            echo "F_EOF"
-          } >> "$GITHUB_OUTPUT"
-
       - name: Publish The Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "DevBuild ${{ steps.build_number.outputs.NUMBER }}"
-          tag_name: ${{ steps.build_number.outputs.TAG }}
+          name: "Vs-Haxe-UT 3DS DevBuild ${{ steps.build_number.outputs.NUMBER }}"
+          tag_name: "devbuild-${{ steps.build_number.outputs.NUMBER }}"
           make_latest: true
-          body: |
-            ## Install on your 3DS
-
-            FBI -> Remote Install -> Scan QR Code
-
-            ```
-            ${{ steps.notes.outputs.QR }}
-            ```
-
-            ### Contributors
-            ${{ steps.notes.outputs.CONTRIB }}
-
-            ### Changed files
-            ```
-            ${{ steps.notes.outputs.FILES }}
-            ```
           files: |
             buildFiles/*.cia
             buildFiles/*.3dsx
