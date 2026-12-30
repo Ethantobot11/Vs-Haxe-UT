@@ -1,5 +1,6 @@
 package backends;
 
+import citro.backend.CitroColor;
 using StringTools;
 
 class CoolUtil
