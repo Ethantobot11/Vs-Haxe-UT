@@ -61,7 +61,7 @@ RSF             := $(TOPDIR)/$(RESOURCES)/template.rsf
 HXCPP_PATH := $(shell haxelib path hxcpp | head -n 1)
 HXCPP_LIB_PATH := $(TOPDIR)
 
-ARCH        := -march=armv6k -mtune=mpcore -mfloat-abi:hard -mtp=soft
+ARCH        := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
 COMMON      := -Wall -mword-relocations -fomit-frame-pointer -ffunction-sections $(ARCH) $(INCLUDE) -D__3DS__
 CFLAGS      := $(COMMON) -I"$(HXCPP_PATH)/include/" -std=c++26 -Wno-unused-variable -fexceptions -fpermissive -fvisibility=hidden -static [HAXE3DS_3DSLINK]
 CXXFLAGS    := $(CFLAGS) -w
