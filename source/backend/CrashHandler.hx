@@ -1,4 +1,4 @@
-package;
+package backend;
 
 import haxe.CallStack;
 import sys.io.File;
