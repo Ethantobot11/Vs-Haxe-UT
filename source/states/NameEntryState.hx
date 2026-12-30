@@ -6,6 +6,8 @@ import citro.CitroG;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
 import citro.backend.CitroColor;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
 import backends.State;
 
 class NameEntryState extends State
@@ -63,14 +65,14 @@ class NameEntryState extends State
 
         if (cursor >= 0 && cursor < all.length)
         {
-            if (FlxG.keys.justPressed.LEFT #if TOUCH_CONTROLS || mobilePad.buttonLeft.justPressed #end)  cursor = (cursor - 1 + all.length) % all.length;
-            if (FlxG.keys.justPressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonRight.justPressed #end) cursor = (cursor + 1) % all.length;
-            if (FlxG.keys.justPressed.UP #if TOUCH_CONTROLS || mobilePad.buttonUp.justPressed #end)    cursor = (cursor - cols + all.length) % all.length;
-            if (FlxG.keys.justPressed.DOWN #if TOUCH_CONTROLS || mobilePad.buttonDown.justPressed #end)  cursor = (cursor + cols) % all.length;
+            if (HID.keyPressed(HIDKey.DLEFT) #if TOUCH_CONTROLS || mobilePad.buttonLeft.justPressed #end)  cursor = (cursor - 1 + all.length) % all.length;
+            if (HID.keyPressed(HIDKey.DRIGHT) #if TOUCH_CONTROLS || mobilePad.buttonRight.justPressed #end) cursor = (cursor + 1) % all.length;
+            if (HID.keyPressed(HIDKey.DUP) #if TOUCH_CONTROLS || mobilePad.buttonUp.justPressed #end)    cursor = (cursor - cols + all.length) % all.length;
+            if (HID.keyPressed(HIDKey.DDOWN) #if TOUCH_CONTROLS || mobilePad.buttonDown.justPressed #end)  cursor = (cursor + cols) % all.length;
 
-            if (FlxG.keys.justPressed.X #if TOUCH_CONTROLS || mobilePad.buttonB.justPressed #end) { if (typed.length > 0) typed = typed.substr(0, typed.length-1); }
+            if (HID.keyPressed(HIDKey.B) #if TOUCH_CONTROLS || mobilePad.buttonB.justPressed #end) { if (typed.length > 0) typed = typed.substr(0, typed.length-1); }
 
-            if (FlxG.keys.justPressed.Z #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end)
+            if (HID.keyPressed(HIDKey.A) #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end)
             {
                 if (all[cursor] == 'DONE') { Global.name = typed.length > 0 ? typed : 'CHARA'; CitroG.switchState(new OverworldState()); return; }
                 if (typed.length < 6) typed += all[cursor];

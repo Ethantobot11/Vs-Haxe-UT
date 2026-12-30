@@ -108,7 +108,7 @@ class OptionsState extends State
         switch (selectedIndex)
         {
             case 3:
-                FlxG.switchState(new MainMenuState());
+                CitroG.switchState(new MainMenuState());
             default:
                 adjustVolume(10);
         }

@@ -8,6 +8,10 @@ import citro.CitroG;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
 import citro.backend.CitroColor;
+import citro.backend.CitroTween;
+import citro.backend.CitroTimer;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
 import backends.State;
 
 class TestSansBattle extends State
@@ -89,12 +93,12 @@ class TestSansBattle extends State
 
         if (isBlueSoul)
         {
-            if (FlxG.keys.pressed.LEFT) heart.x -= Global.speed;
-            if (FlxG.keys.pressed.RIGHT) heart.x += Global.speed;
+            if (HID.keyHeld(HIDKey.DLEFT)) heart.x -= Global.speed;
+            if (HID.keyHeld(HIDKey.DRIGHT)) heart.x += Global.speed;
             soulVelY += GRAVITY * delta; heart.y += soulVelY;
             var floorY = (box.y + box.height) - heart.height - 6;
             var onG = heart.y >= floorY; if (onG) { heart.y = floorY; soulVelY = 0; }
-            if (FlxG.keys.justPressed.UP && onG) soulVelY = -JUMP;
+            if (HID.keyPressed(HIDKey.DUP) && onG) soulVelY = -JUMP;
             // bound heart to box
             if (heart.x < box.x) heart.x = box.x;
             if (heart.x > box.x + box.width - heart.width) heart.x = box.x + box.width - heart.width;
@@ -103,10 +107,10 @@ class TestSansBattle extends State
         }
         else
         {
-            if (FlxG.keys.pressed.UP) heart.y -= Global.speed;
-            if (FlxG.keys.pressed.DOWN) heart.y += Global.speed;
-            if (FlxG.keys.pressed.LEFT) heart.x -= Global.speed;
-            if (FlxG.keys.pressed.RIGHT) heart.x += Global.speed;
+            if (HID.keyHeld(HIDKey.DUP)) heart.y -= Global.speed;
+            if (HID.keyHeld(HIDKey.DDOWN)) heart.y += Global.speed;
+            if (HID.keyHeld(HIDKey.DLEFT)) heart.x -= Global.speed;
+            if (HID.keyHeld(HIDKey.DRIGHT)) heart.x += Global.speed;
             if (heart.x < box.x) heart.x = box.x;
             if (heart.x > box.x + box.width - heart.width) heart.x = box.x + box.width - heart.width;
             if (heart.y < box.y) heart.y = box.y;

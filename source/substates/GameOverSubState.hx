@@ -7,6 +7,10 @@ import citro.CitroG;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
 import citro.backend.CitroColor;
+import citro.backend.CitroTween;
+import citro.backend.CitroTimer;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
 import states.*;
 
 class GameOverSubState extends SubState
@@ -137,13 +141,13 @@ class GameOverSubState extends SubState
 
         // keyboard input handled elsewhere for 3DS
 
-        if (left || right)
+        if (HID.keyPressed(HIDKey.DLEFT) || HID.keyPressed(HIDKey.DRIGHT))
         {
             selected = selected == 0 ? 1 : 0;
             CitroG.sound.play(Paths.sound('menumove'));
             updateSelection();
         }
-        else if (z)
+        else if (HID.keyPressed(HIDKey.A))
         {
             CitroG.sound.play(Paths.sound('menuconfirm'));
             if (selected == 0)

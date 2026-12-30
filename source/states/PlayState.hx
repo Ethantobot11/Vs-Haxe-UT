@@ -6,7 +6,12 @@ import backends.Sans;
 import citro.CitroG;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
+import citro.object.CitroObject;
 import citro.backend.CitroColor;
+import citro.backend.CitroTween;
+import citro.backend.CitroTimer;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
 import backends.State;
 
 class PlayState extends State
@@ -21,6 +26,22 @@ class PlayState extends State
     public var box:CitroSprite;
 
     public var camOverlay:CitroObject;
+
+    public var choices:Array<String> = ["FIGHT", "ACT", "ITEM", "MERCY"];
+    public var camGame:Dynamic;
+    public var attackPassed:Int = 0;
+    public var patternIndex:Int = 0;
+    public var isDanmaku:Bool = false;
+    public var scripts:Dynamic;
+    public var activeAttacks:Array<Dynamic> = [];
+    public var defaultText:String = "";
+    public var dialogText:CitroText;
+    public var arrayChoiceSelected:Bool = false;
+    public var arrayChoiceMenuOpened:Bool = false;
+    public var arraySelected:Int = 0;
+    public var choiceChoiced:Bool = false;
+    public var choiceSelected:Bool = false;
+    public var attacked:Bool = false;
 
     public override function create()
     {
@@ -64,12 +85,12 @@ class PlayState extends State
         // Danmaku movement
         if (isBlueSoul)
         {
-            if (FlxG.keys.pressed.LEFT) heart.x -= Global.speed;
-            if (FlxG.keys.pressed.RIGHT) heart.x += Global.speed;
+            if (HID.keyHeld(HIDKey.DLEFT)) heart.x -= Global.speed;
+            if (HID.keyHeld(HIDKey.DRIGHT)) heart.x += Global.speed;
             soulVelY += GRAVITY * delta; heart.y += soulVelY;
             var floorY = (box.y + box.height) - heart.height - 6;
             var onG = heart.y >= floorY; if (onG) { heart.y = floorY; soulVelY = 0; }
-            if (FlxG.keys.justPressed.UP && onGround) soulVelY = -JUMP;
+            if (HID.keyPressed(HIDKey.DUP) && onGround) soulVelY = -JUMP;
             if (heart.x < box.x) heart.x = box.x;
             if (heart.x > box.x + box.width - heart.width) heart.x = box.x + box.width - heart.width;
             if (heart.y < box.y) heart.y = box.y;
@@ -77,10 +98,10 @@ class PlayState extends State
         }
         else
         {
-            if (FlxG.keys.pressed.UP) heart.y -= Global.speed;
-            if (FlxG.keys.pressed.DOWN) heart.y += Global.speed;
-            if (FlxG.keys.pressed.LEFT) heart.x -= Global.speed;
-            if (FlxG.keys.pressed.RIGHT) heart.x += Global.speed;
+            if (HID.keyHeld(HIDKey.DUP)) heart.y -= Global.speed;
+            if (HID.keyHeld(HIDKey.DDOWN)) heart.y += Global.speed;
+            if (HID.keyHeld(HIDKey.DLEFT)) heart.x -= Global.speed;
+            if (HID.keyHeld(HIDKey.DRIGHT)) heart.x += Global.speed;
             if (heart.x < box.x) heart.x = box.x;
             if (heart.x > box.x + box.width - heart.width) heart.x = box.x + box.width - heart.width;
             if (heart.y < box.y) heart.y = box.y;
@@ -88,7 +109,6 @@ class PlayState extends State
         }
     }
 
-    var camOverlay:CitroObject;
     public var isDead:Bool = false;
     public var isBlueSoul:Bool = false;
     var soulVelY:Float = 0;
@@ -306,30 +326,7 @@ class PlayState extends State
         if (num != 0)
             CitroG.sound.play(Paths.sound('menumove'));
 
-        selected = FlxMath.wrap(selected + num, 0, choices.length - 1);
+        selected = (selected + num) % choices.length; if (selected < 0) selected += choices.length;
     }
 
-    public function startAttack()
-    {
-        scripts.call("onStartAttack");
-        attackPassed++;
-        isBlueSoul = false;
-        heart.color = Global.CYAN;
-
-        switch (patternIndex % 6)
-        {
-            case 0: patternHorizontalSweep();
-            case 1: patternVerticalFall();
-            case 2: patternBlueWall();
-            case 3: patternGappyRow();
-            case 4: patternBoneWall();
-            case 5: patternGasterBlast();
-        }
-        patternIndex++;
-
-        new CitroTimer().start(7.0, function(tmr:CitroTimer)
-        {
-            if (isDanmaku) startPlayerTurn();
-        }, 1);
-    }
 }
