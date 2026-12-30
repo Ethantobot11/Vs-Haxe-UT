@@ -2,8 +2,8 @@ package;
 
 import citro.CitroGame;
 import citro.CitroG;
-import backend.ClientPrefs;
-import backend.CrashHandler;
+import backends.ClientPrefs;
+import backends.CrashHandler;
 import states.TitleState;
 
 #if ACHIEVEMENTS_ALLOWED

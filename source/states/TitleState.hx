@@ -5,8 +5,7 @@ import citro.object.CitroSprite;
 import citro.object.CitroText;
 import citro.CitroG;
 import citro.backend.CitroColor;
-import backend.Paths;
-import backend.ClientPrefs;
+import backends.ClientPrefs;
 
 /**
  * 3DS title screen for Vs-Haxe-UT.
