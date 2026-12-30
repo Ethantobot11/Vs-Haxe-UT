@@ -21,6 +21,7 @@ on:
 
 env:
   HAXE_VERSION: 4.3.6
+  PIP_CACHE_DIR: ${{ github.workspace }}/.pip-cache
 
 jobs:
   build-console:
@@ -28,9 +29,39 @@ jobs:
     runs-on: ${{ inputs.os }}
     container:
       image: ${{ inputs.name == 'Nintendo 3DS' && 'devkitpro/devkitarm:latest' || 'devkitpro/devkitppc:latest' }}
+      credentials:
+        username: ${{ secrets.DOCKERHUB_USERNAME }}
+        password: ${{ secrets.DOCKERHUB_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@main
+
+      - name: Cache haxelib dependencies and built tools
+        uses: actions/cache@v4
+        with:
+          path: .haxelib
+          key: haxelib-3ds-${{ env.HAXE_VERSION }}-v2
+          restore-keys: |
+            haxelib-3ds-${{ env.HAXE_VERSION }}-v2
+
+      - name: Cache pip downloads
+        uses: actions/cache@v4
+        with:
+          path: .pip-cache
+          key: pip-3ds-v2
+          restore-keys: |
+            pip-3ds-v2
+
+      - name: Cache hxcpp objects
+        uses: actions/cache@v4
+        with:
+          path: |
+            export/obj
+            export/src
+            export/include
+          key: hxcpp-3ds-v2
+          restore-keys: |
+            hxcpp-3ds-v2
 
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
@@ -69,7 +100,7 @@ jobs:
             rm -rf cwavtool
             wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip -O bannertool.zip
             unzip -q bannertool.zip -d bannertool_extracted
-            find bannertool_extracted -type f -name "bannertool" -exec cp {} /opt/devkitpro/tools/bin/ \;
+            cp bannertool_extracted/linux-x86_64/bannertool /opt/devkitpro/tools/bin/bannertool
             chmod +x /opt/devkitpro/tools/bin/bannertool
             wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.16/makerom-linux_x86_64-v0.16.zip -O makerom.zip
             unzip -q makerom.zip -d makerom_extracted
@@ -109,7 +140,8 @@ jobs:
         if: inputs.name == 'Nintendo 3DS'
         run: |
           sudo apt-get update && sudo apt-get install -y python3-pip
-          pip install Pillow --break-system-packages
+          mkdir -p "$PIP_CACHE_DIR"
+          pip install Pillow --break-system-packages --cache-dir "$PIP_CACHE_DIR"
           sudo apt-get update && sudo apt-get install -y ffmpeg
           export PATH=/opt/devkitpro/tools/bin:$PATH
 
@@ -167,37 +199,35 @@ jobs:
           haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
           haxelib git ellawy https://github.com/AliAlafandy/ellawy linc-test --quiet
           haxelib install format --quiet
+          
+          haxelib run haxe3ds -c
 
-          haxelib run haxe3ds -c -Dnx -Dno_pch
-
-      - name: Compile Application via Haxe3DS (Wii U)
-        if: inputs.name == 'Wii U'
-        run: |
-          export DEVKITPRO=/opt/devkitpro
-          export DEVKITPPC=${DEVKITPRO}/devkitPPC
-          export PATH=${DEVKITPPC}/bin:${DEVKITPRO}/wut/bin:$PATH
-          export CXX=powerpc-eabi-g++
-          export CC=powerpc-eabi-gcc
-          export AR=powerpc-eabi-ar
-          export RANLIB=powerpc-eabi-ranlib
-          haxelib run haxe3ds -c -Dwiiu -Dno_pch -Dwiiu -Dwup
-
-      - name: Build 3DSX + CIA via Makefile (3DS)
+      - name: Build 3DSX alongside the CIA (3DS)
         if: inputs.name == 'Nintendo 3DS'
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITARM=${DEVKITPRO}/devkitARM
           export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
-          export CXX=arm-none-eabi-g++ CC=arm-none-eabi-gcc
-          AR=arm-none-eabi-ar RANLIB=arm-none-eabi-ranlib
-          cd export && make clean && make all || true
-          mkdir -p ../buildFiles
-          cp -r export/output* ../buildFiles/ 2>/dev/null || true
+          export CXX=arm-none-eabi-g++
+          export CC=arm-none-eabi-gcc
+          export AR=arm-none-eabi-ar
+          export RANLIB=arm-none-eabi-ranlib
+          cp buildFiles/output.cia /tmp/output.cia
+          python3 - <<'PY'
+          import json
+          p = '3dsSettings.json'
+          with open(p) as f:
+              cfg = json.load(f)
+          cfg['settings']['compileAsCIA'] = False
+          with open(p, 'w') as f:
+              json.dump(cfg, f, indent=4)
+          PY
+          haxelib run haxe3ds -c || true
+          cp /tmp/output.cia buildFiles/output.cia
           python3 - <<'PY'
           import os, zipfile
           root = 'assets/romfs'
-          out = '../buildFiles/3dsx-assets.zip'
-          os.makedirs(os.path.dirname(out), exist_ok=True)
+          out = 'buildFiles/3dsx-assets.zip'
           with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
               for base, dirs, files in os.walk(os.path.join(root, 'assets')):
                   for f in files:
@@ -205,41 +235,98 @@ jobs:
                       z.write(p, os.path.relpath(p, root))
           print('wrote', out, os.path.getsize(out))
           PY
-          cd ..
-          ls -la buildFiles/
+          ls -la buildFiles
 
-      - name: Verify Build Output
-        if: always()
+      - name: Verify RomFS Inside Built CIA (3DS)
+        if: always() && inputs.name == 'Nintendo 3DS'
         run: |
-          echo "=== Checking build output ==="
-          ls -lh export/output/ 2>/dev/null || echo "No output directory"
-          ls -lh buildFiles/ 2>/dev/null || echo "No buildFiles directory"
+          export PATH=/opt/devkitpro/tools/bin:$PATH
+          if [ -f "buildFiles/output.cia" ]; then
+            echo "=== Inspecting CIA RomFS Structure ==="
+            ls -lh buildFiles/output.cia
+          else
+            echo "output.cia not found!"
+          fi
 
-      - name: Archive and Upload Workspace for Inspection
-        if: always()
+      - name: Archive and Upload Workspace for Inspection (3DS)
+        if: always() && inputs.name == 'Nintendo 3DS'
         uses: actions/upload-artifact@v4
         with:
-          name: workspace-debug-${{ inputs.name == 'Nintendo 3DS' && '3ds' || 'wiiu' }}
+          name: workspace-debug-3ds
           path: |
             export/
             buildFiles/
+            output/
           if-no-files-found: ignore
-
-      - name: Zip Wii U Build (if applicable)
+          
+      - name: Compile for Wii U via HxCompileU
         if: inputs.name == 'Wii U'
         run: |
-          echo "Searching for installable_build directory..."
-          DIR=$(find . -type d -name "installable_build" | head -n 1)
-          if [ -n "$DIR" ]; then
-            echo "Found at: $DIR"
-            zip -r WiiU_WUP_Build.zip "$DIR"
-          else
-            echo "WARNING: Could not find installable_build directory!"
-          fi
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITPPC=${DEVKITPRO}/devkitPPC
+          export PATH=${DEVKITPPC}/bin:${DEVKITPRO}/tools/bin:$PATH
+          mkdir -p .haxelib
+          haxelib setup .haxelib
+          
+          haxelib install hxcpp --quiet
+          git clone https://github.com/Ethantobot11/HaxeWiiU.git hxCompileU_repo
+          cd hxCompileU_repo
+          haxe build.hxml
+          cp export/haxeCompileU ../haxeCompileU
+          cd ..
+          
+          haxelib remove hxcpp
+          haxelib git hxcpp https://github.com/Ethantobot11/hxcpp-wiiu --quiet
+          
+          cd .haxelib/hxcpp/git/tools/run
+          haxe compile.hxml
+          cd ../hxcpp
+          haxe compile.hxml
 
-      - name: Upload Final Artifact
+          cd $GITHUB_WORKSPACE
+          ./haxeCompileU --compile
+
+      - name: Archive and Upload Workspace for Inspection (Wii U)
+        if: always() && inputs.name == 'Wii U'
         uses: actions/upload-artifact@v4
         with:
+          name: workspace-debug-wiiu
+          path: |
+            export/
+            buildFiles/
+            output/
+          if-no-files-found: ignore
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@main
+        with:
           name: ${{ inputs.artifactName }}
-          path: ${{ inputs.name == 'Wii U' && 'WiiU_WUP_Build.zip' || inputs.artifactPath }}
-          if-no-files-found: warn
+          path: ${{ inputs.artifactPath }}
+          if-no-files-found: error
+
+      - name: Cache haxelib dependencies and built tools
+        uses: actions/cache@v4
+        with:
+          path: .haxelib
+          key: haxelib-3ds-${{ env.HAXE_VERSION }}-v2
+          restore-keys: |
+            haxelib-3ds-${{ env.HAXE_VERSION }}-v2
+
+      - name: Cache pip downloads
+        uses: actions/cache@v4
+        with:
+          path: .pip-cache
+          key: pip-3ds-v2
+          restore-keys: |
+            pip-3ds-v2
+
+      - name: Cache hxcpp objects
+        uses: actions/cache@v4
+        with:
+          path: |
+            export/obj
+            export/src
+            export/include
+          key: hxcpp-3ds-v2
+          restore-keys: |
+            hxcpp-3ds-v2
