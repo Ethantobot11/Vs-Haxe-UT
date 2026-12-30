@@ -1,5 +1,6 @@
 package backends;
 
+import backends.Paths;
 import citro.object.CitroSprite;
 import states.OverworldState;
 
