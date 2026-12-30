@@ -147,7 +147,7 @@ jobs:
           haxelib git libcwav https://github.com/PabloMK7/libcwav.git --quiet
           haxelib git libncsnd https://github.com/PabloMK7/libncsnd.git --quiet
           haxelib git haxe3ds https://github.com/Ethantobot11/Haxe3DS.git --quiet
-      - name: Compile Application via Haxe3DS (3DS only - ELF output)
+      - name: Compile Application via haxe build.hxml (3DS only - ELF output)
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITARM=${DEVKITPRO}/devkitARM
@@ -156,16 +156,14 @@ jobs:
           export CC=arm-none-eabi-gcc
           export AR=arm-none-eabi-ar
           export RANLIB=arm-none-eabi-ranlib
-          haxelib run haxe3ds -c -Dnx -Dno_pch || true
+          haxe build.hxml
+          ls -lh export/output 2>/dev/null || echo "No output ELF"
       - name: Build 3DSX + CIA via Makefile (3DS)
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITARM=${DEVKITPRO}/devkitARM
           export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
           export CXX=arm-none-eabi-g++ CC=arm-none-eabi-gcc AR=arm-none-eabi-ar RANLIB=arm-none-eabi-ranlib
-          # haxe3DS already built output.cia in export/ (compileAsCIA: true);
-          # now build output.3dsx too (Homebrew Launcher executable)
-          mkdir -p export
           cd export && make clean && make all || true
           mkdir -p ../buildFiles
           cp -r output* ../buildFiles/ 2>/dev/null || true
@@ -187,7 +185,7 @@ jobs:
       - name: Verify Build Output
         run: |
           echo "=== Checking build output ==="
-          ls -lh export/output/ 2>/dev/null || echo "No output directory"
+          ls -lh export/output 2>/dev/null || echo "No output ELF"
           ls -lh buildFiles/ 2>/dev/null || echo "No buildFiles directory"
       - name: Archive and Upload Workspace
         if: always()
