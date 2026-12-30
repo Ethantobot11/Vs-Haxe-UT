@@ -1,13 +1,12 @@
-package deltarune;
+package;
 
-#if (!wiiu || !cafe)
 import haxe.CallStack;
 import sys.io.File;
 import sys.io.FileOutput;
 import sys.FileSystem;
 import citro.CitroG;
 import citro.state.CitroState;
-import deltarune.game.states.MenuState;
+import states.MainMenuState;
 
 class CrashHandler
 {
@@ -119,4 +118,3 @@ class CrashHandler
 		}
 	}
 }
-#end
