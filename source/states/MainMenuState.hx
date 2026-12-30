@@ -7,7 +7,7 @@ import citro.CitroG;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
 import citro.backend.CitroColor;
-import citro.backend.CitroSave;
+import citro.CitroSave;
 import backends.State;
 
 class MainMenuState extends State
