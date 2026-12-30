@@ -1,10 +1,9 @@
 package backends;
 
-import flixel.FlxSprite;
-import flixel.FlxG;
+import citro.object.CitroSprite;
 import states.OverworldState;
 
-class Player extends FlxSprite
+class Player extends CitroSprite
 {
     public var speed:Float = 100;
     public var isMoving:Bool = false;
@@ -43,25 +42,20 @@ class Player extends FlxSprite
         loadedFrame = path;
         loadGraphic(path);
         scale.set(2, 2);
-        updateHitbox();
     }
 
-    override public function update(elapsed:Float)
+    override public function update(delta:Int)
     {
-        super.update(elapsed);
+        super.update(delta);
         velocity.set();
         isMoving = false;
 
         if (OverworldState.instance.dialogue.active) return;
 
-        if (FlxG.keys.pressed.UP #if TOUCH_CONTROLS || OverworldState.instance.mobilePad.buttonUp.pressed #end) { velocity.y = -speed; setDirection('up'); isMoving = true; }
-        else if (FlxG.keys.pressed.DOWN #if TOUCH_CONTROLS || OverworldState.instance.mobilePad.buttonDown.pressed #end) { velocity.y = speed; setDirection('down'); isMoving = true; }
-        else if (FlxG.keys.pressed.LEFT #if TOUCH_CONTROLS || OverworldState.instance.mobilePad.buttonLeft.pressed #end) { velocity.x = -speed; setDirection('left'); isMoving = true; }
-        else if (FlxG.keys.pressed.RIGHT #if TOUCH_CONTROLS || OverworldState.instance.mobilePad.buttonRight.pressed #end) { velocity.x = speed; setDirection('right'); isMoving = true; }
-
+        // keyboard input handled elsewhere for 3DS
         if (isMoving)
         {
-            animTimer += elapsed;
+            animTimer += delta;
             if (animTimer >= 1 / walkFPS)
             {
                 animTimer = 0;

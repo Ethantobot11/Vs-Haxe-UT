@@ -1,16 +1,5 @@
 package backends;
 
-import flixel.util.FlxSave;
-import flixel.FlxG;
-import openfl.utils.Assets;
-import lime.utils.Assets as LimeAssets;
-import lime.utils.AssetLibrary;
-import lime.utils.AssetManifest;
-#if sys
-#else
-import openfl.utils.Assets;
-#end
-
 using StringTools;
 
 class CoolUtil
@@ -29,7 +18,8 @@ class CoolUtil
 	public static function coolTextFile(path:String):Array<String>
 	{
 		var daList:String = null;
-		if(Assets.exists(path)) daList = Assets.getText(path);
+		// Use Citro asset loading via Paths
+		if (sys.FileSystem.exists(path)) daList = sys.io.File.getContent(path);
 
 		return daList != null ? listFromString(daList) : [];
 	}
@@ -46,31 +36,6 @@ class CoolUtil
 
 		return daList;
 	}
-	public static function dominantColor(sprite:flixel.FlxSprite):Int{
-		var countByColor:Map<Int, Int> = [];
-		for(col in 0...sprite.frameWidth){
-			for(row in 0...sprite.frameHeight){
-			  var colorOfThisPixel:Int = sprite.pixels.getPixel32(col, row);
-			  if(colorOfThisPixel != 0){
-				  if(countByColor.exists(colorOfThisPixel)){
-				    countByColor[colorOfThisPixel] =  countByColor[colorOfThisPixel] + 1;
-				  }else if(countByColor[colorOfThisPixel] != 13520687 - (2*13520687)){
-					 countByColor[colorOfThisPixel] = 1;
-				  }
-			  }
-			}
-		 }
-		var maxCount = 0;
-		var maxKey:Int = 0;//after the loop this will store the max color
-		countByColor[flixel.util.FlxColor.BLACK] = 0;
-			for(key in countByColor.keys()){
-			if(countByColor[key] >= maxCount){
-				maxCount = countByColor[key];
-				maxKey = key;
-			}
-		}
-		return maxKey;
-	}
 
 	public static function numberArray(max:Int, ?min = 0):Array<Int>
 	{
@@ -86,26 +51,26 @@ class CoolUtil
 		#if linux
 		Sys.command('/usr/bin/xdg-open', [site]);
 		#else
-		FlxG.openURL(site);
+		CitroG.openURL(site);
 		#end
 	}
+
 	public static function getSavePath(folder:String = 'ArkoseLabs'):String {
-		if (FlxG.stage == null) return folder;
-		@:privateAccess
-		return #if (flixel < "5.0.0") folder #else FlxG.stage.application.meta.get('company')
-			+ '/'
-			+ FlxSave.validate(FlxG.stage.application.meta.get('file')) #end;
+		// Citro doesn't use FlxG.stage, just return folder
+		return folder;
 	}
 
-	inline public static function colorFromString(color:String):FlxColor
+	inline public static function colorFromString(color:String):CitroColor
 	{
 		var hideChars = ~/[\t\n\r]/;
 		var color:String = hideChars.split(color).join('').trim();
 		if(color.startsWith('0x')) color = color.substring(color.length - 6);
 
-		var colorNum:Null<FlxColor> = FlxColor.fromString(color);
-		if(colorNum == null) colorNum = FlxColor.fromString('#$color');
-		return colorNum != null ? colorNum : FlxColor.WHITE;
+		// Parse hex color manually
+		if (color.length == 6) {
+			return Std.parseInt('0xFF' + color);
+		}
+		return CitroColor.WHITE;
 	}
 	
 	public static function floorDecimal(value:Float, decimals:Int):Float
@@ -123,6 +88,7 @@ class CoolUtil
 	
 	public static function showPopUp(message:String, title:String):Void
 	{
-		FlxG.stage.window.alert(message, title);
+		// Show a popup via Citro trace/log for now
+		trace('$title: $message');
 	}
 }

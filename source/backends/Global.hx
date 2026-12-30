@@ -1,15 +1,13 @@
 package backends;
 
-import flixel.FlxG;
-import flixel.util.FlxSave;
-import openfl.Lib;
+import citro.CitroSave;
 
 class Global
 {
 	public static var storageType:String = "EXTERNAL_DATA";
 	public static var name:String = 'CHARA';
 	public static var km:Float = 0;
-	public static inline var CYAN:FlxColor = 0x022A80;
+	public static inline var CYAN:CitroColor = 0x022A80;
 	public static var room:Int = 272;
 	public static var hp:Int = 99;
 	public static var maxHp:Int = 99;
@@ -37,8 +35,7 @@ class Global
 
 	public static function save():Void
 	{
-		var save:FlxSave = new FlxSave();
-		save.bind('file', Lib.application.meta.get('file'));
+		var save:CitroSave = CitroG.save;
 		save.data.name = name;
 		save.data.room = room;
 		save.data.hp = hp;
@@ -52,56 +49,49 @@ class Global
 		save.data.items = items;
 		save.data.flags = flags;
 		save.data.playTime = playTime;
-		save.close();
 	}
 
 	public static function load():Void
 	{
-		var save:FlxSave = new FlxSave();
-		save.bind('file', Lib.application.meta.get('file'));
+		var save:CitroSave = CitroG.save;
 
-		if (!save.isEmpty())
-		{
-			if (save.data.name != null)
-				name = save.data.name;
+		if (save.data.name != null)
+			name = save.data.name;
 
-			if (save.data.room != null)
-				room = save.data.room;
+		if (save.data.room != null)
+			room = save.data.room;
 
-			if (save.data.hp != null)
-				hp = save.data.hp;
+		if (save.data.hp != null)
+			hp = save.data.hp;
 
-			if (save.data.maxHp != null)
-				maxHp = save.data.maxHp;
+		if (save.data.maxHp != null)
+			maxHp = save.data.maxHp;
 
-			if (save.data.attack != null)
-				attack = save.data.attack;
+		if (save.data.attack != null)
+			attack = save.data.attack;
 
-			if (save.data.defense != null)
-				defense = save.data.defense;
+		if (save.data.defense != null)
+			defense = save.data.defense;
 
-			if (save.data.gold != null)
-				gold = save.data.gold;
+		if (save.data.gold != null)
+			gold = save.data.gold;
 
-			if (save.data.xp != null)
-				xp = save.data.xp;
+		if (save.data.xp != null)
+			xp = save.data.xp;
 
-			if (save.data.lv != null)
-				lv = save.data.lv;
+		if (save.data.lv != null)
+			lv = save.data.lv;
 
-			if (save.data.kills != null)
-				kills = save.data.kills;
+		if (save.data.kills != null)
+			kills = save.data.kills;
 
-			if (save.data.items != null)
-				flags = save.data.items;
+		if (save.data.items != null)
+			items = save.data.items;
 
-			if (save.data.flags != null)
-				flags = save.data.flags;
-			if (save.data.playTime != null)
-				playTime = save.data.playTime;
-		}
-
-		save.destroy();
+		if (save.data.flags != null)
+			flags = save.data.flags;
+		if (save.data.playTime != null)
+			playTime = save.data.playTime;
 	}
 
 	public static function levelUp():Bool

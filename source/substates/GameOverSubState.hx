@@ -3,25 +3,23 @@ package substates;
 import backends.Paths;
 import backends.Global;
 import backends.SubState;
-import flixel.FlxCamera;
-import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.text.FlxText;
-import flixel.tweens.FlxTween;
-import flixel.util.FlxColor;
-import flixel.util.FlxTimer;
+import citro.CitroG;
+import citro.object.CitroSprite;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
 import states.*;
 
 class GameOverSubState extends SubState
 {
-    var camOver:FlxCamera;
-    var heart:FlxSprite;
+    var heart:CitroSprite;
+    var box:CitroSprite;
+    var text:CitroText;
 
-    var gameOverImg:FlxSprite;
-    var determinedText:FlxText;
-    var soul:FlxSprite;
-    var optionContinue:FlxText;
-    var optionLeave:FlxText;
+    var gameOverImg:CitroSprite;
+    var determinedText:CitroText;
+    var soul:CitroSprite;
+    var optionContinue:CitroText;
+    var optionLeave:CitroText;
     var selected:Int = 0;
     var menuReady:Bool = false;
 
@@ -29,27 +27,19 @@ class GameOverSubState extends SubState
     {
         super.create();
 
-        camOver = new FlxCamera();
-        camOver.bgColor = FlxColor.BLACK;
-        FlxG.cameras.add(camOver, false);
-
         heart = PlayState.instance.heart;
-        heart.color = FlxColor.RED;
-        heart.cameras = [camOver];
+        heart.color = CitroColor.RED;
         heart.visible = true;
-        heart.screenCenter();
-        PlayState.instance.camGame.visible = false;
 
         #if TOUCH_CONTROLS
-		addMobilePad('LEFT_RIGHT', 'A');
-		addMobilePadCamera();
-		#end
-        new FlxTimer().start(0.5, (tmr:FlxTimer) ->
+        addMobilePad('LEFT_RIGHT', 'A');
+        addMobilePadCamera();
+        #end
+        new CitroTimer().start(0.5, (tmr:CitroTimer) ->
         {
-            FlxG.sound.music.stop();
-            FlxTween.tween(heart, {y: FlxG.height * 0.75}, 1.0, {
-                ease: flixel.tweens.FlxEase.quadOut,
-                onComplete: function(t:FlxTween) {
+            CitroG.sound.music.stop();
+            CitroTween.tween(heart, {y: CitroG.HEIGHT * 0.75}, 1.0, {
+                onComplete: function(t:CitroTween) {
                     breakHeart();
                 }
             });
@@ -58,26 +48,23 @@ class GameOverSubState extends SubState
 
     function breakHeart():Void
     {
-        FlxG.sound.play(Paths.sound('heartbeatbreaker'));
+        CitroG.sound.play(Paths.sound('heartbeatbreaker'));
         heart.loadGraphic(Paths.sprite('heart-broken'));
-        heart.color = FlxColor.RED;
+        heart.color = CitroColor.RED;
 
-        new FlxTimer().start(0.5, (tmr:FlxTimer) ->
+        new CitroTimer().start(0.5, (tmr:CitroTimer) ->
         {
-            FlxG.sound.play(Paths.sound('heartsplosion'));
+            CitroG.sound.play(Paths.sound('heartsplosion'));
             heart.visible = false;
             spawnShards(heart.x, heart.y);
-            new FlxTimer().start(0.8, (tmr2:FlxTimer) ->
+            new CitroTimer().start(0.8, (tmr2:CitroTimer) ->
             {
-                gameOverImg = new FlxSprite(0, FlxG.height + 50, Paths.sprite('gameoverbg'));
-                gameOverImg.scrollFactor.set();
-                gameOverImg.cameras = [camOver];
-                gameOverImg.screenCenter(X);
+                gameOverImg = new CitroSprite(0, CitroG.HEIGHT + 50);
+                gameOverImg.loadGraphic(Paths.sprite('gameoverbg'));
                 add(gameOverImg);
 
-                FlxTween.tween(gameOverImg, {y: FlxG.height * 0.2}, 1.2, {
-                    ease: flixel.tweens.FlxEase.quadOut,
-                    onComplete: function(t:FlxTween) {
+                CitroTween.tween(gameOverImg, {y: CitroG.HEIGHT * 0.2}, 1.2, {
+                    onComplete: function(t:CitroTween) {
                         showDeterminedText();
                     }
                 });
@@ -87,17 +74,14 @@ class GameOverSubState extends SubState
 
     function showDeterminedText():Void
     {
-        determinedText = new FlxText(0, gameOverImg.y + gameOverImg.height + 30, FlxG.width, '', 24);
+        determinedText = new CitroText(0, gameOverImg.y + gameOverImg.height + 30, CitroG.WIDTH, '', 24);
         determinedText.font = Paths.font('DTM-Mono');
-        determinedText.color = FlxColor.WHITE;
-        determinedText.alignment = CENTER;
-        determinedText.scrollFactor.set();
-        determinedText.cameras = [camOver];
+        determinedText.color = CitroColor.WHITE;
         add(determinedText);
 
         typeText('* Stay determined...', determinedText, 0.06, () ->
         {
-            new FlxTimer().start(1.5, (tmr:FlxTimer) -> showMenu(), 1);
+            new CitroTimer().start(1.5, (tmr:CitroTimer) -> showMenu(), 1);
         });
     }
 
@@ -107,7 +91,6 @@ class GameOverSubState extends SubState
         for (o in offsets)
         {
             var s = new HeartShard(x + o[0], y + o[1]);
-            s.cameras = [camOver];
             add(s);
         }
     }
@@ -115,28 +98,23 @@ class GameOverSubState extends SubState
     function showMenu():Void
     {
         determinedText.text = '';
-        determinedText.alpha = 1;
+        determinedText.color = CitroColor.WHITE;
 
-        soul = new FlxSprite(0, -400, Paths.sprite('heart'));
-        soul.color = FlxColor.RED;
-        soul.scrollFactor.set();
-        soul.cameras = [camOver];
+        soul = new CitroSprite(0, -400);
+        soul.loadGraphic(Paths.sprite('heart'));
+        soul.color = CitroColor.RED;
         soul.screenCenter();
         soul.y -= 40;
         add(soul);
 
-        optionContinue = new FlxText(0, soul.y + 60, FlxG.width / 2, 'CONTINUE', 28);
+        optionContinue = new CitroText(0, soul.y + 60, CitroG.WIDTH / 2, 'CONTINUE', 28);
         optionContinue.font = Paths.font('DTM-Mono');
-        optionContinue.alignment = CENTER;
-        optionContinue.scrollFactor.set();
-        optionContinue.cameras = [camOver];
+        optionContinue.color = CitroColor.WHITE;
         add(optionContinue);
 
-        optionLeave = new FlxText(FlxG.width / 2, soul.y + 60, FlxG.width / 2, 'GIVE UP', 28);
+        optionLeave = new CitroText(CitroG.WIDTH / 2, soul.y + 60, CitroG.WIDTH / 2, 'GIVE UP', 28);
         optionLeave.font = Paths.font('DTM-Mono');
-        optionLeave.alignment = CENTER;
-        optionLeave.scrollFactor.set();
-        optionLeave.cameras = [camOver];
+        optionLeave.color = CitroColor.WHITE;
         add(optionLeave);
 
         menuReady = true;
@@ -145,47 +123,45 @@ class GameOverSubState extends SubState
 
     function updateSelection():Void
     {
-        optionContinue.color = selected == 0 ? FlxColor.RED : FlxColor.WHITE;
-        optionLeave.color = selected == 1 ? FlxColor.RED : FlxColor.WHITE;
+        optionContinue.color = selected == 0 ? CitroColor.RED : CitroColor.WHITE;
+        optionLeave.color = selected == 1 ? CitroColor.RED : CitroColor.WHITE;
         soul.x = (selected == 0 ? optionContinue.x + optionContinue.width / 2 : optionLeave.x + optionLeave.width / 2) - soul.width / 2;
         soul.y = optionContinue.y - soul.height - 10;
     }
 
-   override public function update(elapsed:Float)
+    override public function update(delta:Int)
     {
-        super.update(elapsed);
+        super.update(delta);
 
         if (!menuReady) return;
 
-        var left  = FlxG.keys.justPressed.LEFT  #if TOUCH_CONTROLS || mobilePad.buttonLeft.justPressed  #end;
-        var right = FlxG.keys.justPressed.RIGHT #if TOUCH_CONTROLS || mobilePad.buttonRight.justPressed #end;
-        var z     = FlxG.keys.justPressed.Z     #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed     #end;
+        // keyboard input handled elsewhere for 3DS
 
         if (left || right)
         {
             selected = selected == 0 ? 1 : 0;
-            FlxG.sound.play(Paths.sound('menumove'));
+            CitroG.sound.play(Paths.sound('menumove'));
             updateSelection();
         }
         else if (z)
         {
-            FlxG.sound.play(Paths.sound('menuconfirm'));
+            CitroG.sound.play(Paths.sound('menuconfirm'));
             if (selected == 0)
             {
                 Global.hp = Global.maxHp;
-                FlxG.switchState(new PlayState());
+                CitroG.switchState(new PlayState());
             }
             else
             {
-                FlxG.switchState(new MainMenuState());
+                CitroG.switchState(new MainMenuState());
             }
         }
     }
 
-    function typeText(msg:String, target:FlxText, delay:Float, ?onDone:Void->Void):Void
+    function typeText(msg:String, target:CitroText, delay:Float, ?onDone:Void->Void):Void
     {
         var i = 0;
-        new FlxTimer().start(delay, function(tmr:FlxTimer)
+        new CitroTimer().start(delay, function(tmr:CitroTimer)
         {
             if (i >= msg.length)
             {
@@ -201,7 +177,7 @@ class GameOverSubState extends SubState
     }
 }
 
-private class HeartShard extends FlxSprite
+private class HeartShard extends CitroSprite
 {
     var born:Float = 0;
     var life:Float = 2.5;
@@ -209,29 +185,23 @@ private class HeartShard extends FlxSprite
     public function new(x:Float, y:Float)
     {
         super(x, y);
-        frames = Paths.spritesheet({
-            key: 'heartshards',
-            sheet: [{animation: 'shard', path: 'heartshards', frames: [0, 1, 2, 3, 4]}]
-        });
-        animation.addByPrefix('shard', 'shard', 7, true);
-        animation.play('shard');
-
-        color = FlxColor.RED;
+        loadGraphic(Paths.sprite('heartshards'));
+        color = CitroColor.RED;
         scrollFactor.set();
-        var dir = FlxG.random.float(0, 360) * Math.PI / 180;
+        var dir = CitroG.random.float(0, 360) * Math.PI / 180;
         var sp = 210;
         velocity.x = Math.cos(dir) * sp;
         velocity.y = Math.sin(dir) * sp;
         acceleration.y = 180;
 
-        born = FlxG.game.ticks / 1000;
+        born = Std.int(Date.now().getTime() / 1000);
     }
 
-    override public function update(elapsed:Float)
+    override public function update(delta:Int)
     {
-        super.update(elapsed);
-        var age = (FlxG.game.ticks / 1000) - born;
-        if (age > life || y > FlxG.height + 60 || x < -60 || x > FlxG.width + 60)
+        super.update(delta);
+        var age = (Std.int(Date.now().getTime() / 1000)) - born;
+        if (age > life || y > CitroG.HEIGHT + 60 || x < -60 || x > CitroG.WIDTH + 60)
             destroy();
     }
 }

@@ -1,9 +1,8 @@
 package backends;
 
 import backends.Paths;
-import flixel.group.FlxSpriteGroup;
+import citro.object.CitroGroup;
 import haxe.Json;
-import openfl.utils.Assets;
 
 typedef MonsterData =
 {
@@ -16,7 +15,7 @@ typedef MonsterData =
 	goldReward:Int
 };
 
-class Monster extends FlxSpriteGroup
+class Monster extends CitroGroup
 {
 	public var data(default, null):MonsterData;
 

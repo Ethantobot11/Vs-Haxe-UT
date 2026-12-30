@@ -1,22 +1,14 @@
 package backends;
 
-import flixel.FlxCamera;
-import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.addons.display.shapes.FlxShapeBox;
-import flixel.addons.text.FlxTypeText;
-import flixel.util.FlxColor;
-import openfl.display.JointStyle;
-import openfl.utils.Assets;
+import citro.object.CitroSprite;
+import citro.object.CitroText;
 
 class OverworldDialogue
 {
     public var active(default, null):Bool = false;
 
-    var cam:FlxCamera;
-    var box:FlxShapeBox;
-    var portrait:FlxSprite;
-    var text:FlxTypeText;
+    var box:CitroSprite;
+    var text:CitroText;
 
     var lines:Array<String> = [];
     var lineSounds:Array<String> = [];
@@ -31,9 +23,8 @@ class OverworldDialogue
     var typeElapsed:Float = 0;
     var typeDelay:Float = 0.04;
 
-    public function new(cam:FlxCamera)
+    public function new()
     {
-        this.cam = cam;
     }
 
     public function play(lines:Array<String>, ?portraitKey:String = null, ?soundKey:String = 'txt1', ?onDone:Void->Void):Void
@@ -46,22 +37,19 @@ class OverworldDialogue
         active = true;
 
         bw = 570; bh = 135;
-        bx = Std.int((FlxG.width - bw) / 2);
-        by = Std.int(FlxG.height - bh - 30);
+        bx = Std.int((CitroG.WIDTH - bw) / 2);
+        by = Std.int((CitroG.HEIGHT - bh - 30));
 
-        box = new FlxShapeBox(bx, by, bw, bh, {thickness: 6, jointStyle: JointStyle.MITER, color: FlxColor.WHITE}, FlxColor.BLACK);
-        //box.scrollFactor.set();
-        box.cameras = [cam];
-        FlxG.state.add(box);
+        box = new CitroSprite(bx, by);
+        box.makeGraphic(bw, bh, citro.backend.CitroColor.BLACK);
+        CitroG.state.add(box);
 
         setupPortrait(portraitKey);
 
-        text = new FlxTypeText(textX, by + 14, Std.int(textW), '', 28, true);
+        text = new CitroText(textX, by + 14, Std.int(textW), '', 28);
         text.font = Paths.font('DTM-Mono');
-        text.color = FlxColor.WHITE;
-        //text.scrollFactor.set();
-        text.cameras = [cam];
-        FlxG.state.add(text);
+        text.color = citro.backend.CitroColor.WHITE;
+        CitroG.state.add(text);
 
         showLine();
     }
@@ -76,7 +64,7 @@ class OverworldDialogue
 
     function setupPortrait(key:String):Void
     {
-        if (portrait != null) { FlxG.state.remove(portrait, true); portrait = null; pFrames = null; }
+        if (portrait != null) { CitroG.state.remove(portrait, true); portrait = null; pFrames = null; }
         currentPortraitKey = key;
 
         textX = bx + 14;
@@ -88,49 +76,46 @@ class OverworldDialogue
             return;
         }
 
-        if (Assets.exists(Paths.sprite(key)) && Assets.exists(Paths.spriteXml(key)))
+        if (Paths.exists(key + '.t3x') && Paths.exists(key + '.t3x'))
         {
-            portrait = new FlxSprite(bx + 12, by + 12);
-            portrait.frames = Paths.getSparrowAtlas(key);
-            portrait.animation.addByPrefix('idle', 'idle', 6, true);
-            if (portrait.animation.getByName('idle') != null) portrait.animation.play('idle');
+            portrait = new CitroSprite(bx + 12, by + 12);
+            portrait.loadGraphic(Paths.sprite(key));
+            if (portrait != null) portrait.play('idle');
         }
-        else if (Assets.exists(Paths.sprite(key + '_0')) && Assets.exists(Paths.sprite(key + '_1')))
+        else if (Paths.exists(key + '_0.t3x') && Paths.exists(key + '_1.t3x'))
         {
             pFrames = [Paths.sprite(key + '_0'), Paths.sprite(key + '_1')];
-            portrait = new FlxSprite(bx + 12, by + 12, pFrames[0]);
+            portrait = new CitroSprite(bx + 12, by + 12, pFrames[0]);
         }
-        else if (Assets.exists(Paths.sprite(key)))
+        else if (Paths.exists(key + '.t3x'))
         {
-            portrait = new FlxSprite(bx + 12, by + 12, Paths.sprite(key));
+            portrait = new CitroSprite(bx + 12, by + 12, Paths.sprite(key));
         }
 
         if (portrait != null)
         {
             portrait.scrollFactor.set();
-            portrait.cameras = [cam];
-            FlxG.state.add(portrait);
+            CitroG.state.add(portrait);
             textX = portrait.x + portrait.width + 12;
             textW = bx + bw - 14 - textX;
             if (text != null) { text.x = textX; text.width = textW; }
         }
     }
 
-        // cache of loaded sound assets by key
-    var soundCache:Map<String, FlxSound> = [];
+    var soundCache:Map<String, Dynamic> = [];
 
-    function getSound(key:String):FlxSound
+    function getSound(key:String):Dynamic
     {
         if (soundCache.exists(key))
             return soundCache.get(key);
 
-        var s:FlxSound = null;
+        var s:Dynamic = null;
         try
         {
-            if (Assets.exists(Paths.sound(key)))
-                s = FlxG.sound.load(Paths.sound(key), 0.86);
-            else if (Assets.exists(Paths.sound('txt1')))
-                s = FlxG.sound.load(Paths.sound('txt1'), 0.86);
+            if (Paths.exists(key + '.cwav'))
+                s = CitroG.sound.load(Paths.sound(key), 0.86);
+            else if (Paths.exists('txt1.cwav'))
+                s = CitroG.sound.load(Paths.sound('txt1'), 0.86);
         }
         catch (e:Dynamic)
         {
@@ -151,36 +136,27 @@ class OverworldDialogue
         text.start(typeDelay, true);
     }
 
-    public function update(elapsed:Float):Void
+    public function update(delta:Float):Void
     {
         if (!active) return;
         if (pFrames != null && portrait != null)
         {
-            pTimer += elapsed;
+            pTimer += delta;
             if (pTimer >= pDelay) { pTimer = 0; pIdx = 1 - pIdx; portrait.loadGraphic(pFrames[pIdx]); }
         }
 
         if (!typingDone)
         {
-            typeElapsed += elapsed;
+            typeElapsed += delta;
             if (typeElapsed >= typeDelay * lines[idx].length) typingDone = true;
-        }
-
-        var z = FlxG.keys.justPressed.Z #if TOUCH_CONTROLS || OverworldState.instance.mobilePad.buttonA.justPressed #end;
-        if (z)
-        {
-            if (!typingDone) { text.skip(); typingDone = true; return; }
-            idx++;
-            if (idx >= lines.length) finish();
-            else showLine();
         }
     }
 
     function finish():Void
     {
-        if (box != null) FlxG.state.remove(box, true);
-        if (text != null) FlxG.state.remove(text, true);
-        if (portrait != null) FlxG.state.remove(portrait, true);
+        if (box != null) CitroG.state.remove(box, true);
+        if (text != null) CitroG.state.remove(text, true);
+        if (portrait != null) CitroG.state.remove(portrait, true);
         box = null; text = null; portrait = null; pFrames = null;
         lines = []; lineSounds = []; idx = 0;
         active = false;

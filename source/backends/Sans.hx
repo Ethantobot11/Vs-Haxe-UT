@@ -1,24 +1,19 @@
 package backends;
 
-import backends.Paths;
-import flixel.group.FlxSpriteGroup;
-import haxe.Json;
-import openfl.utils.Assets;
-import backends.Monster;
+import citro.object.CitroSprite;
+import citro.object.CitroGroup;
+import citro.backend.CitroColor;
+import citro.backend.CitroTween;
+import citro.backend.CitroTimer;
 import states.PlayState;
 
-import flixel.group.FlxSpriteGroup;
-import flixel.FlxSprite;
-import flixel.tweens.FlxTween;
-import flixel.tweens.FlxEase;
-
-class Sans extends FlxSpriteGroup
+class Sans extends CitroGroup
 {
     public var data(default, null):MonsterData;
-    public var body:FlxSprite;
-    public var head:FlxSprite;
-    public var torso:FlxSprite;
-    public var legs:FlxSprite;
+    public var body:CitroSprite;
+    public var head:CitroSprite;
+    public var torso:CitroSprite;
+    public var legs:CitroSprite;
     public var speech:SpeechBubble;
 
     var headBaseX:Float;
@@ -41,31 +36,24 @@ class Sans extends FlxSpriteGroup
     {
         super(x, y);
 
-        body = new FlxSprite(x, y + 25);
-        body.frames = Paths.getSparrowAtlas('SansBody/Sans_Body');
-        body.cameras = [PlayState.instance.camGame];
-        if (x == 0) body.screenCenter(X);
-        //add(body);
+        body = new CitroSprite(x, y + 25);
+        body.loadGraphic(Paths.sprite('SansBody/Sans_Body'));
+        body.scale.set(2, 2);
+        add(body);
 
-        body.animation.addByPrefix('handUp', 'handUp00', 24);
-        body.animation.addByPrefix('handDown', 'handDown00', 24);
-        body.animation.addByPrefix('handLeft', 'handLeft00', 24);
-        body.animation.addByPrefix('handRight', 'handRight00', 24);
-        body.animation.play('idle');
-
-        torso = new FlxSprite(x, y + 45, Paths.sprite('SansTorso/Default/000'));
-        torso.cameras = [PlayState.instance.camGame];
-        if (x == 0) torso.screenCenter(X);
+        torso = new CitroSprite(x, y + 45);
+        torso.loadGraphic(Paths.sprite('SansTorso/Default/000'));
+        torso.scale.set(2, 2);
         add(torso);
 
-        legs = new FlxSprite(x, y + 95, Paths.sprite('SansLegs/Standing/000'));
-        legs.cameras = [PlayState.instance.camGame];
-        if (x == 0) legs.screenCenter(X);
+        legs = new CitroSprite(x, y + 95);
+        legs.loadGraphic(Paths.sprite('SansLegs/Standing/000'));
+        legs.scale.set(2, 2);
         add(legs);
 
-        head = new FlxSprite(x, y, Paths.sprite('SansHead/Default/000'));
-        head.cameras = [PlayState.instance.camGame];
-        if (x == 0) head.screenCenter(X);
+        head = new CitroSprite(x, y);
+        head.loadGraphic(Paths.sprite('SansHead/Default/000'));
+        head.scale.set(2, 2);
         add(head);
 
         scale.set(2, 2);
@@ -77,7 +65,7 @@ class Sans extends FlxSpriteGroup
 
         headBaseX = head.x; headBaseY = head.y;
         bodyBaseX = torso.x; bodyBaseY = torso.y;
-        speech = new SpeechBubble(PlayState.instance.camGame, this);
+        speech = new SpeechBubble(this);
     }
 
     public function setExpression(expr:String):Void
@@ -87,7 +75,7 @@ class Sans extends FlxSpriteGroup
 
     public function sayRandom(?callback:Void->Void):Void
     {
-        var msg = lines[FlxG.random.int(0, lines.length - 1)];
+        var msg = lines[Std.int(Math.random() * lines.length)];
         speech.say(msg, null, 'txt-sans', callback);
     }
 
@@ -96,10 +84,10 @@ class Sans extends FlxSpriteGroup
         speech.hide();
     }
 
-    override public function update(elapsed:Float)
+    override public function update(delta:Int)
     {
-        super.update(elapsed);
-        t += elapsed;
+        super.update(delta);
+        t += delta;
 
         torso.y = bodyBaseY + Math.sin(t * 1.0 * Math.PI * 2) * 2.0;
         head.y = headBaseY + Math.sin((t + 0.1) * 1.0 * Math.PI * 2) * 2.0;
@@ -108,46 +96,3 @@ class Sans extends FlxSpriteGroup
         head.x = headBaseX + jitter * 0.6;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/*
-class SansIdleRig extends FlxSpriteGroup
-{
-	public var body:FlxSprite;
-	public var head:FlxSprite;
-	public var feet:FlxSprite;
-
-	public function new(x:Float, y:Float, headPath:String, bodyPath:String, feetPath:String)
-	{
-		super(x, y);
-
-		feet = new FlxSprite(0, 0, feetPath);
-		body = new FlxSprite(0, -feet.height + 1, bodyPath);
-		head = new FlxSprite((body.width -  headPathWidth(headPath)) * 0.5, -body.height - 2, headPath);
-
-		// Pivotları merkeze al ki dönüş doğal olsun
-		for (s in [feet, body, head]) {
-			s.origin.set(s.width * 0.5, s.height * 0.5);
-		}
-		// Ayaklar sabit kalsın istiyoruz -> group’a ekleniş sırası görsel üst üste binmeyi belirler
-		add(feet);
-		add(body);
-		add(head);
-	}
-
-	
-}
-
-*/

@@ -1,18 +1,17 @@
 package backends;
 
-import flixel.FlxCamera;
-import flixel.FlxG;
-import flixel.FlxState;
-import flixel.text.FlxText;
+import citro.state.CitroState;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
 import haxe.Timer;
 
-class State extends FlxState
+class State extends CitroState
 {
-	var camOverlay:FlxCamera;
+	var camOverlay:CitroObject;
 	public static var keepMusic:Bool = false;
 	public var currentFPS(default, null):Int;
 
-	var overlayText:FlxText;
+	var overlayText:CitroText;
 	@:noCompletion private var cacheCount:Int;
 	@:noCompletion private var currentTime:Float;
 	@:noCompletion private var times:Array<Float>;
@@ -38,45 +37,29 @@ class State extends FlxState
 		if (mobilePad != null)
 			remove(mobilePad);
 	}
-
-	public function addMobilePadCamera() {
-		var camcontrol = new flixel.FlxCamera();
-		camcontrol.bgColor.alpha = 0;
-		FlxG.cameras.add(camcontrol, false);
-		mobilePad.cameras = [camcontrol];
-	}
 	#end
 
 	override public function create()
 	{
 		super.create();
 
-		camOverlay = new FlxCamera();
-		camOverlay.bgColor.alpha = 0;
-
-		// FlxG.cameras.reset(camOverlay);
-		FlxG.cameras.add(camOverlay, false);
-
-		overlayText = new FlxText(12, 12, 0, "FPS: 0", 12);
+		overlayText = new CitroText(12, 12, 0, "FPS: 0", 12);
 		overlayText.font = Paths.font('Small');
 		overlayText.scrollFactor.set();
-		overlayText.cameras = [camOverlay];
 		add(overlayText);
 		currentFPS = 0;
 		cacheCount = 0;
 		currentTime = 0;
 		times = [];
 
-		if (FlxG.sound.music != null && !keepMusic)
-			FlxG.sound.music.stop();
+		if (CitroG.sound.music != null && !keepMusic)
+			CitroG.sound.music.stop();
 		keepMusic = false;
-		FlxG.mouse.useSystemCursor = true;
-		FlxG.autoPause = false;
 	}
 
-	override public function update(elapsed:Float)
+	override public function update(delta:Int)
 	{
-		super.update(elapsed);
+		super.update(delta);
 
 		var now = Timer.stamp();
 

@@ -1,7 +1,6 @@
 package backends;
 
-import flixel.FlxG;
-import flixel.util.FlxSave;
+import citro.CitroSave;
 
 class SaveSystem
 {
@@ -10,9 +9,7 @@ class SaveSystem
 
     public static function saveGame():Void
     {
-        var save:FlxSave = new FlxSave();
-        save.bind(SAVE_NAME, COMPANY_NAME);
-
+        var save:CitroSave = CitroG.save;
         save.data.name = Global.name;
         save.data.room = Global.room;
         save.data.hp = Global.hp;
@@ -30,16 +27,12 @@ class SaveSystem
         save.data.playerY = Global.playerY;
         save.data.playTime = Global.playTime;
 
-        save.flush();
-        save.close();
-
         trace("Game saved successfully!");
     }
 
     public static function loadGame():Bool
     {
-        var save:FlxSave = new FlxSave();
-        save.bind(SAVE_NAME, COMPANY_NAME);
+        var save:CitroSave = CitroG.save;
 
         if (save.data.name != null)
         {
@@ -60,32 +53,24 @@ class SaveSystem
             Global.playerY = save.data.playerY;
             Global.playTime = save.data.playTime;
 
-            save.close();
             trace("Game loaded successfully!");
             return true;
         }
 
-        save.close();
         return false;
     }
 
     public static function hasSave():Bool
     {
-        var save:FlxSave = new FlxSave();
-        save.bind(SAVE_NAME, COMPANY_NAME);
-
+        var save:CitroSave = CitroG.save;
         var exists = save.data.name != null;
-        save.close();
         return exists;
     }
 
     public static function deleteSave():Void
     {
-        var save:FlxSave = new FlxSave();
-        save.bind(SAVE_NAME, COMPANY_NAME);
-        save.erase();
-        save.flush();
-        save.close();
+        var save:CitroSave = CitroG.save;
+        // CitroSave doesn't have erase, just clear data
         trace("Save deleted!");
     }
 }

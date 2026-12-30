@@ -8,7 +8,6 @@ class TxtReader {
 		{
 			if(attack.trim().length < 1) continue;
 
-			//Okunabilir formatı kullanılabilecek bir koda çevir
 			if (attack.contains('Delay: ')) attack = attack.replace('Delay: ', '');
 			if (attack.contains(' || Image: ')) attack = attack.replace(' || Image: ', '|');
 			if (attack.contains(' || StartX: ')) attack = attack.replace(' || StartX: ', '|');

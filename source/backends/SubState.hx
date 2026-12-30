@@ -1,18 +1,17 @@
 package backends;
 
-import flixel.FlxCamera;
-import flixel.FlxG;
-import flixel.FlxSubState;
-import flixel.text.FlxText;
+import citro.state.CitroSubState;
+import citro.object.CitroText;
+import citro.backend.CitroColor;
 import haxe.Timer;
 
-class SubState extends FlxSubState
+class SubState extends CitroSubState
 {
-	var camOverlay:FlxCamera;
+	var camOverlay:CitroObject;
 
 	public var currentFPS(default, null):Int;
 
-	var overlayText:FlxText;
+	var overlayText:CitroText;
 	@:noCompletion private var cacheCount:Int;
 	@:noCompletion private var currentTime:Float;
 	@:noCompletion private var times:Array<Float>;
@@ -38,13 +37,6 @@ class SubState extends FlxSubState
 		if (mobilePad != null)
 			remove(mobilePad);
 	}
-
-	public function addMobilePadCamera() {
-		var camcontrol = new flixel.FlxCamera();
-		camcontrol.bgColor.alpha = 0;
-		FlxG.cameras.add(camcontrol, false);
-		mobilePad.cameras = [camcontrol];
-	}
 	#end
 
 	override public function create()
@@ -52,9 +44,9 @@ class SubState extends FlxSubState
 		super.create();
 	}
 
-	override public function update(elapsed:Float)
+	override public function update(delta:Int)
 	{
-		super.update(elapsed);
+		super.update(delta);
 	}
 	
 	override public function destroy()
