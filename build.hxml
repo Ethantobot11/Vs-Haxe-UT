@@ -18,7 +18,6 @@
 -D IS_CIA
 -lib haxe3ds
 -D HAXE3DS
--I source/haxe3ds
 -lib libcwav
 -D LIBCWAV
 -lib libncsnd
