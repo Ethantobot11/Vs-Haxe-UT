@@ -51,9 +51,17 @@ class CitroGame {
 	public static function start(state:CitroState) {
 		if (state == null) return;
 
+		trace('[CitroGame] start() called');
+		
+		trace('[CitroGame] Calling GFX.init()...');
 		GFX.init();
+		trace('[CitroGame] GFX.init() done');
+		
+		trace('[CitroGame] Calling RomFS.init()...');
 		RomFS.init();
+		trace('[CitroGame] RomFS.init() done');
 
+		trace('[CitroGame] Initializing C2D/C3D...');
 		untyped __cpp__('
 			C2D_Init(20000);
 			C3D_Init(C3D_DEFAULT_CMDBUF_SIZE);
@@ -61,6 +69,7 @@ class CitroGame {
 			topScreen = C2D_CreateScreenTarget(GFX_TOP, GFX_LEFT);
 			bottomScreen = C2D_CreateScreenTarget(GFX_BOTTOM, GFX_LEFT);
 		');
+		trace('[CitroGame] C2D/C3D init done');
 
 		(CitroG.state = state).create();
 
