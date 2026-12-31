@@ -41,28 +41,52 @@ class Flowey extends CitroSprite
 		return Math.sqrt(dx * dx + dy * dy) < 45;
 	}
 
+	var isTalking:Bool = false;
+	var talkTimer:Float = 0;
+
 	override public function update():Bool
 	{
 		super.update();
 
-		if (fFrames.length > 1)
+		// Only animate when talking
+		if (isTalking)
 		{
-			fTimer += 1/60.0;
-			if (fTimer >= fDelay) { fTimer = 0; fIdx = 1 - fIdx; loadGraphic(fFrames[fIdx]); reposition(); }
+			if (fFrames.length > 1)
+			{
+				talkTimer += 1/60.0;
+				if (talkTimer >= fDelay) { talkTimer = 0; fIdx = 1 - fIdx; loadGraphic(fFrames[fIdx]); reposition(); }
+			}
+		}
+		else
+		{
+			// Stay on frame 0 when not talking
+			if (fIdx != 0)
+			{
+				fIdx = 0;
+				loadGraphic(fFrames[0]);
+				reposition();
+			}
 		}
 
 		if (OverworldState.instance.dialogue.active) return true;
 
-		var z = false; // keyboard input handled elsewhere
-		if (z && nearPlayer())
+		if (HID.keyPressed(HIDKey.A) && nearPlayer())
 		{
+			isTalking = true;
+			fIdx = 0;
+			talkTimer = 0;
+			loadGraphic(fFrames[0]);
+			reposition();
+
 			OverworldState.instance.dialogue.play([
 				"* Howdy! I'm FLOWEY.",
 				"* FLOWEY the FLOWER!",
 				"* You're new to the UNDERGROUND, huh?",
 				"* Golly, you must be so confused.",
 				"* Someone ought to teach you how things work around here!"
-			], null, "floweytalk1");
+			], null, "floweytalk1", () -> {
+				isTalking = false;
+			});
 		}
 		return true;
 	}

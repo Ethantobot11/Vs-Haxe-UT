@@ -13,6 +13,8 @@ import citro.object.CitroText;
 import citro.object.CitroObject;
 import citro.backend.CitroColor;
 import substates.MenuSubState;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
 
 class OverworldState extends State
 {
@@ -79,6 +81,47 @@ class OverworldState extends State
         if (dialogue.active) return;
         if (substate != null) return;
 
+        // Player movement input
+        var uiScale = CitroG.UI_SCALE;
+        var moveSpeed = player.speed * uiScale;
+        var moved = false;
+
+        if (HID.keyHeld(HIDKey.DUP))
+        {
+            player.velocity.y = -moveSpeed;
+            player.setDirection('up');
+            moved = true;
+        }
+        else if (HID.keyHeld(HIDKey.DDOWN))
+        {
+            player.velocity.y = moveSpeed;
+            player.setDirection('down');
+            moved = true;
+        }
+        else
+        {
+            player.velocity.y = 0;
+        }
+
+        if (HID.keyHeld(HIDKey.DLEFT))
+        {
+            player.velocity.x = -moveSpeed;
+            player.setDirection('left');
+            moved = true;
+        }
+        else if (HID.keyHeld(HIDKey.DRIGHT))
+        {
+            player.velocity.x = moveSpeed;
+            player.setDirection('right');
+            moved = true;
+        }
+        else
+        {
+            player.velocity.x = 0;
+        }
+
+        player.isMoving = moved;
+
         // collision resolved via rectsOverlap instead
         if (rectsOverlap(player, savePoint))
         {
@@ -90,7 +133,18 @@ class OverworldState extends State
             // flowey handles interaction
         }
 
-        // keyboard input handled elsewhere for 3DS
+        // Z key to interact
+        if (HID.keyPressed(HIDKey.A))
+        {
+            if (savePoint.nearPlayer())
+            {
+                savePoint.startSaving();
+            }
+            else if (flowey.nearPlayer())
+            {
+                flowey.startTalking();
+            }
+        }
 
         if (!savePoint.isSaving && rectsOverlap(player, battleTrigger))
         {
@@ -105,7 +159,12 @@ class OverworldState extends State
         }
 
         if (!savePoint.isSaving && !savePoint.nearPlayer() && !flowey.nearPlayer())
-            openSubState(new MenuSubState());
+        {
+            if (HID.keyPressed(HIDKey.B))
+            {
+                openSubState(new MenuSubState());
+            }
+        }
     }
 
     function resolveCollision(a:CitroSprite, b:CitroSprite):Void

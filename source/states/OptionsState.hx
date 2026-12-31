@@ -8,6 +8,8 @@ import citro.object.CitroSprite;
 import citro.object.CitroText;
 import citro.backend.CitroColor;
 import backends.State;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
 
 class OptionsState extends State
 {
@@ -93,18 +95,35 @@ class OptionsState extends State
     {
         super.update(delta);
 
-        if (selectedIndex == 0)
+        // Menu navigation
+        if (HID.keyPressed(HIDKey.UP))
         {
-            // Fullscreen toggle not applicable for 3DS
+            selectedIndex = (selectedIndex - 1 + options.length) % options.length;
+            CitroG.sound.play(Paths.sound('menumove'));
+            updateSelection();
         }
-        else if (selectedIndex == 3)
+        else if (HID.keyPressed(HIDKey.DOWN))
+        {
+            selectedIndex = (selectedIndex + 1) % options.length;
+            CitroG.sound.play(Paths.sound('menumove'));
+            updateSelection();
+        }
+        else if (HID.keyPressed(HIDKey.A))
+        {
+            if (selectedIndex == 3)
+            {
+                State.keepMusic = false;
+                CitroG.switchState(new MainMenuState());
+            }
+            else
+            {
+                adjustVolume(10);
+            }
+        }
+        else if (HID.keyPressed(HIDKey.B))
         {
             State.keepMusic = false;
             CitroG.switchState(new MainMenuState());
-        }
-        else
-        {
-            adjustVolume(10);
         }
     }
 
