@@ -84,7 +84,8 @@ class TitleState extends CitroState {
 
         // Debug: log pressAlpha and key state every 30 frames
         if (delta % 30 == 0) {
-            trace('[TitleState] update: pressAlpha=' + pressAlpha + ', keyA=' + HID.keyPressed(HIDKey.A));
+            var keyA = HID.keyPressed(HIDKey.A);
+            trace('[TitleState] update: pressAlpha=' + pressAlpha + ', keyA=' + (keyA ? 'true' : 'false'));
         }
 
         if ((HID.keyPressed(HIDKey.A) #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end) && pressAlpha >= 1.0) {
