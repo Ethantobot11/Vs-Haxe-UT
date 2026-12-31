@@ -68,9 +68,9 @@ class PlayState extends State
         CitroG.sound.playMusic(Paths.music('battle1'));
     }
 
-    override public function update()
+    override public function update(delta:Int)
     {
-        super.update();
+        super.update(delta);
 
         if (substate != null) return;
 

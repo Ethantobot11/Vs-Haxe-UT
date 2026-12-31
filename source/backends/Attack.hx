@@ -2,6 +2,7 @@ package backends;
 
 import citro.object.CitroGroup;
 import citro.object.CitroSprite;
+import backends.Paths;
 
 class Attack extends CitroGroup
 {

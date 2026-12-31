@@ -65,9 +65,9 @@ class OverworldState extends State
         #end
     }
 
-    override public function update()
+    override public function update(delta:Int)
     {
-        super.update();
+        super.update(delta);
         Global.playerX = player.x;
         Global.playerY = player.y;
         Global.playTime += 1;

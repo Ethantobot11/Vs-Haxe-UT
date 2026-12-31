@@ -47,8 +47,8 @@ class TitleState extends CitroState {
         #end
     }
 
-    override public function update():Void {
-        super.update();
+    override public function update(delta:Int):Void {
+        super.update(delta);
 
         // Fade in press text
         if (pressAlpha < 1.0) {

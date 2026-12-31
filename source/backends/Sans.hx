@@ -89,7 +89,7 @@ class Sans extends CitroGroup
         speech.hide();
     }
 
-    override public function update()
+    override public function update():Bool
     {
         super.update();
         t += 1/60.0;
@@ -99,5 +99,6 @@ class Sans extends CitroGroup
         var jitter = Math.sin(t * 6.0) * 0.4;
         torso.x = bodyBaseX + jitter;
         head.x = headBaseX + jitter * 0.6;
+        return true;
     }
 }

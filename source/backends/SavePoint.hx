@@ -5,6 +5,7 @@ import citro.object.CitroSprite;
 import citro.object.CitroObject;
 import citro.object.CitroText;
 import citro.backend.CitroColor;
+import backends.Paths;
 
 class SavePoint extends CitroSprite
 {
@@ -51,7 +52,7 @@ class SavePoint extends CitroSprite
         return Math.sqrt(dx * dx + dy * dy) < 40;
     }
 
-    override public function update()
+    override public function update():Bool
     {
         super.update();
         fTimer += 1/60.0;
@@ -61,5 +62,6 @@ class SavePoint extends CitroSprite
             loadGraphic(spriteFrames[fIdx]);
             reposition();
         }
+        return true;
     }
 }

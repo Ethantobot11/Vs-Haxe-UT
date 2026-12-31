@@ -5,6 +5,7 @@ import citro.object.CitroGroup;
 import citro.backend.CitroTween;
 import citro.backend.CitroTimer;
 import citro.backend.CitroColor;
+import backends.Paths;
 import backends.Global;
 import states.PlayState;
 

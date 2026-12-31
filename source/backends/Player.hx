@@ -45,12 +45,12 @@ class Player extends CitroSprite
         scale.set(2, 2);
     }
 
-    override public function update()
+    override public function update():Bool
     {
         super.update();
         isMoving = false;
 
-        if (OverworldState.instance.dialogue.active) return;
+        if (OverworldState.instance.dialogue.active) return true;
 
         // keyboard input handled elsewhere for 3DS
         if (isMoving)
@@ -69,5 +69,6 @@ class Player extends CitroSprite
             walkIndex = 0;
             showFrame(animFrames.get(currentAnim)[1]);
         }
+        return true;
     }
 }

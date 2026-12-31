@@ -5,6 +5,7 @@ import citro.object.CitroSprite;
 import citro.object.CitroText;
 import citro.backend.CitroTimer;
 import citro.backend.CitroColor;
+import backends.Paths;
 
 class OverworldDialogue
 {
@@ -89,11 +90,13 @@ class OverworldDialogue
         else if (Paths.exists(key + '_0.t3x') && Paths.exists(key + '_1.t3x'))
         {
             pFrames = [Paths.sprite(key + '_0'), Paths.sprite(key + '_1')];
-            portrait = new CitroSprite(bx + 12, by + 12, pFrames[0]);
+            portrait = new CitroSprite(bx + 12, by + 12);
+            portrait.loadGraphic(pFrames[0]);
         }
         else if (Paths.exists(key + '.t3x'))
         {
-            portrait = new CitroSprite(bx + 12, by + 12, Paths.sprite(key));
+            portrait = new CitroSprite(bx + 12, by + 12);
+            portrait.loadGraphic(Paths.sprite(key));
         }
 
         if (portrait != null)

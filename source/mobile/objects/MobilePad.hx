@@ -18,8 +18,9 @@ class MobilePad extends CitroSprite
 		scale.set(1, 1);
 	}
 
-	override public function update()
+	override public function update():Bool
 	{
 		super.update();
+		return true;
 	}
 }

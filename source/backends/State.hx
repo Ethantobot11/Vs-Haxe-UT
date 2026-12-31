@@ -11,6 +11,7 @@ import haxe.Timer;
 class State extends CitroState
 {
 	var camOverlay:CitroObject;
+	public var substate:CitroSubState;
 	public static var keepMusic:Bool = false;
 	public var currentFPS(default, null):Int;
 
@@ -58,9 +59,9 @@ class State extends CitroState
 		keepMusic = false;
 	}
 
-	override public function update()
+	override public function update(delta:Int)
 	{
-		super.update();
+		super.update(delta);
 
 		var now = Timer.stamp();
 

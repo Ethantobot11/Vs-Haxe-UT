@@ -57,6 +57,7 @@ class Paths
 	}
 
 	public static function image(key:String):String return getPath('images/' + key + '.t3x');
+	public static function background(key:String):String return getPath('images/backgrounds/' + key + '.t3x');
 	public static function cea(key:String):String return getPath('images/' + key + '.cea');
 	public static function sound(key:String):String return getPath('sounds/' + key + '.cwav');
 	public static function music(key:String):String return getPath('music/' + key + '.cwav');

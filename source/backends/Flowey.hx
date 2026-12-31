@@ -41,7 +41,7 @@ class Flowey extends CitroSprite
 		return Math.sqrt(dx * dx + dy * dy) < 45;
 	}
 
-	override public function update()
+	override public function update():Bool
 	{
 		super.update();
 
@@ -51,7 +51,7 @@ class Flowey extends CitroSprite
 			if (fTimer >= fDelay) { fTimer = 0; fIdx = 1 - fIdx; loadGraphic(fFrames[fIdx]); reposition(); }
 		}
 
-		if (OverworldState.instance.dialogue.active) return;
+		if (OverworldState.instance.dialogue.active) return true;
 
 		var z = false; // keyboard input handled elsewhere
 		if (z && nearPlayer())
@@ -64,5 +64,6 @@ class Flowey extends CitroSprite
 				"* Someone ought to teach you how things work around here!"
 			], null, "floweytalk1");
 		}
+		return true;
 	}
 }

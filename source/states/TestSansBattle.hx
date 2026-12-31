@@ -68,11 +68,11 @@ class TestSansBattle extends State
         switch (step % 6)
         {
             case 0: for (i in 0...3) CitroTimer.start(0.8*i, () -> bone('bone_long', bb.l-60, bb.t+Math.random()*(bb.b-bb.t-20), 0, CitroColor.WHITE, bb.r+60, bb.t+Math.random()*(bb.b-bb.t-20), 2.6), 1);
-            case 1: for (i in 0...4) CitroTimer.start(0.6*i, (){ var x=bb.l+(bb.r-bb.l)*(i/3); bone('BoneV', x, bb.t-60, 0, CitroColor.WHITE, x, bb.b+60, 2.2); }, 1);
+            case 1: for (i in 0...4) CitroTimer.start(0.6*i, () -> { var x=bb.l+(bb.r-bb.l)*(i/3); bone('BoneV', x, bb.t-60, 0, CitroColor.WHITE, x, bb.b+60, 2.2); }, 1);
             case 2: blue(); for (i in 0...5) CitroTimer.start(0.5*i, () -> bone('bone_long', bb.l-60, bb.t+i*((bb.b-bb.t)/5), 0, Global.CYAN, bb.r+60, bb.t+i*((bb.b-bb.t)/5), 3.0), 1);
             case 3: blue(); var gap=Std.int(Math.random()*4); for (i in 0...5) { if (i==gap) continue; var x=bb.l+(bb.r-bb.l)*(i/4); CitroTimer.start(0.25*i, () -> bone('BoneV', x, bb.t-60, 0, CitroColor.WHITE, x, bb.b+60, 2.4), 1); }
             case 4: blue(); for (i in 0...8) CitroTimer.start(0.7*i, () -> bone('bone_normal', bb.l-40, bb.b-14, 0, CitroColor.WHITE, bb.r+40, bb.b-14, 2.0), 1);
-            case 5: for (i in 0...3) CitroTimer.start(1.0*i, (){ var g=new GasterBlaster(bb.l+Math.random()*(bb.r-bb.l), bb.t+Math.random()*(bb.b-bb.t), heart); add(g); }, 1);
+            case 5: for (i in 0...3) CitroTimer.start(1.0*i, () -> { var g=new GasterBlaster(bb.l+Math.random()*(bb.r-bb.l), bb.t+Math.random()*(bb.b-bb.t), heart); add(g); }, 1);
         }
     }
 
@@ -86,9 +86,9 @@ class TestSansBattle extends State
         CitroTween.tween(b, {x:toX, y:toY}, time, {onComplete: () -> { activeAttacks = activeAttacks.filter(a -> a != b); remove(b, true); }});
     }
 
-    override public function update()
+    override public function update(delta:Int)
     {
-        super.update();
+        super.update(delta);
         // keyboard input handled elsewhere for 3DS
 
         if (isBlueSoul)

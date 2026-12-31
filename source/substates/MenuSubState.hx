@@ -51,9 +51,9 @@ class MenuSubState extends SubState
         #end
     }
 
-    override public function update()
+    override public function update(delta:Int)
     {
-        super.update();
+        super.update(delta);
         // keyboard input handled elsewhere for 3DS
         close();
     }

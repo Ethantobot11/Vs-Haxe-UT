@@ -59,9 +59,9 @@ class NameEntryState extends State
         updateCursor();
     }
 
-    override public function update()
+    override public function update(delta:Int)
     {
-        super.update();
+        super.update(delta);
 
         if (cursor >= 0 && cursor < all.length)
         {

@@ -126,9 +126,9 @@ class GameOverSubState extends SubState
         soul.y = optionContinue.y - soul.height - 10;
     }
 
-    override public function update()
+    override public function update(delta:Int)
     {
-        super.update();
+        super.update(delta);
 
         if (!menuReady) return;
 
@@ -193,7 +193,7 @@ private class HeartShard extends CitroSprite
         born = Std.int(Date.now().getTime() / 1000);
     }
 
-    override public function update()
+    override public function update():Bool
     {
         super.update();
         x += velX / 60.0;
@@ -202,5 +202,6 @@ private class HeartShard extends CitroSprite
         var age = (Std.int(Date.now().getTime() / 1000)) - born;
         if (age > life || y > CitroG.HEIGHT + 60 || x < -60 || x > CitroG.WIDTH + 60)
             destroy();
+        return true;
     }
 }
