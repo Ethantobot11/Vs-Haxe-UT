@@ -53,7 +53,7 @@ class TitleState extends CitroState {
         add(pressText);
 
         // Version text on bottom screen
-        var versionText = new CitroText(5, CitroG.BOTTOM_HEIGHT - 18, 'Vs Haxe (Haxe Fight) v1.0');
+        var versionText = new CitroText(5, CitroG.HEIGHT - 18, 'Vs Haxe (Haxe Fight) v1.0');
         versionText.color = CitroColor.GRAY;
         versionText.bottom = true;
         add(versionText);
