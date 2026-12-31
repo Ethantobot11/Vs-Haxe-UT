@@ -22,6 +22,7 @@ class TitleState extends CitroState {
 
     override public function create():Void {
         super.create();
+        trace('[TitleState] create() started');
 
         // Fallback background color (visible even if assets fail)
         var bgFallback = new CitroSprite(0, 0);
@@ -29,7 +30,10 @@ class TitleState extends CitroState {
         add(bgFallback);
 
         var titleImage = new CitroSprite(0, 0);
-        var loaded = titleImage.loadGraphic(Paths.sprite('titleimage'));
+        var spritePath = Paths.sprite('titleimage');
+        trace('[TitleState] Loading sprite: ' + spritePath);
+        var loaded = titleImage.loadGraphic(spritePath);
+        trace('[TitleState] loadGraphic returned: ' + loaded);
         if (!loaded) {
             trace('[TitleState] WARNING: Failed to load titleimage.t3x');
             titleImage.makeGraphic(200, 100, 0xFFFF0000); // Red placeholder
@@ -54,6 +58,7 @@ class TitleState extends CitroState {
         add(debugText);
 
         try {
+            trace('[TitleState] Playing intronoise music');
             CitroG.sound.play(Paths.music('intronoise'));
         } catch (e:Dynamic) {
             trace('[TitleState] Failed to play intronoise: ' + e);
@@ -63,6 +68,8 @@ class TitleState extends CitroState {
         addMobilePad("NONE", "A");
         addMobilePadCamera();
         #end
+        
+        trace('[TitleState] create() completed');
     }
 
     override public function update(delta:Int):Void {
@@ -75,7 +82,13 @@ class TitleState extends CitroState {
             pressText.alpha = pressAlpha;
         }
 
+        // Debug: log pressAlpha and key state every 30 frames
+        if (delta % 30 == 0) {
+            trace('[TitleState] update: pressAlpha=' + pressAlpha + ', keyA=' + HID.keyPressed(HIDKey.A));
+        }
+
         if ((HID.keyPressed(HIDKey.A) #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end) && pressAlpha >= 1.0) {
+            trace('[TitleState] A pressed, switching to MainMenuState');
             CitroG.switchState(new MainMenuState());
         }
     }
