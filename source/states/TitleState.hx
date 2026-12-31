@@ -1,36 +1,64 @@
 package states;
 
-import citro.state.CitroState;
+import backends.Paths;
+import citro.CitroG;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
-import citro.CitroG;
 import citro.backend.CitroColor;
-import backends.ClientPrefs;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
 
 /**
  * 3DS title screen for Vs-Haxe-UT.
  * Uses citro/C2D (PNG+T3X/CEA, CWAV audio).
  */
 class TitleState extends CitroState {
-	public function new() {
-		super();
-	}
+    var pressText:CitroText;
+    var pressAlpha:Float = 0.0;
 
-	override public function create():Void {
-		var bg = new CitroSprite(0, 0);
-		bg.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF0A0A1E);
-		bg.bottom = false;
-		CitroG.state.members.push(bg);
+    public function new() {
+        super();
+    }
 
-		var title = new CitroText(0, 0, "VS HAXE-UT");
-		title.scale.set(1.5, 1.5);
-		title.screenCenter();
-		title.bottom = false;
-		title.color = 0xFFFFFFFF;
-		CitroG.state.members.push(title);
-	}
+    override public function create():Void {
+        super.create();
 
-	override public function update(delta:Int):Void {
-		super.update(delta);
-	}
+        var titleImage = new CitroSprite(0, 0);
+        titleImage.loadGraphic(Paths.sprite('titleimage'));
+        titleImage.scale.set(2, 2);
+        titleImage.x = (CitroG.WIDTH - titleImage.width) / 2;
+        titleImage.y = (CitroG.HEIGHT - titleImage.height) / 2;
+        add(titleImage);
+
+        pressText = new CitroText((CitroG.WIDTH - 100) / 2, 355, '[PRESS Z]');
+        pressText.color = CitroColor.GRAY;
+        pressText.alpha = 0.0;
+        add(pressText);
+
+        var versionText = new CitroText(5, CitroG.HEIGHT - 18, 'Vs Haxe (Haxe Fight) v1.0');
+        versionText.color = CitroColor.GRAY;
+        add(versionText);
+
+        CitroG.sound.play(Paths.music('intronoise'));
+
+        #if TOUCH_CONTROLS
+        addMobilePad("NONE", "A");
+        addMobilePadCamera();
+        #end
+    }
+
+    override public function update(delta:Int):Void {
+        super.update(delta);
+
+        // Fade in press text
+        if (pressAlpha < 1.0) {
+            pressAlpha += 0.02;
+            if (pressAlpha > 1.0) pressAlpha = 1.0;
+            pressText.alpha = pressAlpha;
+        }
+
+        if ((HID.keyPressed(HIDKey.Z) #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end) && pressAlpha >= 1.0) {
+            CitroG.switchState(new MainMenuState());
+        }
+    }
 }
