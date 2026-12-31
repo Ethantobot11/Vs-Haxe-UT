@@ -53,6 +53,7 @@ class TestSansBattle extends State
         label = new CitroText(Std.int(10 * uiScale), Std.int(10 * uiScale), "Z = next pattern | X = back to menu");
         label.color = CitroColor.WHITE;
         label.scale.set(uiScale, uiScale);
+        label.loadFont(Paths.font('DTM-Mono'));
         add(label);
 
         runStep();

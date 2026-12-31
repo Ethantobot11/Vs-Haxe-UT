@@ -33,6 +33,7 @@ class MenuSubState extends SubState
         menuText = new CitroText(Std.int(bx + 14 * uiScale), Std.int(by + 14 * uiScale), '');
         menuText.color = CitroColor.WHITE;
         menuText.scale.set(uiScale, uiScale);
+        menuText.loadFont(Paths.font('DTM-Mono'));
         add(menuText);
         
         // Typewriter effect
@@ -46,6 +47,7 @@ class MenuSubState extends SubState
         var back = new CitroText(bx, Std.int(by + bh + 8 * uiScale), '* Press X to return');
         back.color = CitroColor.WHITE;
         back.scale.set(uiScale, uiScale);
+        back.loadFont(Paths.font('DTM-Mono'));
         add(back);
 
         #if TOUCH_CONTROLS

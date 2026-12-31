@@ -35,6 +35,7 @@ class NameEntryState extends State
             var t = new CitroText(startX + c*stepX, startY + r*stepY, all[i]);
             t.color = CitroColor.WHITE;
             t.scale.set(uiScale, uiScale);
+            t.loadFont(Paths.font('DTM-Mono'));
             add(t); cells.push(t);
         }
 
@@ -47,6 +48,7 @@ class NameEntryState extends State
         nameText = new CitroText(Std.int(bx + 14 * uiScale), Std.int(by + 20 * uiScale), '* NAME: ');
         nameText.color = CitroColor.WHITE;
         nameText.scale.set(uiScale, uiScale);
+        nameText.loadFont(Paths.font('DTM-Mono'));
         add(nameText);
 
         heart = new CitroSprite(0,0);

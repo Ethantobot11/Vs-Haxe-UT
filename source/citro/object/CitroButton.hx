@@ -4,6 +4,7 @@ import citro.CitroG;
 import citro.backend.CitroColor;
 import haxe3ds.services.HID;
 import haxe3ds.services.HID.HIDKey;
+import backends.Paths;
 
 class CitroButton extends CitroSprite
 {
@@ -23,7 +24,7 @@ class CitroButton extends CitroSprite
 		hoverColor = 0xFFFFD700;
 		label = new CitroText(X, Y, LabelText);
 		label.alignment = LEFT;
-		label.loadFont("romfs:/assets/fonts/8bitoperator_jve.bcfnt");
+		label.loadFont(Paths.font('DTM-Mono'));
 		label.bottom = this.bottom;
 		onClicked = OnClick;
 	}

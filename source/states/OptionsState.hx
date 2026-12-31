@@ -37,11 +37,13 @@ class OptionsState extends State
             var txt = new CitroText(Std.int(CitroG.WIDTH * 0.3 * uiScale), startY + (i * spacing), options[i]);
             txt.color = CitroColor.WHITE;
             txt.scale.set(uiScale, uiScale);
+            txt.loadFont(Paths.font('DTM-Mono'));
             add(txt); texts.push(txt);
 
             var valTxt = new CitroText(Std.int(CitroG.WIDTH * 0.55 * uiScale), startY + (i * spacing), values[i]);
             valTxt.color = CitroColor.WHITE;
             valTxt.scale.set(uiScale, uiScale);
+            valTxt.loadFont(Paths.font('DTM-Mono'));
             add(valTxt); valueTexts.push(valTxt);
         }
 

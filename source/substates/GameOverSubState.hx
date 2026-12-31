@@ -79,6 +79,7 @@ class GameOverSubState extends SubState
         determinedText = new CitroText(0, gameOverImg.y + gameOverImg.height + Std.int(30 * uiScale), '');
         determinedText.color = CitroColor.WHITE;
         determinedText.scale.set(uiScale, uiScale);
+        determinedText.loadFont(Paths.font('DTM-Mono'));
         add(determinedText);
 
         typeText('* Stay determined...', determinedText, 0.06, () ->
@@ -113,11 +114,13 @@ class GameOverSubState extends SubState
         optionContinue = new CitroText(0, soul.y + Std.int(60 * uiScale), 'CONTINUE');
         optionContinue.color = CitroColor.WHITE;
         optionContinue.scale.set(uiScale, uiScale);
+        optionContinue.loadFont(Paths.font('DTM-Mono'));
         add(optionContinue);
 
         optionLeave = new CitroText(Std.int(CitroG.WIDTH / 2 * uiScale), soul.y + Std.int(60 * uiScale), 'GIVE UP');
         optionLeave.color = CitroColor.WHITE;
         optionLeave.scale.set(uiScale, uiScale);
+        optionLeave.loadFont(Paths.font('DTM-Mono'));
         add(optionLeave);
 
         menuReady = true;

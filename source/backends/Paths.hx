@@ -56,7 +56,7 @@ class Paths
 
 	public static inline function font(key:String):String
 	{
-		return BASE + 'fonts/' + key + '.ttf';
+		return BASE + 'fonts/' + key + '.bcfnt';
 	}
 
 	public static inline function json(key:String):String

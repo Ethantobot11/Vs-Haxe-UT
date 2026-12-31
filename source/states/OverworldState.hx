@@ -59,6 +59,7 @@ class OverworldState extends State
         var infoText = new CitroText(Std.int(10 * uiScale), Std.int(10 * uiScale), "Arrows = move | Z near FLOWEY/SAVE = talk\nZ elsewhere = menu | ESC = title");
         infoText.color = CitroColor.WHITE;
         infoText.scale.set(uiScale, uiScale);
+        infoText.loadFont(Paths.font('DTM-Mono'));
         add(infoText);
 
         #if TOUCH_CONTROLS

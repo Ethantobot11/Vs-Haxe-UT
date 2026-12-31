@@ -57,6 +57,7 @@ class OverworldDialogue
         text = new CitroText(textX, by + Std.int(14 * uiScale), '');
         text.color = CitroColor.WHITE;
         text.scale.set(uiScale, uiScale);
+        text.loadFont(Paths.font('DTM-Mono'));
         CitroG.state.add(text);
 
         showLine();

@@ -51,6 +51,7 @@ class TitleState extends CitroState {
         pressText.alpha = 0.0;
         pressText.bottom = true;
         pressText.scale.set(uiScale, uiScale);
+        pressText.loadFont(Paths.font('DTM-Mono'));
         add(pressText);
 
         // Version text on bottom screen
@@ -58,6 +59,7 @@ class TitleState extends CitroState {
         versionText.color = CitroColor.GRAY;
         versionText.bottom = true;
         versionText.scale.set(uiScale, uiScale);
+        versionText.loadFont(Paths.font('DTM-Mono'));
         add(versionText);
 
         // Debug text to show asset loading status (on bottom screen)
@@ -65,6 +67,7 @@ class TitleState extends CitroState {
         debugText.color = loaded ? CitroColor.GREEN : CitroColor.RED;
         debugText.bottom = true;
         debugText.scale.set(uiScale, uiScale);
+        debugText.loadFont(Paths.font('DTM-Mono'));
         add(debugText);
 
         try {

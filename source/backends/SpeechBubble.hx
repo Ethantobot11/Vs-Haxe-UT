@@ -31,6 +31,7 @@ class SpeechBubble
         text = new CitroText(0, 0, '');
         text.color = CitroColor.BLACK;
         text.visible = false;
+        text.loadFont(Paths.font('DTM-Mono'));
     }
 
     public function say(msg:String, ?bubbleKey:String = null, ?txtSound:String = 'txt-sans', ?callback:Void->Void = null):Void
