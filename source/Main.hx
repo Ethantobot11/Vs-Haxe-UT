@@ -16,13 +16,24 @@ class Main
 
 	public static function main():Void
 	{
+		trace("[Main] Starting...");
+		
+		trace("[Main] Initializing CrashHandler...");
 		CrashHandler.init();
+		trace("[Main] CrashHandler initialized");
+		
+		trace("[Main] Initializing ClientPrefs...");
 		ClientPrefs.init();
+		trace("[Main] ClientPrefs initialized");
 
 		#if ACHIEVEMENTS_ALLOWED
+		trace("[Main] Loading Achievements...");
 		Achievements.load();
+		trace("[Main] Achievements loaded");
 		#end
 
+		trace("[Main] Starting CitroGame with TitleState...");
 		CitroGame.start(new TitleState());
+		trace("[Main] CitroGame.start returned (should not happen)");
 	}
 }
