@@ -83,7 +83,7 @@ class TestSansBattle extends State
     {
         var b = new Attack(img, x, y, 1); b.color = col; add(b); activeAttacks.push(b);
         b.x = ang; b.AttackHitbox.angle = ang;
-        CitroTween.tween(b, {x:toX, y:toY}, time, {onComplete: () -> { activeAttacks = activeAttacks.filter(a -> a != b); remove(b, true); }});
+        CitroTween.tweenObject(b, {x:toX, y:toY}, time, {onComplete: () -> { activeAttacks = activeAttacks.filter(a -> a != b); remove(b, true); }});
     }
 
     override public function update(delta:Int)

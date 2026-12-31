@@ -3,7 +3,6 @@ package backends;
 import citro.object.CitroSprite;
 import citro.object.CitroGroup;
 import citro.backend.CitroColor;
-import citro.backend.CitroTween;
 import citro.backend.CitroTimer;
 import states.PlayState;
 

@@ -6,6 +6,7 @@ import citro.object.CitroObject;
 import citro.backend.CitroColor;
 import citro.backend.CitroTimer;
 import backends.Paths;
+import backends.Sans;
 
 class SpeechBubble
 {

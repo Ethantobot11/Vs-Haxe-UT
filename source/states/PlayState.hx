@@ -3,6 +3,7 @@ package states;
 import backends.Paths;
 import backends.Global;
 import backends.Sans;
+import backends.GasterBlaster;
 import backends.TxtReader;
 import backends.Attack;
 import citro.CitroG;
@@ -15,6 +16,7 @@ import citro.backend.CitroTimer;
 import haxe3ds.services.HID;
 import haxe3ds.services.HID.HIDKey;
 import backends.State;
+import substates.GameOverSubState;
 
 class PlayState extends State
 {
@@ -155,7 +157,7 @@ class PlayState extends State
     public function startNormalTurn()
     {
         monster.sayRandom(() -> {
-            var boxTween:CitroTween = CitroTween.tween(box, {x: 150, width: 90}, 0.5, {
+            CitroTween.tweenObject(box, {x: 150, width: 90}, 0.5, {
                 onComplete: () ->
                 {
                     changeChoice();
@@ -166,7 +168,6 @@ class PlayState extends State
                     startAttack();
                 }
             });
-            boxTween.start();
         });
     }
 
@@ -183,7 +184,7 @@ class PlayState extends State
         heart.color = CitroColor.RED;
         soulVelY = 0;
 
-        var boxTween:CitroTween = CitroTween.tween(box, {x: 30, width: 340}, 0.5, {
+        CitroTween.tweenObject(box, {x: 30, width: 340}, 0.5, {
             onComplete: () ->
             {
                 changeChoice();
@@ -192,7 +193,6 @@ class PlayState extends State
                 isDanmaku = false;
             }
         });
-        boxTween.start();
     }
 
     public function startAttack()
@@ -260,7 +260,7 @@ class PlayState extends State
         if (bone.AttackImage.angle != angle) bone.AttackImage.angle = angle;
         if (bone.AttackHitbox.angle != angle) bone.AttackHitbox.angle = angle;
 
-        CitroTween.tween(bone, {x: toX, y: toY}, time, {
+        CitroTween.tweenObject(bone, {x: toX, y: toY}, time, {
             onComplete: () -> {
                 activeAttacks = activeAttacks.filter(a -> a != bone);
                 remove(bone, true);

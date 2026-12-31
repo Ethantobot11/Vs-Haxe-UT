@@ -42,7 +42,7 @@ class GameOverSubState extends SubState
         CitroTimer.start(0.5, () ->
         {
             CitroG.sound.music.stop();
-            CitroTween.tween(heart, {y: CitroG.HEIGHT * 0.75}, 1.0, {
+            CitroTween.tweenObject(heart, {y: CitroG.HEIGHT * 0.75}, 1.0, {
                 onComplete: () -> breakHeart()
             });
         }, 1);
@@ -65,7 +65,7 @@ class GameOverSubState extends SubState
                 gameOverImg.loadGraphic(Paths.sprite('gameoverbg'));
                 add(gameOverImg);
 
-                CitroTween.tween(gameOverImg, {y: CitroG.HEIGHT * 0.2}, 1.2, {
+                CitroTween.tweenObject(gameOverImg, {y: CitroG.HEIGHT * 0.2}, 1.2, {
                     onComplete: () -> showDeterminedText()
                 });
             }, 1);

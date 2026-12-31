@@ -47,12 +47,12 @@ class GasterBlaster extends CitroGroup
         {
             if (PlayState.instance.isDanmaku && CitroG.overlaps(PlayState.instance.heart, beam))
                 PlayState.instance.handleOverlap(PlayState.instance.heart, beam);
-            CitroTween.tween(beam, {alpha: 0}, 0.4, {onComplete: () -> cleanup()});
+            CitroTween.tweenObject(beam, {alpha: 0}, 0.4, {onComplete: () -> cleanup()});
         }, 1);
     }
 
     function cleanup():Void
     {
-        CitroTween.tween(head, {alpha: 0}, 0.3, {onComplete: () -> destroy()});
+        CitroTween.tweenObject(head, {alpha: 0}, 0.3, {onComplete: () -> destroy()});
     }
 }
