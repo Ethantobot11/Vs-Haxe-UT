@@ -5,6 +5,7 @@ import citro.object.CitroGroup;
 import citro.backend.CitroTween;
 import citro.backend.CitroTimer;
 import citro.backend.CitroColor;
+import backends.Global;
 import states.PlayState;
 
 class GasterBlaster extends CitroGroup
@@ -16,7 +17,7 @@ class GasterBlaster extends CitroGroup
 
     public function new(x:Float, y:Float, target:CitroSprite)
     {
-        super(x, y);
+        super();
         this.target = target;
 
         head = new CitroSprite(x, y);
@@ -24,12 +25,12 @@ class GasterBlaster extends CitroGroup
             head.loadGraphic(Paths.sprite('gasterblaster'));
         else
             head.makeGraphic(48, 48, CitroColor.WHITE);
-        head.origin.set(head.width / 2, head.height / 2);
+        // CitroSprite doesn't have origin, use center offset in rendering
         add(head);
 
         var ang = Math.atan2(target.y - y, target.x - x) * 180 / Math.PI;
         head.angle = ang;
-        new CitroTimer().start(0.8, function(t) fire(ang), 1);
+        CitroTimer.start(0.8, () -> fire(ang), 1);
     }
 
     function fire(ang:Float):Void
@@ -37,20 +38,20 @@ class GasterBlaster extends CitroGroup
         var rad = ang * Math.PI / 180;
         beam = new CitroSprite(head.x, head.y);
         beam.makeGraphic(4, 300, Global.CYAN);
-        beam.origin.set(2, 0);
+        // CitroSprite doesn't have origin
         beam.angle = ang - 90;
         add(beam);
 
-        new CitroTimer().start(0.15, function(t)
+        CitroTimer.start(0.15, () ->
         {
             if (PlayState.instance.isDanmaku && CitroG.overlaps(PlayState.instance.heart, beam))
                 PlayState.instance.handleOverlap(PlayState.instance.heart, beam);
-            CitroTween.tween(beam, {alpha: 0}, 0.4, {onComplete: function(_) cleanup()});
+            CitroTween.tween(beam, {alpha: 0}, 0.4, {onComplete: () -> cleanup()});
         }, 1);
     }
 
     function cleanup():Void
     {
-        CitroTween.tween(head, {alpha: 0}, 0.3, {onComplete: function(_) destroy()});
+        CitroTween.tween(head, {alpha: 0}, 0.3, {onComplete: () -> destroy()});
     }
 }

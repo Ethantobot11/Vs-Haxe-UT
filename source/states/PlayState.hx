@@ -25,8 +25,6 @@ class PlayState extends State
     public var heart:CitroSprite;
     public var box:CitroSprite;
 
-    public var camOverlay:CitroObject;
-
     public var choices:Array<String> = ["FIGHT", "ACT", "ITEM", "MERCY"];
     public var camGame:Dynamic;
     public var attackPassed:Int = 0;
@@ -70,9 +68,9 @@ class PlayState extends State
         CitroG.sound.playMusic(Paths.music('battle1'));
     }
 
-    override public function update(delta:Int)
+    override public function update()
     {
-        super.update(delta);
+        super.update();
 
         if (substate != null) return;
 
@@ -88,10 +86,10 @@ class PlayState extends State
         {
             if (HID.keyHeld(HIDKey.DLEFT)) heart.x -= Global.speed;
             if (HID.keyHeld(HIDKey.DRIGHT)) heart.x += Global.speed;
-            soulVelY += GRAVITY * delta; heart.y += soulVelY;
+            soulVelY += GRAVITY / 60.0; heart.y += soulVelY / 60.0;
             var floorY = (box.y + box.height) - heart.height - 6;
             var onG = heart.y >= floorY; if (onG) { heart.y = floorY; soulVelY = 0; }
-            if (HID.keyPressed(HIDKey.DUP) && onGround) soulVelY = -JUMP;
+            if (HID.keyPressed(HIDKey.DUP) && onG) soulVelY = -JUMP;
             if (heart.x < box.x) heart.x = box.x;
             if (heart.x > box.x + box.width - heart.width) heart.x = box.x + box.width - heart.width;
             if (heart.y < box.y) heart.y = box.y;

@@ -7,6 +7,11 @@ import citro.backend.CitroTween;
 import citro.backend.CitroTimer;
 import states.PlayState;
 
+typedef MonsterData = {
+    name: String, health: Int, maxHealth: Int,
+    attack: Int, defense: Int, xpReward: Int, goldReward: Int
+}
+
 class Sans extends CitroGroup
 {
     public var data(default, null):MonsterData;
@@ -32,9 +37,9 @@ class Sans extends CitroGroup
         "let's pick up\nwhere we left off."
     ];
 
-    public function new(x:Float = 0, y:Float = 0, name:String):Void
+    public function new(x:Float = 0, y:Float = 0, name:String)
     {
-        super(x, y);
+        super();
 
         body = new CitroSprite(x, y + 25);
         body.loadGraphic(Paths.sprite('SansBody/Sans_Body'));
@@ -84,10 +89,10 @@ class Sans extends CitroGroup
         speech.hide();
     }
 
-    override public function update(delta:Int)
+    override public function update()
     {
-        super.update(delta);
-        t += delta;
+        super.update();
+        t += 1/60.0;
 
         torso.y = bodyBaseY + Math.sin(t * 1.0 * Math.PI * 2) * 2.0;
         head.y = headBaseY + Math.sin((t + 0.1) * 1.0 * Math.PI * 2) * 2.0;

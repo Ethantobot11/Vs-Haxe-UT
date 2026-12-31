@@ -23,6 +23,7 @@ class SavePoint extends CitroSprite
     var optReturn:CitroText;
     var selHeart:CitroSprite;
     var sel:Int = 0;
+    var isActive:Bool = true;
 
     public function new(x:Float, y:Float)
     {
@@ -32,7 +33,7 @@ class SavePoint extends CitroSprite
         loadGraphic(spriteFrames[0]);
         scale.set(2, 2);
         reposition();
-        active = true;
+        isActive = true;
     }
 
     function reposition():Void
@@ -50,10 +51,10 @@ class SavePoint extends CitroSprite
         return Math.sqrt(dx * dx + dy * dy) < 40;
     }
 
-    override public function update(delta:Int)
+    override public function update()
     {
-        super.update(delta);
-        fTimer += delta;
+        super.update();
+        fTimer += 1/60.0;
         if (fTimer >= fDelay)
         {
             fTimer = 0; fIdx = 1 - fIdx;

@@ -17,9 +17,9 @@ class MobileButton extends CitroSprite
 		status = NORMAL;
 	}
 
-	override public function update(delta:Int)
+	override public function update()
 	{
-		super.update(delta);
+		super.update();
 	}
 
 	public function set_label(label:CitroText):CitroText

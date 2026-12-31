@@ -30,7 +30,7 @@ class TitleState extends CitroState {
         titleImage.y = (CitroG.HEIGHT - titleImage.height) / 2;
         add(titleImage);
 
-        pressText = new CitroText((CitroG.WIDTH - 100) / 2, 355, '[PRESS Z]');
+        pressText = new CitroText((CitroG.WIDTH - 100) / 2, 355, '[PRESS A]');
         pressText.color = CitroColor.GRAY;
         pressText.alpha = 0.0;
         add(pressText);
@@ -47,8 +47,8 @@ class TitleState extends CitroState {
         #end
     }
 
-    override public function update(delta:Int):Void {
-        super.update(delta);
+    override public function update():Void {
+        super.update();
 
         // Fade in press text
         if (pressAlpha < 1.0) {
@@ -57,7 +57,7 @@ class TitleState extends CitroState {
             pressText.alpha = pressAlpha;
         }
 
-        if ((HID.keyPressed(HIDKey.Z) #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end) && pressAlpha >= 1.0) {
+        if ((HID.keyPressed(HIDKey.A) #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end) && pressAlpha >= 1.0) {
             CitroG.switchState(new MainMenuState());
         }
     }

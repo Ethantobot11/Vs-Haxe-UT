@@ -62,6 +62,9 @@ class Paths
 	public static function music(key:String):String return getPath('music/' + key + '.cwav');
 	public static function font(key:String):String return getPath('fonts/' + key);
 	public static function json(key:String):String return getPath(key + '.json');
+	
+	/** Alias for image() - used by game code for sprite loading */
+	public static function sprite(key:String):String return image(key);
 
 	public static function formatSong(song:String):String {
 		return song.toLowerCase().replace(' ', '-');

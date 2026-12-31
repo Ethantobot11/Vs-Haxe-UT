@@ -24,7 +24,6 @@ class Flowey extends CitroSprite
 		loadGraphic(fFrames[0]);
 		scale.set(2, 2);
 		reposition();
-		active = true;
 	}
 
 	function reposition():Void
@@ -42,13 +41,13 @@ class Flowey extends CitroSprite
 		return Math.sqrt(dx * dx + dy * dy) < 45;
 	}
 
-	override public function update(delta:Int)
+	override public function update()
 	{
-		super.update(delta);
+		super.update();
 
 		if (fFrames.length > 1)
 		{
-			fTimer += delta;
+			fTimer += 1/60.0;
 			if (fTimer >= fDelay) { fTimer = 0; fIdx = 1 - fIdx; loadGraphic(fFrames[fIdx]); reposition(); }
 		}
 

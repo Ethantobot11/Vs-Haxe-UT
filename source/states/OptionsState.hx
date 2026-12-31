@@ -84,9 +84,9 @@ class OptionsState extends State
         }
     }
 
-    override public function update(delta:Int)
+    override public function update()
     {
-        super.update(delta);
+        super.update();
 
         if (selectedIndex == 0)
         {

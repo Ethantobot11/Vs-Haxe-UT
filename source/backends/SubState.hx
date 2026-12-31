@@ -45,9 +45,9 @@ class SubState extends CitroSubState
 		super.create();
 	}
 
-	override public function update(delta:Int)
+	override public function update()
 	{
-		super.update(delta);
+		super.update();
 	}
 	
 	override public function destroy()

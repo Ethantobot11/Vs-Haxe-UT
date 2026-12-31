@@ -1,7 +1,9 @@
 package backends;
 
 import citro.object.CitroSprite;
+import citro.object.CitroText;
 import citro.backend.CitroColor;
+import citro.backend.CitroTimer;
 
 class SpeechBubble
 {
@@ -11,6 +13,9 @@ class SpeechBubble
     public var onFinish:Void->Void;
 
     var owner:CitroSprite;
+    var fullText:String = "";
+    var currentIndex:Int = 0;
+    var typeTimer:Float = 0;
 
     public function new(owner:CitroSprite)
     {
@@ -43,13 +48,29 @@ class SpeechBubble
         bubble.y = headTopY - bubble.height - 10;
         bubble.visible = true;
 
-        text.resetText('* ' + msg);
+        fullText = '* ' + msg;
+        currentIndex = 0;
+        text.text = "";
         text.x = bubble.x + 12;
         text.y = bubble.y + 12;
         text.visible = true;
 
         onFinish = callback;
         isTyping = true;
+        
+        startTyping();
+    }
+    
+    function startTyping():Void {
+        CitroTimer.start(0.03, () -> {
+            if (currentIndex >= fullText.length) {
+                isTyping = false;
+                if (onFinish != null) onFinish();
+                return;
+            }
+            text.text += fullText.charAt(currentIndex);
+            currentIndex++;
+        }, fullText.length + 1);
     }
 
     public function playIntro(lines:Array<String>, ?onDone:Void->Void):Void
@@ -66,7 +87,7 @@ class SpeechBubble
     public function skip():Void
     {
         if (isTyping) {
-            text.skip();
+            text.text = fullText;
             isTyping = false;
             if (onFinish != null) onFinish();
         }

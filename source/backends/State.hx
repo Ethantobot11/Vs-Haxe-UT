@@ -58,9 +58,9 @@ class State extends CitroState
 		keepMusic = false;
 	}
 
-	override public function update(delta:Int)
+	override public function update()
 	{
-		super.update(delta);
+		super.update();
 
 		var now = Timer.stamp();
 

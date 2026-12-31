@@ -23,8 +23,6 @@ class OverworldState extends State
     var battleTrigger:CitroSprite;
     var battleTrigger2:CitroSprite;
     public var dialogue:OverworldDialogue;
-
-    var camOverlay:CitroObject;
     public static var instance:OverworldState;
 
     override public function create()
@@ -67,14 +65,14 @@ class OverworldState extends State
         #end
     }
 
-    override public function update(delta:Int)
+    override public function update()
     {
-        super.update(delta);
+        super.update();
         Global.playerX = player.x;
         Global.playerY = player.y;
-        Global.playTime += delta;
+        Global.playTime += 1;
 
-        dialogue.update(delta);
+        dialogue.update(1/60.0);
         if (dialogue.active) return;
         if (substate != null) return;
 

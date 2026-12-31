@@ -93,9 +93,9 @@ class MainMenuState extends State
         }
     }
 
-    override public function update(delta:Int)
+    override public function update()
     {
-        super.update(delta);
+        super.update();
 
         // keyboard input handled elsewhere for 3DS
         if (selectedIndex == 0)
@@ -120,7 +120,7 @@ class MainMenuState extends State
                 var savePath = CoolUtil.getSavePath();
                 var save:CitroSave = CitroG.save;
                 save.flush();
-                save.destroy();
+                save.delete();
             } catch (e:Dynamic) {
                 trace("Error clearing save: " + e);
             }

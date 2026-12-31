@@ -7,9 +7,12 @@ import citro.CitroG;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
 import citro.backend.CitroColor;
+import citro.backend.CitroTimer;
 
 class MenuSubState extends SubState
 {
+    var menuText:CitroText;
+
     override public function create()
     {
         super.create();
@@ -20,15 +23,23 @@ class MenuSubState extends SubState
         box.makeGraphic(bw, bh, CitroColor.BLACK);
         add(box);
 
-        var txt = new CitroText(bx+14, by+14, '');
-        txt.color = CitroColor.WHITE;
-        txt.resetText('* NAME: ' + Global.name +
+        var fullText = '* NAME: ' + Global.name +
                       '\n* LV: ' + Global.lv +
                       '\n* HP: ' + Global.hp + '/' + Global.maxHp +
                       '\n* GOLD: ' + Global.gold +
-                      '\n* TIME: ' + Global.formatTime());
-        txt.start(0.03, true);
-        add(txt);
+                      '\n* TIME: ' + Global.formatTime();
+        
+        menuText = new CitroText(bx+14, by+14, '');
+        menuText.color = CitroColor.WHITE;
+        add(menuText);
+        
+        // Typewriter effect
+        var i = 0;
+        CitroTimer.start(0.03, () -> {
+            if (i >= fullText.length) return;
+            menuText.text += fullText.charAt(i);
+            i++;
+        }, fullText.length + 1);
 
         var back = new CitroText(bx, by + bh + 8, '* Press X to return');
         back.color = CitroColor.WHITE;
@@ -40,9 +51,9 @@ class MenuSubState extends SubState
         #end
     }
 
-    override public function update(delta:Int)
+    override public function update()
     {
-        super.update(delta);
+        super.update();
         // keyboard input handled elsewhere for 3DS
         close();
     }

@@ -45,10 +45,9 @@ class Player extends CitroSprite
         scale.set(2, 2);
     }
 
-    override public function update(delta:Int)
+    override public function update()
     {
-        super.update(delta);
-        velocity.set();
+        super.update();
         isMoving = false;
 
         if (OverworldState.instance.dialogue.active) return;
@@ -56,7 +55,7 @@ class Player extends CitroSprite
         // keyboard input handled elsewhere for 3DS
         if (isMoving)
         {
-            animTimer += delta;
+            animTimer += 1/60.0;
             if (animTimer >= 1 / walkFPS)
             {
                 animTimer = 0;

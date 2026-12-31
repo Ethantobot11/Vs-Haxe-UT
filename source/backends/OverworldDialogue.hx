@@ -3,6 +3,8 @@ package backends;
 import citro.CitroG;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
+import citro.backend.CitroTimer;
+import citro.backend.CitroColor;
 
 class OverworldDialogue
 {
@@ -10,6 +12,7 @@ class OverworldDialogue
 
     var box:CitroSprite;
     var text:CitroText;
+    var portrait:CitroSprite;
 
     var lines:Array<String> = [];
     var lineSounds:Array<String> = [];
@@ -23,6 +26,8 @@ class OverworldDialogue
     var typingDone:Bool = false;
     var typeElapsed:Float = 0;
     var typeDelay:Float = 0.04;
+    var currentText:String = "";
+    var currentCharIndex:Int = 0;
 
     public function new()
     {
@@ -42,13 +47,13 @@ class OverworldDialogue
         by = Std.int((CitroG.HEIGHT - bh - 30));
 
         box = new CitroSprite(bx, by);
-        box.makeGraphic(bw, bh, citro.backend.CitroColor.BLACK);
+        box.makeGraphic(bw, bh, CitroColor.BLACK);
         CitroG.state.add(box);
 
         setupPortrait(portraitKey);
 
         text = new CitroText(textX, by + 14, '');
-        text.color = citro.backend.CitroColor.WHITE;
+        text.color = CitroColor.WHITE;
         CitroG.state.add(text);
 
         showLine();
@@ -72,7 +77,7 @@ class OverworldDialogue
 
         if (key == null)
         {
-            if (text != null) { text.x = textX; text.width = textW; }
+            if (text != null) { text.x = textX; }
             return;
         }
 
@@ -80,7 +85,6 @@ class OverworldDialogue
         {
             portrait = new CitroSprite(bx + 12, by + 12);
             portrait.loadGraphic(Paths.sprite(key));
-            if (portrait != null) portrait.play('idle');
         }
         else if (Paths.exists(key + '_0.t3x') && Paths.exists(key + '_1.t3x'))
         {
@@ -97,7 +101,7 @@ class OverworldDialogue
             CitroG.state.add(portrait);
             textX = portrait.x + portrait.width + 12;
             textW = bx + bw - 14 - textX;
-            if (text != null) { text.x = textX; text.width = textW; }
+            if (text != null) { text.x = textX; }
         }
     }
 
@@ -112,9 +116,9 @@ class OverworldDialogue
         try
         {
             if (Paths.exists(key + '.cwav'))
-                s = CitroG.sound.load(Paths.sound(key), 0.86);
+                s = CitroG.sound.load(Paths.sound(key));
             else if (Paths.exists('txt1.cwav'))
-                s = CitroG.sound.load(Paths.sound('txt1'), 0.86);
+                s = CitroG.sound.load(Paths.sound('txt1'));
         }
         catch (e:Dynamic)
         {
@@ -128,11 +132,25 @@ class OverworldDialogue
     {
         typingDone = false;
         typeElapsed = 0;
-        text.resetText(lines[idx]);
-
-        var s = getSound(lineSounds[idx]);
-        text.sounds = (s != null) ? [s] : [];
-        text.start(typeDelay, true);
+        currentText = lines[idx];
+        currentCharIndex = 0;
+        text.text = "";
+        
+        // Start typing effect
+        CitroTimer.start(typeDelay, () -> {
+            if (currentCharIndex >= currentText.length) {
+                typingDone = true;
+                return;
+            }
+            text.text += currentText.charAt(currentCharIndex);
+            currentCharIndex++;
+            
+            // Play sound every few characters
+            if (currentCharIndex % 2 == 0) {
+                var s = getSound(lineSounds[idx]);
+                if (s != null) CitroG.sound.play(s);
+            }
+        }, currentText.length + 1);
     }
 
     public function update(delta:Float):Void

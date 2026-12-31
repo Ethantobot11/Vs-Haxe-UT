@@ -39,13 +39,11 @@ class GameOverSubState extends SubState
         addMobilePad('LEFT_RIGHT', 'A');
         addMobilePadCamera();
         #end
-        new CitroTimer().start(0.5, (tmr:CitroTimer) ->
+        CitroTimer.start(0.5, () ->
         {
             CitroG.sound.music.stop();
             CitroTween.tween(heart, {y: CitroG.HEIGHT * 0.75}, 1.0, {
-                onComplete: function(t:CitroTween) {
-                    breakHeart();
-                }
+                onComplete: () -> breakHeart()
             });
         }, 1);
     }
@@ -56,21 +54,19 @@ class GameOverSubState extends SubState
         heart.loadGraphic(Paths.sprite('heart-broken'));
         heart.color = CitroColor.RED;
 
-        new CitroTimer().start(0.5, (tmr:CitroTimer) ->
+        CitroTimer.start(0.5, () ->
         {
             CitroG.sound.play(Paths.sound('heartsplosion'));
             heart.visible = false;
             spawnShards(heart.x, heart.y);
-            new CitroTimer().start(0.8, (tmr2:CitroTimer) ->
+            CitroTimer.start(0.8, () ->
             {
                 gameOverImg = new CitroSprite(0, CitroG.HEIGHT + 50);
                 gameOverImg.loadGraphic(Paths.sprite('gameoverbg'));
                 add(gameOverImg);
 
                 CitroTween.tween(gameOverImg, {y: CitroG.HEIGHT * 0.2}, 1.2, {
-                    onComplete: function(t:CitroTween) {
-                        showDeterminedText();
-                    }
+                    onComplete: () -> showDeterminedText()
                 });
             }, 1);
         }, 1);
@@ -84,7 +80,7 @@ class GameOverSubState extends SubState
 
         typeText('* Stay determined...', determinedText, 0.06, () ->
         {
-            new CitroTimer().start(1.5, (tmr:CitroTimer) -> showMenu(), 1);
+            CitroTimer.start(1.5, () -> showMenu(), 1);
         });
     }
 
@@ -130,9 +126,9 @@ class GameOverSubState extends SubState
         soul.y = optionContinue.y - soul.height - 10;
     }
 
-    override public function update(delta:Int)
+    override public function update()
     {
-        super.update(delta);
+        super.update();
 
         if (!menuReady) return;
 
@@ -162,11 +158,10 @@ class GameOverSubState extends SubState
     function typeText(msg:String, target:CitroText, delay:Float, ?onDone:Void->Void):Void
     {
         var i = 0;
-        new CitroTimer().start(delay, function(tmr:CitroTimer)
+        var timerId = CitroTimer.start(delay, () ->
         {
             if (i >= msg.length)
             {
-                tmr.cancel();
                 if (onDone != null) onDone();
             }
             else
@@ -182,6 +177,8 @@ private class HeartShard extends CitroSprite
 {
     var born:Float = 0;
     var life:Float = 2.5;
+    var velX:Float = 0;
+    var velY:Float = 0;
 
     public function new(x:Float, y:Float)
     {
@@ -190,16 +187,18 @@ private class HeartShard extends CitroSprite
         color = CitroColor.RED;
         var dir = CitroG.random.float(0, 360) * Math.PI / 180;
         var sp = 210;
-        velocity.x = Math.cos(dir) * sp;
-        velocity.y = Math.sin(dir) * sp;
-        acceleration.y = 180;
+        velX = Math.cos(dir) * sp;
+        velY = Math.sin(dir) * sp;
 
         born = Std.int(Date.now().getTime() / 1000);
     }
 
-    override public function update(delta:Int)
+    override public function update()
     {
-        super.update(delta);
+        super.update();
+        x += velX / 60.0;
+        y += velY / 60.0;
+        velY += 180 / 60.0;
         var age = (Std.int(Date.now().getTime() / 1000)) - born;
         if (age > life || y > CitroG.HEIGHT + 60 || x < -60 || x > CitroG.WIDTH + 60)
             destroy();
