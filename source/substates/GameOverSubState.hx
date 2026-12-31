@@ -41,7 +41,7 @@ class GameOverSubState extends SubState
         #end
         CitroTimer.start(0.5, () ->
         {
-            CitroG.sound.music.stop();
+            CitroG.sound.stopMusic();
             CitroTween.tweenObject(heart, {y: CitroG.HEIGHT * 0.75}, 1.0, {
                 onComplete: () -> breakHeart()
             });
@@ -158,7 +158,7 @@ class GameOverSubState extends SubState
     function typeText(msg:String, target:CitroText, delay:Float, ?onDone:Void->Void):Void
     {
         var i = 0;
-        var timerId = CitroTimer.start(delay, () ->
+        CitroTimer.start(delay, () ->
         {
             if (i >= msg.length)
             {
@@ -185,7 +185,7 @@ private class HeartShard extends CitroSprite
         super(x, y);
         loadGraphic(Paths.sprite('heartshards'));
         color = CitroColor.RED;
-        var dir = CitroG.random.float(0, 360) * Math.PI / 180;
+        var dir = CitroG.random.floating(0, 360) * Math.PI / 180;
         var sp = 210;
         velX = Math.cos(dir) * sp;
         velY = Math.sin(dir) * sp;

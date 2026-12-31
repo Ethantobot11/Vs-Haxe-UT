@@ -36,11 +36,11 @@ class CitroEmitter extends CitroGroup
             p.y = Y;
             p.age = 0;
             p.exists = true;
-            p.lifespan = CitroRandom.float(minLifespan, maxLifespan);
+            p.lifespan = CitroRandom.floating(minLifespan, maxLifespan);
             p.accelerationY = gravity;
             
-            var angle = CitroRandom.float(minAngle, maxAngle) * (Math.PI / 180);
-            var speed = CitroRandom.float(minSpeed, maxSpeed);
+            var angle = CitroRandom.floating(minAngle, maxAngle) * (Math.PI / 180);
+            var speed = CitroRandom.floating(minSpeed, maxSpeed);
             
             p.velocityX = Math.cos(angle) * speed;
             p.velocityY = Math.sin(angle) * speed;

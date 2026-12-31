@@ -335,7 +335,7 @@ class PlayState extends State
         for (i in 0...3)
             CitroTimer.start(1.0 * i, () ->
             {
-                var gb = new GasterBlaster(bb.l + CitroG.random.float(0, bb.r - bb.l), bb.t + CitroG.random.float(0, bb.b - bb.t), heart);
+                var gb = new GasterBlaster(bb.l + CitroG.random.floating(0, bb.r - bb.l), bb.t + CitroG.random.floating(0, bb.b - bb.t), heart);
                 add(gb);
             }, 1);
     }
