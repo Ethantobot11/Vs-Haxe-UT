@@ -49,7 +49,7 @@ jobs:
       - name: Install Console Toolchains & Dependencies
         run: |
           if [ "${{ inputs.name }}" = "Nintendo 3DS" ]; then
-            dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools tex3ds mkbcfnt picasso
+            dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools tex3ds picasso
             git clone https://github.com/PabloMK7/libcwav.git --recursive
             cd libcwav
             make install
@@ -85,7 +85,6 @@ jobs:
             echo "=== Verifying 3DS tools ==="
             which tex3ds && tex3ds --version
             which cwavtool && cwavtool --help 2>&1 | head -5
-            which mkbcfnt && mkbcfnt --help 2>&1 | head -5
             which picasso && picasso --help 2>&1 | head -5
             which bannertool && bannertool --help 2>&1 | head -5
             which makerom && makerom --help 2>&1 | head -5
@@ -166,8 +165,6 @@ jobs:
           find assets/romfs -name "*.cea" | wc -l
           echo "CWAV count:"
           find assets/romfs -name "*.cwav" | wc -l
-          echo "BCFNT count:"
-          find assets/romfs -name "*.bcfnt" | wc -l
           echo "SHBIN count:"
           find assets/romfs -name "*.shbin" | wc -l
           # Critical assets check
