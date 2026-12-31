@@ -17,8 +17,8 @@ class Flowey extends CitroSprite
 		anchorX = x; anchorY = y;
 
 		fFrames = [];
-		if (Paths.exists('flowey_0.t3x')) fFrames.push(Paths.sprite('flowey_0'));
-		if (Paths.exists('flowey_1.t3x')) fFrames.push(Paths.sprite('flowey_1'));
+		if (Paths.exists('images/sprites/flowey_0.t3x')) fFrames.push(Paths.sprite('flowey_0'));
+		if (Paths.exists('images/sprites/flowey_1.t3x')) fFrames.push(Paths.sprite('flowey_1'));
 		if (fFrames.length == 0) fFrames = [Paths.sprite('flowey_0')];
 
 		loadGraphic(fFrames[0]);

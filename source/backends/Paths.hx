@@ -2,8 +2,12 @@ package backends;
 
 using StringTools;
 
+import openfl.utils.Assets;
+
 /**
  * 3DS asset paths. Uses RomFS only (CIA builds).
+ * Follows original repo patterns but adapted for T3X/CEA format.
+ * Uses Assets.exists() for asset checking like original repo.
  */
 class Paths
 {
@@ -47,7 +51,17 @@ class Paths
 
 	public static function exists(key:String):Bool
 	{
-		return resolve(key) != null;
+		// Use Assets.exists() like original repo for CIA builds
+		return Assets.exists(BASE + key);
+	}
+
+	// For sprite sheets with CEA atlas (like SansBody/Sans_Body)
+	public static function getSparrowAtlas(key:String):String
+	{
+		// Returns base path for CEA loading - Citro handles CEA loading internally
+		var result = getPath('images/sprites/' + key);
+		trace('[Paths] getSparrowAtlas("' + key + '") -> ' + result);
+		return result;
 	}
 
 	public static function image(key:String):String {
@@ -63,7 +77,7 @@ class Paths
 	}
 	
 	public static function cea(key:String):String {
-		var result = getPath('images/' + key + '.cea');
+		var result = getPath('images/sprites/' + key + '.cea');
 		trace('[Paths] cea("' + key + '") -> ' + result);
 		return result;
 	}
@@ -81,7 +95,7 @@ class Paths
 	}
 	
 	public static function font(key:String):String {
-		var result = getPath('fonts/' + key);
+		var result = getPath('fonts/' + key + '.ttf');
 		trace('[Paths] font("' + key + '") -> ' + result);
 		return result;
 	}
@@ -92,8 +106,19 @@ class Paths
 		return result;
 	}
 	
-	/** Alias for image() - used by game code for sprite loading */
+	/** For simple sprites (single T3X) */
 	public static function sprite(key:String):String {
+		var result = getPath('images/sprites/' + key + '.t3x');
+		trace('[Paths] sprite("' + key + '") -> ' + result);
+		return result;
+	}
+	
+	/** For individual frames in subdirectories (e.g., SansHead/Default/000) */
+	public static function spriteFrame(key:String):String {
+		var result = getPath('images/sprites/' + key + '.t3x');
+		trace('[Paths] spriteFrame("' + key + '") -> ' + result);
+		return result;
+	}
 		var result = image(key);
 		trace('[Paths] sprite("' + key + '") -> ' + result);
 		return result;
@@ -139,5 +164,16 @@ class Paths
 		}
 		#end
 		return out;
+	}
+	
+	public static function getSparrowAtlas(key:String):flixel.graphics.frames.FlxAtlasFrames
+	{
+		return flixel.graphics.frames.FlxAtlasFrames.fromSparrow(sprite(key), spriteXml(key));
+	}
+	
+	public static function spriteXml(key:String):String {
+		var result = getPath('images/sprites/' + key + '.xml');
+		trace('[Paths] spriteXml("' + key + '") -> ' + result);
+		return result;
 	}
 }

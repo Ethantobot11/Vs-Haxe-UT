@@ -22,7 +22,7 @@ class GasterBlaster extends CitroGroup
         this.target = target;
 
         head = new CitroSprite(x, y);
-        if (Paths.exists('gasterblaster.t3x'))
+        if (Paths.exists('images/sprites/gasterblaster.t3x'))
             head.loadGraphic(Paths.sprite('gasterblaster'));
         else
             head.makeGraphic(48, 48, CitroColor.WHITE);

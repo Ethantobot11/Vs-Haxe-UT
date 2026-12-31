@@ -82,18 +82,18 @@ class OverworldDialogue
             return;
         }
 
-        if (Paths.exists(key + '.t3x') && Paths.exists(key + '.t3x'))
+        if (Paths.exists('images/sprites/' + key + '.t3x') && Paths.exists('images/sprites/' + key + '.t3x'))
         {
             portrait = new CitroSprite(bx + 12, by + 12);
             portrait.loadGraphic(Paths.sprite(key));
         }
-        else if (Paths.exists(key + '_0.t3x') && Paths.exists(key + '_1.t3x'))
+        else if (Paths.exists('images/sprites/' + key + '_0.t3x') && Paths.exists('images/sprites/' + key + '_1.t3x'))
         {
             pFrames = [Paths.sprite(key + '_0'), Paths.sprite(key + '_1')];
             portrait = new CitroSprite(bx + 12, by + 12);
             portrait.loadGraphic(pFrames[0]);
         }
-        else if (Paths.exists(key + '.t3x'))
+        else if (Paths.exists('images/sprites/' + key + '.t3x'))
         {
             portrait = new CitroSprite(bx + 12, by + 12);
             portrait.loadGraphic(Paths.sprite(key));
@@ -118,9 +118,9 @@ class OverworldDialogue
         var s:Dynamic = null;
         try
         {
-            if (Paths.exists(key + '.cwav'))
+            if (Paths.exists('sounds/' + key + '.cwav'))
                 s = CitroG.sound.load(Paths.sound(key));
-            else if (Paths.exists('txt1.cwav'))
+            else if (Paths.exists('sounds/txt1.cwav'))
                 s = CitroG.sound.load(Paths.sound('txt1'));
         }
         catch (e:Dynamic)

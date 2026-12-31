@@ -41,22 +41,22 @@ class Sans extends CitroGroup
         super();
 
         body = new CitroSprite(x, y + 25);
-        body.loadGraphic(Paths.sprite('SansBody/Sans_Body'));
+        body.loadGraphic(Paths.getSparrowAtlas('SansBody/Sans_Body'));
         body.scale.set(2, 2);
         add(body);
 
         torso = new CitroSprite(x, y + 45);
-        torso.loadGraphic(Paths.sprite('SansTorso/Default/000'));
+        torso.loadGraphic(Paths.spriteFrame('SansTorso/Default/000'));
         torso.scale.set(2, 2);
         add(torso);
 
         legs = new CitroSprite(x, y + 95);
-        legs.loadGraphic(Paths.sprite('SansLegs/Standing/000'));
+        legs.loadGraphic(Paths.spriteFrame('SansLegs/Standing/000'));
         legs.scale.set(2, 2);
         add(legs);
 
         head = new CitroSprite(x, y);
-        head.loadGraphic(Paths.sprite('SansHead/Default/000'));
+        head.loadGraphic(Paths.spriteFrame('SansHead/Default/000'));
         head.scale.set(2, 2);
         add(head);
 
@@ -74,7 +74,7 @@ class Sans extends CitroGroup
 
     public function setExpression(expr:String):Void
     {
-        head.loadGraphic(Paths.sprite('SansHead/' + expr + '/000'));
+        head.loadGraphic(Paths.spriteFrame('SansHead/' + expr + '/000'));
     }
 
     public function sayRandom(?callback:Void->Void):Void

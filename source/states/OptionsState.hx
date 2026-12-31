@@ -66,8 +66,8 @@ class OptionsState extends State
             else 'fall';
 
         var key = 'options_' + season;
-        if (!Paths.exists(key + '.cwav'))
-            key = Paths.exists('options_fall.cwav') ? 'options_fall' : 'mainmenu';
+        if (!Paths.exists('music/' + key + '.cwav'))
+            key = Paths.exists('music/options_fall.cwav') ? 'options_fall' : 'mainmenu';
         return key;
     }
 
