@@ -17,7 +17,9 @@ class TitleState extends CitroState {
     var pressAlpha:Float = 0.0;
 
     public function new() {
+        trace('[TitleState] new() before super');
         super();
+        trace('[TitleState] new() after super');
     }
 
     override public function create():Void {

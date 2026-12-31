@@ -18,8 +18,10 @@ class Main
 		CrashHandler.init();
 		trace("[Main] CrashHandler initialized");
 
-		trace("[Main] Starting CitroGame with TitleState...");
-		CitroGame.start(new TitleState());
+		trace("[Main] Creating TitleState instance...");
+		var titleState = new TitleState();
+		trace("[Main] TitleState created, calling CitroGame.start...");
+		CitroGame.start(titleState);
 		trace("[Main] CitroGame.start returned (should not happen)");
 	}
 }
