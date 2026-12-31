@@ -47,16 +47,18 @@ class OverworldState extends State
         flowey = new Flowey(Std.int(bg.width / 2), 210);
         add(flowey);
 
-        battleTrigger = new CitroSprite(bg.width - 70, Std.int(bg.height / 2) - 40);
-        battleTrigger.makeGraphic(40, 80, CitroColor.RED);
+        var uiScale = CitroG.UI_SCALE;
+        battleTrigger = new CitroSprite(bg.width - Std.int(70 * uiScale), Std.int(bg.height / 2) - Std.int(40 * uiScale));
+        battleTrigger.makeGraphic(Std.int(40 * uiScale), Std.int(80 * uiScale), CitroColor.RED);
         add(battleTrigger);
 
-        battleTrigger2 = new CitroSprite(bg.width - 70, Std.int(bg.height / 2) - 70);
-        battleTrigger2.makeGraphic(40, 80, CitroColor.RED);
+        battleTrigger2 = new CitroSprite(bg.width - Std.int(70 * uiScale), Std.int(bg.height / 2) - Std.int(70 * uiScale));
+        battleTrigger2.makeGraphic(Std.int(40 * uiScale), Std.int(80 * uiScale), CitroColor.RED);
         //add(battleTrigger2);
 
-        var infoText = new CitroText(10, 10, "Arrows = move | Z near FLOWEY/SAVE = talk\nZ elsewhere = menu | ESC = title");
+        var infoText = new CitroText(Std.int(10 * uiScale), Std.int(10 * uiScale), "Arrows = move | Z near FLOWEY/SAVE = talk\nZ elsewhere = menu | ESC = title");
         infoText.color = CitroColor.WHITE;
+        infoText.scale.set(uiScale, uiScale);
         add(infoText);
 
         #if TOUCH_CONTROLS

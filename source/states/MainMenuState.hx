@@ -40,22 +40,26 @@ class MainMenuState extends State
             trace("Music failed to play (audio init error): " + e);
         }
 
-        btnContinue = new CitroText(CitroG.WIDTH * 0.2, CitroG.HEIGHT * 0.4, hasSave ? "CONTINUE" : "NEW GAME");
+        var uiScale = CitroG.UI_SCALE;
+        btnContinue = new CitroText(Std.int(CitroG.WIDTH * 0.2 * uiScale), Std.int(CitroG.HEIGHT * 0.4 * uiScale), hasSave ? "CONTINUE" : "NEW GAME");
         btnContinue.color = CitroColor.WHITE;
+        btnContinue.scale.set(uiScale, uiScale);
         add(btnContinue);
 
-        btnReset = new CitroText(CitroG.WIDTH * 0.6, CitroG.HEIGHT * 0.4, "RESET");
+        btnReset = new CitroText(Std.int(CitroG.WIDTH * 0.6 * uiScale), Std.int(CitroG.HEIGHT * 0.4 * uiScale), "RESET");
         btnReset.color = CitroColor.WHITE;
+        btnReset.scale.set(uiScale, uiScale);
         add(btnReset);
 
-        btnOptions = new CitroText(CitroG.WIDTH * 0.4, CitroG.HEIGHT * 0.6, "OPTIONS");
+        btnOptions = new CitroText(Std.int(CitroG.WIDTH * 0.4 * uiScale), Std.int(CitroG.HEIGHT * 0.6 * uiScale), "OPTIONS");
         btnOptions.color = CitroColor.WHITE;
+        btnOptions.scale.set(uiScale, uiScale);
         add(btnOptions);
 
         heart = new CitroSprite(0, 0);
         heart.loadGraphic(Paths.sprite('heart'));
         heart.color = CitroColor.RED;
-        heart.scale.set(0.8, 0.8);
+        heart.scale.set(0.8 * uiScale, 0.8 * uiScale);
         add(heart);
 
         #if TOUCH_CONTROLS

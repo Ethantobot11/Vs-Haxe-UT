@@ -54,14 +54,15 @@ class PlayState extends State
         monster = new Sans(0, 50, "Sans");
         add(monster);
 
-        box = new CitroSprite(30, 140);
-        box.makeGraphic(340, 90, CitroColor.BLACK);
+        var uiScale = CitroG.UI_SCALE;
+        box = new CitroSprite(Std.int(30 * uiScale), Std.int(140 * uiScale));
+        box.makeGraphic(Std.int(340 * uiScale), Std.int(90 * uiScale), CitroColor.BLACK);
         add(box);
 
-        heart = new CitroSprite(200, 180);
+        heart = new CitroSprite(Std.int(200 * uiScale), Std.int(180 * uiScale));
         heart.loadGraphic(Paths.sprite('heart'));
         heart.color = CitroColor.RED;
-        heart.scale.set(0.6, 0.6);
+        heart.scale.set(0.6 * uiScale, 0.6 * uiScale);
         add(heart);
 
         #if TOUCH_CONTROLS

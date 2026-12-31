@@ -28,23 +28,26 @@ class OptionsState extends State
         values[1] = "100%";
         values[2] = "100%";
 
-        var startY = CitroG.HEIGHT * 0.2;
-        var spacing = 40;
+        var uiScale = CitroG.UI_SCALE;
+        var startY = Std.int(CitroG.HEIGHT * 0.2 * uiScale);
+        var spacing = Std.int(40 * uiScale);
 
         for (i in 0...options.length)
         {
-            var txt = new CitroText(CitroG.WIDTH * 0.3, startY + (i * spacing), options[i]);
+            var txt = new CitroText(Std.int(CitroG.WIDTH * 0.3 * uiScale), startY + (i * spacing), options[i]);
             txt.color = CitroColor.WHITE;
+            txt.scale.set(uiScale, uiScale);
             add(txt); texts.push(txt);
 
-            var valTxt = new CitroText(CitroG.WIDTH * 0.55, startY + (i * spacing), values[i]);
+            var valTxt = new CitroText(Std.int(CitroG.WIDTH * 0.55 * uiScale), startY + (i * spacing), values[i]);
             valTxt.color = CitroColor.WHITE;
+            valTxt.scale.set(uiScale, uiScale);
             add(valTxt); valueTexts.push(valTxt);
         }
 
         heart = new CitroSprite(0, 0);
         heart.loadGraphic(Paths.sprite('heart'));
-        heart.color = CitroColor.RED; heart.scale.set(0.8, 0.8);
+        heart.color = CitroColor.RED; heart.scale.set(0.8 * uiScale, 0.8 * uiScale);
         add(heart);
 
         #if TOUCH_CONTROLS

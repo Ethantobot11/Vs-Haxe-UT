@@ -27,28 +27,31 @@ class NameEntryState extends State
 
         all = letters.copy(); all.push('DONE');
 
-        var startX = 60, startY = 80, stepX = 30, stepY = 25;
+        var uiScale = CitroG.UI_SCALE;
+        var startX = Std.int(60 * uiScale), startY = Std.int(80 * uiScale), stepX = Std.int(30 * uiScale), stepY = Std.int(25 * uiScale);
         for (i in 0...all.length)
         {
             var c = i % cols, r = Std.int(i / cols);
             var t = new CitroText(startX + c*stepX, startY + r*stepY, all[i]);
             t.color = CitroColor.WHITE;
+            t.scale.set(uiScale, uiScale);
             add(t); cells.push(t);
         }
 
-        var bw = 340, bh = 80;
-        var bx = Std.int((CitroG.WIDTH - bw)/2), by = CitroG.HEIGHT - 100;
+        var bw = Std.int(340 * uiScale), bh = Std.int(80 * uiScale);
+        var bx = Std.int((CitroG.WIDTH - bw)/2), by = Std.int(CitroG.HEIGHT - 100 * uiScale);
         var box = new CitroSprite(bx, by);
         box.makeGraphic(bw, bh, CitroColor.BLACK);
         add(box);
 
-        nameText = new CitroText(bx+14, by+20, '* NAME: ');
+        nameText = new CitroText(Std.int(bx + 14 * uiScale), Std.int(by + 20 * uiScale), '* NAME: ');
         nameText.color = CitroColor.WHITE;
+        nameText.scale.set(uiScale, uiScale);
         add(nameText);
 
         heart = new CitroSprite(0,0);
         heart.loadGraphic(Paths.sprite('heart'));
-        heart.color = CitroColor.RED; heart.scale.set(0.6,0.6);
+        heart.color = CitroColor.RED; heart.scale.set(0.6 * uiScale, 0.6 * uiScale);
         add(heart);
 
         #if TOUCH_CONTROLS

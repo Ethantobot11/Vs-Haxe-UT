@@ -46,6 +46,13 @@ class CitroG {
 	public static inline var BOTTOM_WIDTH:Int = 320;
 
 	/**
+	 * UI Scale factor for 3DS screens (original game designed for 640x480)
+	 * Top: 400/640 = 0.625, Bottom: 320/640 = 0.5, Height: 240/480 = 0.5
+	 * Use 0.5 as base scale for consistent sizing across both screens
+	 */
+	public static inline var UI_SCALE:Float = 0.5;
+
+	/**
 	 * Variable for generating a pseudorandom number, array, color, and more!
 	 * 
 	 * This uses Std functions with Math instead of our own because it was always that bloated and i just didn't feel like it.

@@ -19,7 +19,7 @@ class OverworldDialogue
     var lineSounds:Array<String> = [];
     var idx:Int = 0;
     var onDone:Void->Void;
-    var bx:Int = 0; var by:Int = 0; var bw:Int = 340; var bh:Int = 90;
+    var bx:Float = 0; var by:Float = 0; var bw:Float = 340; var bh:Float = 90;
     var textX:Float = 0; var textW:Float = 0;
     var pFrames:Array<String> = null;
     var pIdx:Int = 0; var pTimer:Float = 0; var pDelay:Float = 1 / 6;
@@ -43,9 +43,10 @@ class OverworldDialogue
         this.onDone = onDone;
         active = true;
 
-        bw = 340; bh = 90;
+        var uiScale = CitroG.UI_SCALE;
+        bw = Std.int(340 * uiScale); bh = Std.int(90 * uiScale);
         bx = Std.int((CitroG.WIDTH - bw) / 2);
-        by = Std.int((CitroG.HEIGHT - bh - 30));
+        by = Std.int((CitroG.HEIGHT - bh - Std.int(30 * uiScale)));
 
         box = new CitroSprite(bx, by);
         box.makeGraphic(bw, bh, CitroColor.BLACK);
@@ -53,8 +54,9 @@ class OverworldDialogue
 
         setupPortrait(portraitKey);
 
-        text = new CitroText(textX, by + 14, '');
+        text = new CitroText(textX, by + Std.int(14 * uiScale), '');
         text.color = CitroColor.WHITE;
+        text.scale.set(uiScale, uiScale);
         CitroG.state.add(text);
 
         showLine();
@@ -73,8 +75,9 @@ class OverworldDialogue
         if (portrait != null) { CitroG.state.remove(portrait, true); portrait = null; pFrames = null; }
         currentPortraitKey = key;
 
-        textX = bx + 14;
-        textW = bw - 28;
+        var uiScale = CitroG.UI_SCALE;
+        textX = bx + Std.int(14 * uiScale);
+        textW = bw - Std.int(28 * uiScale);
 
         if (key == null)
         {
@@ -84,26 +87,29 @@ class OverworldDialogue
 
         if (Paths.exists('images/sprites/' + key + '.t3x') && Paths.exists('images/sprites/' + key + '.t3x'))
         {
-            portrait = new CitroSprite(bx + 12, by + 12);
+            portrait = new CitroSprite(Std.int(bx + 12 * uiScale), Std.int(by + 12 * uiScale));
             portrait.loadGraphic(Paths.sprite(key));
+            portrait.scale.set(uiScale, uiScale);
         }
         else if (Paths.exists('images/sprites/' + key + '_0.t3x') && Paths.exists('images/sprites/' + key + '_1.t3x'))
         {
             pFrames = [Paths.sprite(key + '_0'), Paths.sprite(key + '_1')];
-            portrait = new CitroSprite(bx + 12, by + 12);
+            portrait = new CitroSprite(Std.int(bx + 12 * uiScale), Std.int(by + 12 * uiScale));
             portrait.loadGraphic(pFrames[0]);
+            portrait.scale.set(uiScale, uiScale);
         }
         else if (Paths.exists('images/sprites/' + key + '.t3x'))
         {
-            portrait = new CitroSprite(bx + 12, by + 12);
+            portrait = new CitroSprite(Std.int(bx + 12 * uiScale), Std.int(by + 12 * uiScale));
             portrait.loadGraphic(Paths.sprite(key));
+            portrait.scale.set(uiScale, uiScale);
         }
 
         if (portrait != null)
         {
             CitroG.state.add(portrait);
-            textX = portrait.x + portrait.width + 12;
-            textW = bx + bw - 14 - textX;
+            textX = portrait.x + portrait.width + Std.int(12 * uiScale);
+            textW = bx + bw - Std.int(14 * uiScale) - textX;
             if (text != null) { text.x = textX; }
         }
     }

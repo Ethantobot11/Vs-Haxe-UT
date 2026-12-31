@@ -17,8 +17,9 @@ class MenuSubState extends SubState
     {
         super.create();
 
-        var bw = 340, bh = 150;
-        var bx = Std.int((CitroG.WIDTH - bw)/2), by = 80;
+        var uiScale = CitroG.UI_SCALE;
+        var bw = Std.int(340 * uiScale), bh = Std.int(150 * uiScale);
+        var bx = Std.int((CitroG.WIDTH - bw)/2), by = Std.int(80 * uiScale);
         var box = new CitroSprite(bx, by);
         box.makeGraphic(bw, bh, CitroColor.BLACK);
         add(box);
@@ -29,8 +30,9 @@ class MenuSubState extends SubState
                       '\n* GOLD: ' + Global.gold +
                       '\n* TIME: ' + Global.formatTime();
         
-        menuText = new CitroText(bx+14, by+14, '');
+        menuText = new CitroText(Std.int(bx + 14 * uiScale), Std.int(by + 14 * uiScale), '');
         menuText.color = CitroColor.WHITE;
+        menuText.scale.set(uiScale, uiScale);
         add(menuText);
         
         // Typewriter effect
@@ -41,8 +43,9 @@ class MenuSubState extends SubState
             i++;
         }, fullText.length + 1);
 
-        var back = new CitroText(bx, by + bh + 8, '* Press X to return');
+        var back = new CitroText(bx, Std.int(by + bh + 8 * uiScale), '* Press X to return');
         back.color = CitroColor.WHITE;
+        back.scale.set(uiScale, uiScale);
         add(back);
 
         #if TOUCH_CONTROLS

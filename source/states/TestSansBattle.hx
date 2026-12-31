@@ -39,18 +39,20 @@ class TestSansBattle extends State
     {
         super.create();
 
-        box = new CitroSprite(30, 140);
-        box.makeGraphic(340, 90, CitroColor.BLACK);
+        var uiScale = CitroG.UI_SCALE;
+        box = new CitroSprite(Std.int(30 * uiScale), Std.int(140 * uiScale));
+        box.makeGraphic(Std.int(340 * uiScale), Std.int(90 * uiScale), CitroColor.BLACK);
         add(box);
 
-        heart = new CitroSprite(200, 180);
+        heart = new CitroSprite(Std.int(200 * uiScale), Std.int(180 * uiScale));
         heart.loadGraphic(Paths.sprite('heart'));
         heart.color = CitroColor.RED;
-        heart.scale.set(0.6, 0.6);
+        heart.scale.set(0.6 * uiScale, 0.6 * uiScale);
         add(heart);
 
-        label = new CitroText(10, 10, "Z = next pattern | X = back to menu");
+        label = new CitroText(Std.int(10 * uiScale), Std.int(10 * uiScale), "Z = next pattern | X = back to menu");
         label.color = CitroColor.WHITE;
+        label.scale.set(uiScale, uiScale);
         add(label);
 
         runStep();

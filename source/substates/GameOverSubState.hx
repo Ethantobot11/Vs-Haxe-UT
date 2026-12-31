@@ -31,6 +31,7 @@ class GameOverSubState extends SubState
     {
         super.create();
 
+        var uiScale = CitroG.UI_SCALE;
         heart = PlayState.instance.heart;
         heart.color = CitroColor.RED;
         heart.visible = true;
@@ -42,7 +43,7 @@ class GameOverSubState extends SubState
         CitroTimer.start(0.5, () ->
         {
             CitroG.sound.stopMusic();
-            CitroTween.tweenObject(heart, {y: CitroG.HEIGHT * 0.75}, 1.0, {
+            CitroTween.tweenObject(heart, {y: Std.int(CitroG.HEIGHT * 0.75)}, 1.0, {
                 onComplete: () -> breakHeart()
             });
         }, 1);
@@ -61,11 +62,11 @@ class GameOverSubState extends SubState
             spawnShards(heart.x, heart.y);
             CitroTimer.start(0.8, () ->
             {
-                gameOverImg = new CitroSprite(0, CitroG.HEIGHT + 50);
+                gameOverImg = new CitroSprite(0, Std.int(CitroG.HEIGHT + 50 * uiScale));
                 gameOverImg.loadGraphic(Paths.sprite('gameoverbg'));
                 add(gameOverImg);
 
-                CitroTween.tweenObject(gameOverImg, {y: CitroG.HEIGHT * 0.2}, 1.2, {
+                CitroTween.tweenObject(gameOverImg, {y: Std.int(CitroG.HEIGHT * 0.2)}, 1.2, {
                     onComplete: () -> showDeterminedText()
                 });
             }, 1);
@@ -74,8 +75,9 @@ class GameOverSubState extends SubState
 
     function showDeterminedText():Void
     {
-        determinedText = new CitroText(0, gameOverImg.y + gameOverImg.height + 30, '');
+        determinedText = new CitroText(0, gameOverImg.y + gameOverImg.height + Std.int(30 * uiScale), '');
         determinedText.color = CitroColor.WHITE;
+        determinedText.scale.set(uiScale, uiScale);
         add(determinedText);
 
         typeText('* Stay determined...', determinedText, 0.06, () ->
@@ -89,7 +91,7 @@ class GameOverSubState extends SubState
         var offsets = [[-2,0],[0,3],[2,6],[8,0],[10,3],[12,6]];
         for (o in offsets)
         {
-            var s = new HeartShard(x + o[0], y + o[1]);
+            var s = new HeartShard(Std.int(x + o[0] * uiScale), Std.int(y + o[1] * uiScale));
             add(s);
         }
     }
@@ -99,19 +101,22 @@ class GameOverSubState extends SubState
         determinedText.text = '';
         determinedText.color = CitroColor.WHITE;
 
-        soul = new CitroSprite(0, -400);
+        soul = new CitroSprite(0, Std.int(-400 * uiScale));
         soul.loadGraphic(Paths.sprite('heart'));
         soul.color = CitroColor.RED;
+        soul.scale.set(uiScale, uiScale);
         soul.screenCenter();
-        soul.y -= 40;
+        soul.y -= Std.int(40 * uiScale);
         add(soul);
 
-        optionContinue = new CitroText(0, soul.y + 60, 'CONTINUE');
+        optionContinue = new CitroText(0, soul.y + Std.int(60 * uiScale), 'CONTINUE');
         optionContinue.color = CitroColor.WHITE;
+        optionContinue.scale.set(uiScale, uiScale);
         add(optionContinue);
 
-        optionLeave = new CitroText(CitroG.WIDTH / 2, soul.y + 60, 'GIVE UP');
+        optionLeave = new CitroText(Std.int(CitroG.WIDTH / 2 * uiScale), soul.y + Std.int(60 * uiScale), 'GIVE UP');
         optionLeave.color = CitroColor.WHITE;
+        optionLeave.scale.set(uiScale, uiScale);
         add(optionLeave);
 
         menuReady = true;
@@ -123,7 +128,7 @@ class GameOverSubState extends SubState
         optionContinue.color = selected == 0 ? CitroColor.RED : CitroColor.WHITE;
         optionLeave.color = selected == 1 ? CitroColor.RED : CitroColor.WHITE;
         soul.x = (selected == 0 ? optionContinue.x + optionContinue.width / 2 : optionLeave.x + optionLeave.width / 2) - soul.width / 2;
-        soul.y = optionContinue.y - soul.height - 10;
+        soul.y = optionContinue.y - soul.height - Std.int(10 * uiScale);
     }
 
     override public function update(delta:Int)
