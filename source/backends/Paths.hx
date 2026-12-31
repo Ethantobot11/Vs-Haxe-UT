@@ -27,28 +27,53 @@ class Paths
 	public static function resolve(key:String):Null<String>
 	{
 		#if sys
+		trace('[Paths] Resolving: ' + key);
+		
 		for (folder in ModManager.activePaths()) {
 			final p:String = folder + key;
-			if (sys.FileSystem.exists(p)) return p;
+			trace('[Paths] Checking mod path: ' + p);
+			if (sys.FileSystem.exists(p)) {
+				trace('[Paths] FOUND in mod path: ' + p);
+				return p;
+			}
 		}
+		
 		final b:String = BASE + key;
-		if (sys.FileSystem.exists(b)) return b;
+		trace('[Paths] Checking BASE: ' + b);
+		if (sys.FileSystem.exists(b)) {
+			trace('[Paths] FOUND in BASE: ' + b);
+			return b;
+		}
+		
 		for (base in EXTRA_BASES) {
 			final p:String = base + key;
-			if (sys.FileSystem.exists(p)) return p;
+			trace('[Paths] Checking EXTRA_BASE: ' + p);
+			if (sys.FileSystem.exists(p)) {
+				trace('[Paths] FOUND in EXTRA_BASE: ' + p);
+				return p;
+			}
 		}
+		
 		for (base in SD_BASES) {
 			final p:String = base + key;
-			if (sys.FileSystem.exists(p)) return p;
+			trace('[Paths] Checking SD_BASE: ' + p);
+			if (sys.FileSystem.exists(p)) {
+				trace('[Paths] FOUND in SD_BASE: ' + p);
+				return p;
+			}
 		}
 		#end
+		
+		trace('[Paths] NOT FOUND: ' + key + ' (returning default: ' + BASE + key + ')');
 		return null;
 	}
 
 	public static function getPath(key:String):String
 	{
 		final r:Null<String> = resolve(key);
-		return r != null ? r : BASE + key;
+		final result = r != null ? r : BASE + key;
+		trace('[Paths] getPath("' + key + '") -> ' + result);
+		return result;
 	}
 
 	public static function exists(key:String):Bool
@@ -56,16 +81,54 @@ class Paths
 		return resolve(key) != null;
 	}
 
-	public static function image(key:String):String return getPath('images/' + key + '.t3x');
-	public static function background(key:String):String return getPath('images/backgrounds/' + key + '.t3x');
-	public static function cea(key:String):String return getPath('images/' + key + '.cea');
-	public static function sound(key:String):String return getPath('sounds/' + key + '.cwav');
-	public static function music(key:String):String return getPath('music/' + key + '.cwav');
-	public static function font(key:String):String return getPath('fonts/' + key);
-	public static function json(key:String):String return getPath(key + '.json');
+	public static function image(key:String):String {
+		var result = getPath('images/' + key + '.t3x');
+		trace('[Paths] image("' + key + '") -> ' + result);
+		return result;
+	}
+	
+	public static function background(key:String):String {
+		var result = getPath('images/backgrounds/' + key + '.t3x');
+		trace('[Paths] background("' + key + '") -> ' + result);
+		return result;
+	}
+	
+	public static function cea(key:String):String {
+		var result = getPath('images/' + key + '.cea');
+		trace('[Paths] cea("' + key + '") -> ' + result);
+		return result;
+	}
+	
+	public static function sound(key:String):String {
+		var result = getPath('sounds/' + key + '.cwav');
+		trace('[Paths] sound("' + key + '") -> ' + result);
+		return result;
+	}
+	
+	public static function music(key:String):String {
+		var result = getPath('music/' + key + '.cwav');
+		trace('[Paths] music("' + key + '") -> ' + result);
+		return result;
+	}
+	
+	public static function font(key:String):String {
+		var result = getPath('fonts/' + key);
+		trace('[Paths] font("' + key + '") -> ' + result);
+		return result;
+	}
+	
+	public static function json(key:String):String {
+		var result = getPath(key + '.json');
+		trace('[Paths] json("' + key + '") -> ' + result);
+		return result;
+	}
 	
 	/** Alias for image() - used by game code for sprite loading */
-	public static function sprite(key:String):String return image(key);
+	public static function sprite(key:String):String {
+		var result = image(key);
+		trace('[Paths] sprite("' + key + '") -> ' + result);
+		return result;
+	}
 
 	public static function formatSong(song:String):String {
 		return song.toLowerCase().replace(' ', '-');
