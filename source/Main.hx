@@ -5,10 +5,6 @@ import citro.CitroG;
 import backends.ClientPrefs;
 import backends.CrashHandler;
 import states.TitleState;
-
-#if ACHIEVEMENTS_ALLOWED
-import data.backend.Achievements;
-#end
 @:headerInclude("3ds.h")
 class Main
 {
@@ -25,12 +21,6 @@ class Main
 		trace("[Main] Initializing ClientPrefs...");
 		ClientPrefs.init();
 		trace("[Main] ClientPrefs initialized");
-
-		#if ACHIEVEMENTS_ALLOWED
-		trace("[Main] Loading Achievements...");
-		Achievements.load();
-		trace("[Main] Achievements loaded");
-		#end
 
 		trace("[Main] Starting CitroGame with TitleState...");
 		CitroGame.start(new TitleState());
