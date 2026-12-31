@@ -1,4 +1,4 @@
-package backend;
+package backends;
 
 #if (!wiiu || !cafe)
 import haxe.CallStack;
