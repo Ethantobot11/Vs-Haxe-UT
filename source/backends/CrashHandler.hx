@@ -11,12 +11,12 @@ import states.MainMenuState as MenuState;
 
 class CrashHandler
 {
-	private static var baseDir:String = "sdmc:/Deltarune-Citro3DS";
-	private static var logsDir:String = "sdmc:/Deltarune-Citro3DS/logs";
-	private static var crashDir:String = "sdmc:/Deltarune-Citro3DS/crash";
+	private static var baseDir:String = "sdmc:/Vs-Haxe-UT";
+	private static var logsDir:String = "sdmc:/Vs-Haxe-UT/logs";
+	private static var crashDir:String = "sdmc:/Vs-Haxe-UT/crash";
 
 	private static var logPath:String = "sdmc:/Vs-Haxe-UT/logs/haxe_session.log";
-	private static var crashPath:String = "sdmc:/Deltarune-Citro3DS/crash/haxe_exception.log";
+	private static var crashPath:String = "sdmc:/Vs-Haxe-UT/crash/haxe_exception.log";
 
 	private static var originalTrace:Dynamic;
 	private static var logOutput:FileOutput = null;
