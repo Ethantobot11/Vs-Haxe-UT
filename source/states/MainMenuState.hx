@@ -9,6 +9,8 @@ import citro.object.CitroText;
 import citro.backend.CitroColor;
 import citro.CitroSave;
 import backends.State;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
 
 class MainMenuState extends State
 {
