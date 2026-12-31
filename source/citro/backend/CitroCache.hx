@@ -42,12 +42,6 @@ class CitroCache {
 
     public function remove(path:String) {
         if (cache.exists(path)) {
-            var ext = path.split(".").pop().toLowerCase();
-            if (ext == "bcfnt") {
-                cache.remove(path);
-                meta.remove(path);
-                return;
-            }
             freeMemory(path);
         }
     }
@@ -74,19 +68,6 @@ class CitroCache {
         cache.remove(key);
         meta.remove(key);
     }
-
-    public function getKeys(prefix:String = null):Array<String>
-	{
-		var result:Array<String> = [];
-		for (key in cache.keys())
-			if (prefix == null || StringTools.startsWith(key, prefix)) result.push(key);
-		return result;
-	}
-
-	public function clearPrefix(prefix:String):Void
-	{
-		for (key in getKeys(prefix)) freeMemory(key);
-	}
 
 	
 	public function clear()

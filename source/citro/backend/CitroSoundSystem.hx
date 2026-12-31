@@ -21,17 +21,11 @@ class CitroSoundSystem
 			return;
 		}
 		stopMusic();
-		try {
-			currentMusic = new CitroSound(path);
-			currentMusic.volume = muted ? 0.0 : (vol != null ? vol : this.volume);
-			currentMusic.looped = looped;
-			currentMusic.play();
-			activeSounds.push(currentMusic);
-			trace('[SoundSystem] Playing music: ' + path);
-		} catch (e:Dynamic) {
-			trace('[SoundSystem] ERROR playing music ' + path + ': ' + e);
-			currentMusic = null;
-		}
+		currentMusic = new CitroSound(path);
+		currentMusic.volume = muted ? 0.0 : (vol != null ? vol : this.volume);
+		currentMusic.looped = looped;
+		currentMusic.play();
+		activeSounds.push(currentMusic);
 	}
 
 	public function stopMusic():Void
@@ -46,30 +40,20 @@ class CitroSoundSystem
 
 	public function play(path:String, ?vol:Float = 1.0, ?looped:Bool = false):CitroSound
 	{
-		try {
-			var sound = new CitroSound(path);
-			sound.volume = muted ? 0.0 : (vol != null ? vol : this.volume);
-			sound.looped = looped;
-			sound.play();
-			activeSounds.push(sound);
-			return sound;
-		} catch (e:Dynamic) {
-			trace('[SoundSystem] ERROR playing sound ' + path + ': ' + e);
-			return null;
-		}
+		var sound = new CitroSound(path);
+		sound.volume = muted ? 0.0 : (vol != null ? vol : this.volume);
+		sound.looped = looped;
+		sound.play();
+		activeSounds.push(sound);
+		return sound;
 	}
 
 	public function load(path:String):CitroSound
 	{
-		try {
-			var sound = new CitroSound(path);
-			sound.volume = muted ? 0.0 : this.volume;
-			activeSounds.push(sound);
-			return sound;
-		} catch (e:Dynamic) {
-			trace('[SoundSystem] ERROR loading sound ' + path + ': ' + e);
-			return null;
-		}
+		var sound = new CitroSound(path);
+		sound.volume = muted ? 0.0 : this.volume;
+		activeSounds.push(sound);
+		return sound;
 	}
 
 	public function setMusicVolume(vol:Float):Void
@@ -96,11 +80,7 @@ class CitroSoundSystem
 	{
 		for (sound in activeSounds)
 		{
-			try {
-				sound.update();
-			} catch (e:Dynamic) {
-				trace('[SoundSystem] ERROR updating sound: ' + e);
-			}
+			sound.update();
 		}
 	}
 }

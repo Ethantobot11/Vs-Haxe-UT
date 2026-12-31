@@ -16,7 +16,7 @@ enum CitroSaveStatus {
 class CitroSave {
 	public var status(default, null):CitroSaveStatus;
 	public var data:Dynamic = {};
-	private var savePath:String = "sdmc:/Vs-Haxe-UT/savedata/global/save.json";
+	private var savePath:String = "sdmc:/Deltarune-Citro3DS/savedata/global/save.json";
 
 	public function new(files:Int = 16, dirs:Int = 1) {
 		#if IS_3DSX
@@ -50,9 +50,7 @@ class CitroSave {
 
 		try {
 			File.saveContent(savePath, Json.stringify(data));
-			#if IS_CIA
 			FS.flushAndCommit();
-			#end
 			return true;
 		} catch (e:Dynamic) {
 			trace("Failed to flush save: " + e);
@@ -69,9 +67,7 @@ class CitroSave {
 			if (FileSystem.exists(savePath)) {
 				FileSystem.deleteFile(savePath);
 			}
-			#if IS_CIA
 			FS.flushAndCommit();
-			#end
 			return true;
 		} catch (e:Dynamic) {
 			return false;
