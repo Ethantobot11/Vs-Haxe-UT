@@ -3,24 +3,11 @@ package backends;
 using StringTools;
 
 /**
- * 3DS asset paths. Uses RomFS for CIA builds, SD card for 3DSX.
+ * 3DS asset paths. Uses RomFS only (CIA builds).
  */
 class Paths
 {
 	public static inline var BASE:String = 'romfs:/assets/';
-
-	public static var SD_BASES:Array<String> = [
-		'sdmc:/3ds/VsHaxeUT/romfs/assets/',
-		'sdmc:/3ds/VsHaxeUT/assets/',
-		'sdmc:/VsHaxeUT/assets/'
-	];
-
-	public static var EXTRA_BASES:Array<String> = [
-		'romfs:/assets/images/',
-		'sdmc:/3ds/VsHaxeUT/romfs/assets/images/',
-		'sdmc:/3ds/VsHaxeUT/assets/images/',
-		'sdmc:/VsHaxeUT/assets/images/'
-	];
 
 	static var AUDIO_EXTS:Array<String> = ['.cwav'];
 
@@ -43,24 +30,6 @@ class Paths
 		if (sys.FileSystem.exists(b)) {
 			trace('[Paths] FOUND in BASE: ' + b);
 			return b;
-		}
-		
-		for (base in EXTRA_BASES) {
-			final p:String = base + key;
-			trace('[Paths] Checking EXTRA_BASE: ' + p);
-			if (sys.FileSystem.exists(p)) {
-				trace('[Paths] FOUND in EXTRA_BASE: ' + p);
-				return p;
-			}
-		}
-		
-		for (base in SD_BASES) {
-			final p:String = base + key;
-			trace('[Paths] Checking SD_BASE: ' + p);
-			if (sys.FileSystem.exists(p)) {
-				trace('[Paths] FOUND in SD_BASE: ' + p);
-				return p;
-			}
 		}
 		#end
 		
@@ -137,8 +106,6 @@ class Paths
 	static function roots():Array<String> {
 		final r:Array<String> = ModManager.activePaths().copy();
 		r.push(BASE);
-		for (base in EXTRA_BASES) r.push(base);
-		for (base in SD_BASES) r.push(base);
 		return r;
 	}
 

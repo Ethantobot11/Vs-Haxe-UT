@@ -37,8 +37,7 @@ class TitleState extends CitroState {
         var loaded = titleImage.loadGraphic(spritePath);
         trace('[TitleState] loadGraphic returned: ' + loaded);
         if (!loaded) {
-            trace('[TitleState] WARNING: Failed to load titleimage.t3x');
-            titleImage.makeGraphic(200, 100, 0xFFFF0000); // Red placeholder
+            titleImage.makeGraphic(200, 100, 0xFFFF0000); // Red placeholder silently
         }
         titleImage.scale.set(2, 2);
         titleImage.x = (CitroG.WIDTH - titleImage.width) / 2;

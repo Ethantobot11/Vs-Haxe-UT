@@ -12,13 +12,19 @@ class Main
 
 	public function new()
 	{
+		trace('[Main] Starting...');
 		CrashHandler.init();
+		trace('[Main] CrashHandler.init() done');
+		
 		var initialState = new TitleState();
+		trace('[Main] TitleState created, calling CitroGame.start...');
 		CitroGame.start(initialState);
+		trace('[Main] CitroGame.start returned (should not happen)');
 	}
 
 	public static function main()
 	{
+		trace('[Main] main() called');
 		new Main();
 	}
 }
