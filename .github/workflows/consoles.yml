@@ -50,6 +50,14 @@ jobs:
         run: |
           if [ "${{ inputs.name }}" = "Nintendo 3DS" ]; then
             dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools tex3ds picasso
+            # mkbcfnt might be in general-tools or need manual install
+            if ! which mkbcfnt >/dev/null 2>&1; then
+              echo "mkbcfnt not found, trying to install from 3ds-mkbcfnt package..."
+              dkp-pacman -S --noconfirm --needed 3ds-mkbcfnt || echo "3ds-mkbcfnt package not found, skipping"
+            fi
+            if ! which mkbcfnt >/dev/null 2>&1; then
+              echo "WARNING: mkbcfnt still not found, fonts may not convert"
+            fi
             git clone https://github.com/PabloMK7/libcwav.git --recursive
             cd libcwav
             make install
@@ -85,6 +93,7 @@ jobs:
             echo "=== Verifying 3DS tools ==="
             which tex3ds && tex3ds --version
             which cwavtool && cwavtool --help 2>&1 | head -5
+            which mkbcfnt && mkbcfnt --help 2>&1 | head -5
             which picasso && picasso --help 2>&1 | head -5
             which bannertool && bannertool --help 2>&1 | head -5
             which makerom && makerom --help 2>&1 | head -5
