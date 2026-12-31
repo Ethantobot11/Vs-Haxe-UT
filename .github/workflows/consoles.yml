@@ -49,7 +49,7 @@ jobs:
       - name: Install Console Toolchains & Dependencies
         run: |
           if [ "${{ inputs.name }}" = "Nintendo 3DS" ]; then
-            dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools tex3ds 3ds-mkbcfnt picasso
+            dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools tex3ds mkbcfnt picasso
             git clone https://github.com/PabloMK7/libcwav.git --recursive
             cd libcwav
             make install
