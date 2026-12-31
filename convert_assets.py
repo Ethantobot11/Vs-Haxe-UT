@@ -97,10 +97,12 @@ def main():
     tex3ds_path = get_tool_path("tex3ds")
     cwavtool_path = get_tool_path("cwavtool")
     mkbcfnt_path = get_tool_path("mkbcfnt")
+    picasso_path = get_tool_path("picasso")
     
     print(f"Using tex3ds at: {tex3ds_path}")
     print(f"Using cwavtool at: {cwavtool_path}")
     print(f"Using mkbcfnt at: {mkbcfnt_path}")
+    print(f"Using picasso at: {picasso_path}")
 
     sprite_sheets = []
     other_files = []

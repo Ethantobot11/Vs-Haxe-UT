@@ -10,18 +10,15 @@ class Main
 {
 	public static final platform:String = "3DS";
 
-	public static function main():Void
+	public function new()
 	{
-		trace("[Main] Starting...");
-		
-		trace("[Main] Initializing CrashHandler...");
 		CrashHandler.init();
-		trace("[Main] CrashHandler initialized");
+		var initialState = new TitleState();
+		CitroGame.start(initialState);
+	}
 
-		trace("[Main] Creating TitleState instance...");
-		var titleState = new TitleState();
-		trace("[Main] TitleState created, calling CitroGame.start...");
-		CitroGame.start(titleState);
-		trace("[Main] CitroGame.start returned (should not happen)");
+	public static function main()
+	{
+		new Main();
 	}
 }

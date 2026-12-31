@@ -6,7 +6,9 @@
 			"link3dsToConsole": true
 		},
 		"libraries": [
-			"haxe3ds"
+			"haxe3ds",
+			"libcwav",
+			"libncsnd"
 		],
 		"defines": [],
 		"compileAsCIA": true,
@@ -14,7 +16,7 @@
 			"o2Flag": false,
 			"gFlag": false
 		},
-		"deleteTempFiles": false
+		"deleteTempFiles": true
 	},
 	"metadata": {
 		"title": "Vs-Haxe-UT",

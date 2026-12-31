@@ -49,15 +49,37 @@ jobs:
       - name: Install Console Toolchains & Dependencies
         run: |
           if [ "${{ inputs.name }}" = "Nintendo 3DS" ]; then
-            dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools tex3ds picasso
-            # mkbcfnt might be in general-tools or need manual install
-            if ! which mkbcfnt >/dev/null 2>&1; then
-              echo "mkbcfnt not found, trying to install from 3ds-mkbcfnt package..."
-              dkp-pacman -S --noconfirm --needed 3ds-mkbcfnt || echo "3ds-mkbcfnt package not found, skipping"
+            dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools
+            git clone https://github.com/PabloMK7/libcwav.git --recursive
+            cd libcwav
+            make install
+            cp lib/libcwav.a /opt/devkitpro/portlibs/3ds/lib/libcwav.a
+            cp include/cwav.h /opt/devkitpro/portlibs/3ds/include/
+            if [ -f "libncsnd/lib/libncsnd.a" ]; then
+                cp libncsnd/lib/libncsnd.a /opt/devkitpro/portlibs/3ds/lib/libncsnd.a
+                cp libncsnd/include/ncsnd.h /opt/devkitpro/portlibs/3ds/include/
             fi
-            if ! which mkbcfnt >/dev/null 2>&1; then
-              echo "WARNING: mkbcfnt still not found, fonts may not convert"
-            fi
+            cd ..
+            rm -rf libcwav
+            git clone https://github.com/PabloMK7/cwavtool.git
+            cd cwavtool
+            rm -rf buildtools
+            git clone https://github.com/Steveice10/buildtools.git buildtools
+            make
+            mkdir -p /opt/devkitpro/tools/bin
+            cp output/linux-x86_64/cwavtool /opt/devkitpro/tools/bin/cwavtool
+            chmod +x /opt/devkitpro/tools/bin/cwavtool
+            cd ..
+            rm -rf cwavtool
+            wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip -O bannertool.zip
+            unzip -q bannertool.zip -d bannertool_extracted
+            find bannertool_extracted -type f -name "bannertool" -exec cp {} /opt/devkitpro/tools/bin/ \;
+            chmod +x /opt/devkitpro/tools/bin/bannertool
+            wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.16/makerom-linux_x86_64-v0.16.zip -O makerom.zip
+            unzip -q makerom.zip -d makerom_extracted
+            find makerom_extracted -type f -name "makerom" -exec cp {} /opt/devkitpro/tools/bin/ \;
+            chmod +x /opt/devkitpro/tools/bin/makerom
+            rm -rf bannertool.zip bannertool_extracted makerom.zip makerom_extracted
             git clone https://github.com/PabloMK7/libcwav.git --recursive
             cd libcwav
             make install
@@ -91,10 +113,7 @@ jobs:
             
             # Verify critical tools are available
             echo "=== Verifying 3DS tools ==="
-            which tex3ds && tex3ds --version
             which cwavtool && cwavtool --help 2>&1 | head -5
-            which mkbcfnt && mkbcfnt --help 2>&1 | head -5
-            which picasso && picasso --help 2>&1 | head -5
             which bannertool && bannertool --help 2>&1 | head -5
             which makerom && makerom --help 2>&1 | head -5
             
@@ -238,7 +257,7 @@ jobs:
           haxelib git ellawy https://github.com/AliAlafandy/ellawy linc-test --quiet
           haxelib install format --quiet
           
-          haxelib run haxe3ds -c
+          haxelib run haxe3ds -c -Dnx -Dno_pch
 
       - name: Build 3DSX alongside the CIA (3DS)
         if: inputs.name == 'Nintendo 3DS'
