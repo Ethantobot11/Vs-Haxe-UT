@@ -13,8 +13,6 @@ class SubState extends CitroSubState
 	public var currentFPS(default, null):Int;
 
 	var overlayText:CitroText;
-	@:noCompletion private var cacheCount:Int;
-	@:noCompletion private var currentTime:Float;
 	@:noCompletion private var times:Array<Float>;
 
 	#if TOUCH_CONTROLS

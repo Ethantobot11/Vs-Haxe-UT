@@ -76,9 +76,8 @@ class State extends CitroState
 		while (times[0] < now - 1)
 			times.shift();
 
-		var currentCount = times.length;
-		currentFPS = Math.round((currentCount + cacheCount) / 2);
+		currentFPS = times.length;
 
-		overlayText.text = "FPS: " + times.length;
+		overlayText.text = "FPS: " + currentFPS;
 	}
 }

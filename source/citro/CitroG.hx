@@ -46,11 +46,12 @@ class CitroG {
 	public static inline var BOTTOM_WIDTH:Int = 320;
 
 	/**
-	 * UI Scale factor for 3DS screens (original game designed for 640x480)
-	 * Top: 400/640 = 0.625, Bottom: 320/640 = 0.5, Height: 240/480 = 0.5
-	 * Use 0.5 as base scale for consistent sizing across both screens
+	 * UI Scale factor for 3DS screens.
+	 * Original game: 640x480 with sprite scale 2.0 (base art 320x240)
+	 * 3DS top: 400x240, so scale = min(400/320, 240/240) = 1.0
+	 * Use 1.0 for proper 1:1 mapping of original base art
 	 */
-	public static inline var UI_SCALE:Float = 0.5;
+	public static inline var UI_SCALE:Float = 1.0;
 
 	/**
 	 * Variable for generating a pseudorandom number, array, color, and more!
