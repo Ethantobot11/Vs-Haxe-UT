@@ -26,7 +26,7 @@ class TitleState extends CitroState {
         super.create();
         trace('[TitleState] create() started');
 
-        // Fallback background color (visible even if assets fail)
+        // Top screen - title image
         var bgFallback = new CitroSprite(0, 0);
         bgFallback.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF1A1A2E); // Dark blue
         add(bgFallback);
@@ -44,18 +44,24 @@ class TitleState extends CitroState {
         titleImage.y = (CitroG.HEIGHT - titleImage.height) / 2;
         add(titleImage);
 
-        pressText = new CitroText((CitroG.WIDTH - 100) / 2, 355, '[PRESS A]');
+        // Bottom screen - UI elements
+        // pressText on bottom screen
+        pressText = new CitroText((CitroG.BOTTOM_WIDTH - 100) / 2, 200, '[PRESS A]');
         pressText.color = CitroColor.GRAY;
         pressText.alpha = 0.0;
+        pressText.bottom = true; // Render on bottom screen
         add(pressText);
 
-        var versionText = new CitroText(5, CitroG.HEIGHT - 18, 'Vs Haxe (Haxe Fight) v1.0');
+        // Version text on bottom screen
+        var versionText = new CitroText(5, CitroG.BOTTOM_HEIGHT - 18, 'Vs Haxe (Haxe Fight) v1.0');
         versionText.color = CitroColor.GRAY;
+        versionText.bottom = true;
         add(versionText);
 
-        // Debug text to show asset loading status
+        // Debug text to show asset loading status (on bottom screen)
         var debugText = new CitroText(5, 5, 'Assets: ' + (loaded ? 'OK' : 'MISSING'));
         debugText.color = loaded ? CitroColor.GREEN : CitroColor.RED;
+        debugText.bottom = true;
         add(debugText);
 
         try {

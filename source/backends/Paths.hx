@@ -51,7 +51,7 @@ class Paths
 	}
 
 	public static function image(key:String):String {
-		var result = getPath('images/' + key + '.t3x');
+		var result = getPath('images/sprites/' + key + '.t3x');
 		trace('[Paths] image("' + key + '") -> ' + result);
 		return result;
 	}
