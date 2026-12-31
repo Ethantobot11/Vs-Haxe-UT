@@ -23,8 +23,17 @@ class TitleState extends CitroState {
     override public function create():Void {
         super.create();
 
+        // Fallback background color (visible even if assets fail)
+        var bgFallback = new CitroSprite(0, 0);
+        bgFallback.makeGraphic(CitroG.WIDTH, CitroG.HEIGHT, 0xFF1A1A2E); // Dark blue
+        add(bgFallback);
+
         var titleImage = new CitroSprite(0, 0);
-        titleImage.loadGraphic(Paths.sprite('titleimage'));
+        var loaded = titleImage.loadGraphic(Paths.sprite('titleimage'));
+        if (!loaded) {
+            trace('[TitleState] WARNING: Failed to load titleimage.t3x');
+            titleImage.makeGraphic(200, 100, 0xFFFF0000); // Red placeholder
+        }
         titleImage.scale.set(2, 2);
         titleImage.x = (CitroG.WIDTH - titleImage.width) / 2;
         titleImage.y = (CitroG.HEIGHT - titleImage.height) / 2;
@@ -39,7 +48,16 @@ class TitleState extends CitroState {
         versionText.color = CitroColor.GRAY;
         add(versionText);
 
-        CitroG.sound.play(Paths.music('intronoise'));
+        // Debug text to show asset loading status
+        var debugText = new CitroText(5, 5, 'Assets: ' + (loaded ? 'OK' : 'MISSING'));
+        debugText.color = loaded ? CitroColor.GREEN : CitroColor.RED;
+        add(debugText);
+
+        try {
+            CitroG.sound.play(Paths.music('intronoise'));
+        } catch (e:Dynamic) {
+            trace('[TitleState] Failed to play intronoise: ' + e);
+        }
 
         #if TOUCH_CONTROLS
         addMobilePad("NONE", "A");

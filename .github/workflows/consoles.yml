@@ -49,7 +49,7 @@ jobs:
       - name: Install Console Toolchains & Dependencies
         run: |
           if [ "${{ inputs.name }}" = "Nintendo 3DS" ]; then
-            dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools
+            dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools tex3ds mkbcfnt picasso
             git clone https://github.com/PabloMK7/libcwav.git --recursive
             cd libcwav
             make install
@@ -80,6 +80,15 @@ jobs:
             find makerom_extracted -type f -name "makerom" -exec cp {} /opt/devkitpro/tools/bin/ \;
             chmod +x /opt/devkitpro/tools/bin/makerom
             rm -rf bannertool.zip bannertool_extracted makerom.zip makerom_extracted
+            
+            # Verify critical tools are available
+            echo "=== Verifying 3DS tools ==="
+            which tex3ds && tex3ds --version
+            which cwavtool && cwavtool --help 2>&1 | head -5
+            which mkbcfnt && mkbcfnt --help 2>&1 | head -5
+            which picasso && picasso --help 2>&1 | head -5
+            which bannertool && bannertool --help 2>&1 | head -5
+            which makerom && makerom --help 2>&1 | head -5
             
           elif [ "${{ inputs.name }}" = "Wii U" ]; then
             dkp-pacman -S --noconfirm --needed devkitppc-gcc wut wut-tools general-tools wiiu-dev
@@ -118,10 +127,60 @@ jobs:
           sudo apt-get update && sudo apt-get install -y ffmpeg
           export PATH=/opt/devkitpro/tools/bin:$PATH
 
+      - name: Verify Source Assets Exist (3DS)
+        if: inputs.name == 'Nintendo 3DS'
+        run: |
+          echo "=== Verifying SOURCE assets exist before conversion ==="
+          echo "Source PNG count:"
+          find assets/romfs -name "*.png" | wc -l
+          find assets/romfs -name "*.png" | head -20
+          echo "Source XML count:"
+          find assets/romfs -name "*.xml" | wc -l
+          echo "Source OGG/WAV count:"
+          find assets/romfs -name "*.ogg" -o -name "*.wav" | wc -l
+          echo "Source TTF count:"
+          find assets/romfs -name "*.ttf" | wc -l
+          echo "Source shader count:"
+          find assets/romfs -name "*.frag" | wc -l
+          # Critical source assets
+          echo "=== Critical SOURCE asset check ==="
+          ls -la assets/romfs/assets/images/sprites/titleimage.png 2>/dev/null || echo "MISSING: titleimage.png"
+          ls -la assets/romfs/assets/images/backgrounds/firstroom.png 2>/dev/null || echo "MISSING: firstroom.png"
+          ls -la assets/romfs/assets/images/sprites/heart.png 2>/dev/null || echo "MISSING: heart.png"
+          ls -la assets/romfs/assets/music/mainmenu.ogg 2>/dev/null || echo "MISSING: mainmenu.ogg"
+          ls -la assets/romfs/assets/music/intronoise.ogg 2>/dev/null || echo "MISSING: intronoise.ogg"
+          ls -la assets/romfs/assets/sounds/menuconfirm.wav 2>/dev/null || echo "MISSING: menuconfirm.wav"
+
       - name: Convert Images, XMLs & Audio Files (3DS)
         if: inputs.name == 'Nintendo 3DS'
         run: |
           python3 convert_assets.py
+
+      - name: Verify Asset Conversion (3DS)
+        if: inputs.name == 'Nintendo 3DS'
+        run: |
+          echo "=== Verifying converted assets ==="
+          echo "T3X count:"
+          find assets/romfs -name "*.t3x" | wc -l
+          echo "CEA count:"
+          find assets/romfs -name "*.cea" | wc -l
+          echo "CWAV count:"
+          find assets/romfs -name "*.cwav" | wc -l
+          echo "BCFNT count:"
+          find assets/romfs -name "*.bcfnt" | wc -l
+          echo "SHBIN count:"
+          find assets/romfs -name "*.shbin" | wc -l
+          # Critical assets check
+          echo "=== Critical CONVERTED asset check ==="
+          ls -la assets/romfs/assets/images/sprites/titleimage.t3x 2>/dev/null || echo "MISSING: titleimage.t3x"
+          ls -la assets/romfs/assets/images/backgrounds/firstroom.t3x 2>/dev/null || echo "MISSING: firstroom.t3x"
+          ls -la assets/romfs/assets/images/sprites/heart.t3x 2>/dev/null || echo "MISSING: heart.t3x"
+          ls -la assets/romfs/assets/music/mainmenu.cwav 2>/dev/null || echo "MISSING: mainmenu.cwav"
+          ls -la assets/romfs/assets/music/intronoise.cwav 2>/dev/null || echo "MISSING: intronoise.cwav"
+          ls -la assets/romfs/assets/sounds/menuconfirm.cwav 2>/dev/null || echo "MISSING: menuconfirm.cwav"
+          # Verify romfs structure matches Paths.hx expectations
+          echo "=== romfs:/assets/ structure ==="
+          find assets/romfs/assets -type f | sort
 
       - name: Prepare Banner Audio (3DS)
         if: inputs.name == 'Nintendo 3DS'
@@ -230,6 +289,7 @@ jobs:
             export/
             buildFiles/
             output/
+            assets/romfs/
           if-no-files-found: ignore
           
       - name: Compile for Wii U via HxCompileU
