@@ -28,17 +28,8 @@ class NameEntryState extends State
         all = letters.copy(); all.push('DONE');
 
         var uiScale = CitroG.UI_SCALE;
-        var startX = Std.int(60 * uiScale), startY = Std.int(80 * uiScale), stepX = Std.int(30 * uiScale), stepY = Std.int(25 * uiScale);
-        for (i in 0...all.length)
-        {
-            var c = i % cols, r = Std.int(i / cols);
-            var t = new CitroText(startX + c*stepX, startY + r*stepY, all[i]);
-            t.color = CitroColor.WHITE;
-            t.scale.set(uiScale, uiScale);
-            t.loadFont(Paths.font('DTM-Mono'));
-            add(t); cells.push(t);
-        }
-
+        
+        // Top screen - name display
         var bw = Std.int(340 * uiScale), bh = Std.int(80 * uiScale);
         var bx = Std.int((CitroG.WIDTH - bw)/2), by = Std.int(CitroG.HEIGHT - 100 * uiScale);
         var box = new CitroSprite(bx, by);
@@ -51,9 +42,24 @@ class NameEntryState extends State
         nameText.loadFont(Paths.font('DTM-Mono'));
         add(nameText);
 
+        // Bottom screen - letter grid
+        all = letters.copy(); all.push('DONE');
+        var startX = Std.int(60 * uiScale), startY = Std.int(80 * uiScale), stepX = Std.int(30 * uiScale), stepY = Std.int(25 * uiScale);
+        for (i in 0...all.length)
+        {
+            var c = i % cols, r = Std.int(i / cols);
+            var t = new CitroText(startX + c*stepX, startY + r*stepY, all[i]);
+            t.color = CitroColor.WHITE;
+            t.scale.set(uiScale, uiScale);
+            t.loadFont(Paths.font('DTM-Mono'));
+            t.bottom = true;
+            add(t); cells.push(t);
+        }
+
         heart = new CitroSprite(0,0);
         heart.loadGraphic(Paths.sprite('heart'));
         heart.color = CitroColor.RED; heart.scale.set(0.6 * uiScale, 0.6 * uiScale);
+        heart.bottom = true;
         add(heart);
 
         #if TOUCH_CONTROLS

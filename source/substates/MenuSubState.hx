@@ -19,9 +19,10 @@ class MenuSubState extends SubState
 
         var uiScale = CitroG.UI_SCALE;
         var bw = Std.int(340 * uiScale), bh = Std.int(150 * uiScale);
-        var bx = Std.int((CitroG.WIDTH - bw)/2), by = Std.int(80 * uiScale);
+        var bx = Std.int((CitroG.BOTTOM_WIDTH - bw)/2), by = Std.int(80 * uiScale);
         var box = new CitroSprite(bx, by);
         box.makeGraphic(bw, bh, CitroColor.BLACK);
+        box.bottom = true;
         add(box);
 
         var fullText = '* NAME: ' + Global.name +
@@ -34,6 +35,7 @@ class MenuSubState extends SubState
         menuText.color = CitroColor.WHITE;
         menuText.scale.set(uiScale, uiScale);
         menuText.loadFont(Paths.font('DTM-Mono'));
+        menuText.bottom = true;
         add(menuText);
         
         // Typewriter effect
@@ -48,6 +50,7 @@ class MenuSubState extends SubState
         back.color = CitroColor.WHITE;
         back.scale.set(uiScale, uiScale);
         back.loadFont(Paths.font('DTM-Mono'));
+        back.bottom = true;
         add(back);
 
         #if TOUCH_CONTROLS

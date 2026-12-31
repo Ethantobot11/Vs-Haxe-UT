@@ -104,44 +104,78 @@ class MainMenuState extends State
     {
         super.update(delta);
 
-        // keyboard input handled elsewhere for 3DS
-        if (selectedIndex == 0)
+        var uiScale = CitroG.UI_SCALE;
+        
+        // Handle menu navigation
+        if (HID.keyPressed(HIDKey.UP) #if TOUCH_CONTROLS || mobilePad.buttonUp.justPressed #end)
         {
-            if (hasSave)
-            {
-                Global.load();
-                State.keepMusic = true;
-                CitroG.switchState(new OverworldState());
-            }
-            else
-            {
-                Global.hp = Global.maxHp;
-                Global.room = 272;
-                State.keepMusic = true;
-                CitroG.switchState(new NameEntryState());
-            }
-        }
-        else if (selectedIndex == 1)
-        {
-            try {
-                var savePath = CoolUtil.getSavePath();
-                var save:CitroSave = CitroG.save;
-                save.flush();
-                save.delete();
-            } catch (e:Dynamic) {
-                trace("Error clearing save: " + e);
-            }
-
-            hasSave = false;
-            btnContinue.text = "NEW GAME";
-            selectedIndex = 0;
+            selectedIndex = (selectedIndex - 1 + 3) % 3;
+            CitroG.sound.play(Paths.sound('menumove'));
             updateSelection();
-            try { CitroG.sound.play(Paths.sound('menuconfirm')); } catch(e:Dynamic) {}
         }
-        else if (selectedIndex == 2)
+        else if (HID.keyPressed(HIDKey.DOWN) #if TOUCH_CONTROLS || mobilePad.buttonDown.justPressed #end)
         {
-            State.keepMusic = false;
-            CitroG.switchState(new OptionsState());
+            selectedIndex = (selectedIndex + 1) % 3;
+            CitroG.sound.play(Paths.sound('menumove'));
+            updateSelection();
+        }
+        else if (HID.keyPressed(HIDKey.LEFT) #if TOUCH_CONTROLS || mobilePad.buttonLeft.justPressed #end)
+        {
+            selectedIndex = (selectedIndex - 1 + 3) % 3;
+            CitroG.sound.play(Paths.sound('menumove'));
+            updateSelection();
+        }
+        else if (HID.keyPressed(HIDKey.RIGHT) #if TOUCH_CONTROLS || mobilePad.buttonRight.justPressed #end)
+        {
+            selectedIndex = (selectedIndex + 1) % 3;
+            CitroG.sound.play(Paths.sound('menumove'));
+            updateSelection();
+        }
+        else if (HID.keyPressed(HIDKey.A) #if TOUCH_CONTROLS || mobilePad.buttonA.justPressed #end)
+        {
+            CitroG.sound.play(Paths.sound('menuconfirm'));
+            
+            if (selectedIndex == 0)
+            {
+                if (hasSave)
+                {
+                    Global.load();
+                    State.keepMusic = true;
+                    CitroG.switchState(new OverworldState());
+                }
+                else
+                {
+                    Global.hp = Global.maxHp;
+                    Global.room = 272;
+                    State.keepMusic = true;
+                    CitroG.switchState(new NameEntryState());
+                }
+            }
+            else if (selectedIndex == 1)
+            {
+                try {
+                    var savePath = CoolUtil.getSavePath();
+                    var save:CitroSave = CitroG.save;
+                    save.flush();
+                    save.delete();
+                } catch (e:Dynamic) {
+                    trace("Error clearing save: " + e);
+                }
+
+                hasSave = false;
+                btnContinue.text = "NEW GAME";
+                selectedIndex = 0;
+                updateSelection();
+            }
+            else if (selectedIndex == 2)
+            {
+                State.keepMusic = false;
+                CitroG.switchState(new OptionsState());
+            }
+        }
+        else if (HID.keyPressed(HIDKey.B) #if TOUCH_CONTROLS || mobilePad.buttonB.justPressed #end)
+        {
+            // Could add back functionality here if needed
         }
     }
 }
