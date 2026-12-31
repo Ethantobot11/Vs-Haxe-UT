@@ -26,12 +26,13 @@ class GameOverSubState extends SubState
     var optionLeave:CitroText;
     var selected:Int = 0;
     var menuReady:Bool = false;
+    var uiScale:Float;
 
     override public function create()
     {
         super.create();
 
-        var uiScale = CitroG.UI_SCALE;
+        uiScale = CitroG.UI_SCALE;
         heart = PlayState.instance.heart;
         heart.color = CitroColor.RED;
         heart.visible = true;
