@@ -119,7 +119,10 @@ class Paths
 		trace('[Paths] spriteFrame("' + key + '") -> ' + result);
 		return result;
 	}
-		var result = image(key);
+
+	/** For simple sprites (single T3X) */
+	public static function sprite(key:String):String {
+		var result = getPath('images/sprites/' + key + '.t3x');
 		trace('[Paths] sprite("' + key + '") -> ' + result);
 		return result;
 	}
