@@ -3,6 +3,8 @@ package states;
 import backends.Paths;
 import backends.Global;
 import backends.Sans;
+import backends.TxtReader;
+import backends.Attack;
 import citro.CitroG;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
@@ -154,7 +156,7 @@ class PlayState extends State
     {
         monster.sayRandom(() -> {
             var boxTween:CitroTween = CitroTween.tween(box, {x: 150, width: 90}, 0.5, {
-                onComplete: function(tween:CitroTween):Void
+                onComplete: () ->
                 {
                     changeChoice();
                     heart.x = ((box.x + box.width / 2) - heart.width / 2);
@@ -182,10 +184,10 @@ class PlayState extends State
         soulVelY = 0;
 
         var boxTween:CitroTween = CitroTween.tween(box, {x: 30, width: 340}, 0.5, {
-            onComplete: function(tween:CitroTween):Void
+            onComplete: () ->
             {
                 changeChoice();
-                dialogText.changeText(1, defaultText, false);
+                dialogText.text = defaultText;
                 heart.visible = true;
                 isDanmaku = false;
             }
@@ -211,7 +213,7 @@ class PlayState extends State
         }
         patternIndex++;
 
-        new CitroTimer().start(7.0, function(tmr:CitroTimer)
+        CitroTimer.start(7.0, () ->
         {
             if (isDanmaku) startPlayerTurn();
         }, 1);
@@ -223,17 +225,35 @@ class PlayState extends State
             var data = line.split("|");
             if(data.length < 10) continue;
             var delay = Std.parseFloat(data[0]);
-            new CitroTimer().start(delay, function(tmr:CitroTimer) {
-                spawnBoneAt(data);
+            CitroTimer.start(delay, () -> {
+                spawnBoneFromData(data);
             });
         }
+    }
+
+    public function spawnBoneFromData(data:Array<String>):Void
+    {
+        // data format: delay|image|x|y|angle|color|toX|toY|time|...
+        if (data.length < 9) return;
+        var image = data[1];
+        var x = Std.parseFloat(data[2]);
+        var y = Std.parseFloat(data[3]);
+        var angle = Std.parseInt(data[4]);
+        var colorStr = data[5];
+        var color = colorStr == "WHITE" ? CitroColor.WHITE : 
+                      colorStr == "CYAN" ? Global.CYAN : 
+                      colorStr == "RED" ? CitroColor.RED : CitroColor.WHITE;
+        var toX = Std.parseFloat(data[6]);
+        var toY = Std.parseFloat(data[7]);
+        var time = Std.parseFloat(data[8]);
+        
+        spawnBone(image, x, y, angle, color, toX, toY, time);
     }
 
     public function spawnBone(image:String, x:Float, y:Float, angle:Int, color:CitroColor, toX:Float, toY:Float, time:Float):Void
     {
         var bone:Attack = new Attack(image, x, y, 1);
         bone.color = color;
-        bone.cameras = [camGame];
         add(bone);
         activeAttacks.push(bone);
 
@@ -241,8 +261,8 @@ class PlayState extends State
         if (bone.AttackHitbox.angle != angle) bone.AttackHitbox.angle = angle;
 
         CitroTween.tween(bone, {x: toX, y: toY}, time, {
-            onComplete: function(t:CitroTween) {
-                activeAttacks.remove(bone);
+            onComplete: () -> {
+                activeAttacks = activeAttacks.filter(a -> a != bone);
                 remove(bone, true);
             }
         });
@@ -261,7 +281,7 @@ class PlayState extends State
     {
         var bb = boxBounds();
         for (i in 0...3)
-            new CitroTimer().start(0.8 * i, function(t)
+            CitroTimer.start(0.8 * i, () ->
                 spawnBone('bone_long', bb.l - 60, bb.t + Math.random()*(bb.b-bb.t-20), 0, CitroColor.WHITE, bb.r + 60, bb.t + Math.random()*(bb.b-bb.t-20), 2.6), 1);
     }
 
@@ -269,7 +289,7 @@ class PlayState extends State
     {
         var bb = boxBounds();
         for (i in 0...4)
-            new CitroTimer().start(0.6 * i, function(t)
+            CitroTimer.start(0.6 * i, () ->
             {
                 var bx = bb.l + (bb.r - bb.l) * (i / 3);
                 spawnBone('BoneV', bx, bb.t - 60, 0, CitroColor.WHITE, bx, bb.b + 60, 2.2);
@@ -281,7 +301,7 @@ class PlayState extends State
         isBlueSoul = true; heart.color = Global.CYAN;
         var bb = boxBounds();
         for (i in 0...5)
-            new CitroTimer().start(0.5 * i, function(t)
+            CitroTimer.start(0.5 * i, () ->
                 spawnBone('bone_long', bb.l - 60, bb.t + i * ((bb.b - bb.t) / 5), 0, Global.CYAN, bb.r + 60, bb.t + i * ((bb.b - bb.t) / 5), 3.0), 1);
     }
 
@@ -294,7 +314,7 @@ class PlayState extends State
         {
             if (i == gap) continue;
             var bx = bb.l + (bb.r - bb.l) * (i / 4);
-            new CitroTimer().start(0.25 * i, function(t)
+            CitroTimer.start(0.25 * i, () ->
                 spawnBone('BoneV', bx, bb.t - 60, 0, CitroColor.WHITE, bx, bb.b + 60, 2.4), 1);
         }
     }
@@ -304,7 +324,7 @@ class PlayState extends State
         isBlueSoul = true; heart.color = Global.CYAN;
         var bb = boxBounds();
         for (i in 0...8)
-            new CitroTimer().start(0.7 * i, function(t)
+            CitroTimer.start(0.7 * i, () ->
                 spawnBone('bone_normal', bb.l - 40, bb.b - 14, 0, CitroColor.WHITE, bb.r + 40, bb.b - 14, 2.0), 1);
     }
 
@@ -313,7 +333,7 @@ class PlayState extends State
         isBlueSoul = false; heart.color = CitroColor.RED;
         var bb = boxBounds();
         for (i in 0...3)
-            new CitroTimer().start(1.0 * i, function(t)
+            CitroTimer.start(1.0 * i, () ->
             {
                 var gb = new GasterBlaster(bb.l + CitroG.random.float(0, bb.r - bb.l), bb.t + CitroG.random.float(0, bb.b - bb.t), heart);
                 add(gb);

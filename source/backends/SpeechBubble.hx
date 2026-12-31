@@ -2,6 +2,7 @@ package backends;
 
 import citro.object.CitroSprite;
 import citro.object.CitroText;
+import citro.object.CitroObject;
 import citro.backend.CitroColor;
 import citro.backend.CitroTimer;
 import backends.Paths;
@@ -13,12 +14,12 @@ class SpeechBubble
     public var isTyping:Bool = false;
     public var onFinish:Void->Void;
 
-    var owner:CitroSprite;
+    var owner:CitroObject;
     var fullText:String = "";
     var currentIndex:Int = 0;
     var typeTimer:Float = 0;
 
-    public function new(owner:CitroSprite)
+    public function new(owner:CitroObject)
     {
         this.owner = owner;
 

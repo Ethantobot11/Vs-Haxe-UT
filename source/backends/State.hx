@@ -59,6 +59,12 @@ class State extends CitroState
 		keepMusic = false;
 	}
 
+	public function openSubState(substate:CitroSubState):Void
+	{
+		CitroG.substate = substate;
+		substate.create();
+	}
+
 	override public function update(delta:Int)
 	{
 		super.update(delta);
