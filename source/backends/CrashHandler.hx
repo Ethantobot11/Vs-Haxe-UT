@@ -1,59 +1,122 @@
-package backends;
+package backend;
 
-import citro.CitroG;
-import sys.FileSystem;
+#if (!wiiu || !cafe)
+import haxe.CallStack;
 import sys.io.File;
+import sys.io.FileOutput;
+import sys.FileSystem;
+import citro.CitroG;
+import citro.state.CitroState;
+import states.MainMenuState as MenuState;
 
-using StringTools;
-
-/**
- * Crash Handler.
- * @author YoshiCrafter29, Ne_Eo, MAJigsaw77 and Homura Akemi (HomuHomu833)
- */
 class CrashHandler
 {
-	public static function init():Void
+	private static var baseDir:String = "sdmc:/Deltarune-Citro3DS";
+	private static var logsDir:String = "sdmc:/Deltarune-Citro3DS/logs";
+	private static var crashDir:String = "sdmc:/Deltarune-Citro3DS/crash";
+
+	private static var logPath:String = "sdmc:/Vs-Haxe-UT/logs/haxe_session.log";
+	private static var crashPath:String = "sdmc:/Deltarune-Citro3DS/crash/haxe_exception.log";
+
+	private static var originalTrace:Dynamic;
+	private static var logOutput:FileOutput = null;
+
+	public static function init()
 	{
-		#if cpp
-		untyped __global__.__hxcpp_set_critical_error_handler(onError);
-		#elseif hl
-		hl.Api.setErrorHandler(onError);
-		#end
+		try
+		{
+			if (!FileSystem.isDirectory(baseDir))
+				FileSystem.createDirectory(baseDir);
+			if (!FileSystem.isDirectory(logsDir))
+				FileSystem.createDirectory(logsDir);
+			if (!FileSystem.isDirectory(crashDir))
+				FileSystem.createDirectory(crashDir);
+
+			logOutput = File.append(logPath, false);
+			logOutput.writeString("--- Citro Engine 3DS Haxe Session Started ---\n");
+			logOutput.flush();
+		}
+		catch (e:Dynamic)
+		{
+			trace("CRITICAL: Failed to initialize CrashHandler files: " + e);
+		}
+
+		originalTrace = haxe.Log.trace;
+		haxe.Log.trace = function(v:Dynamic, ?infos:haxe.PosInfos)
+		{
+			originalTrace(v, infos);
+
+			var fileName = (infos != null && infos.fileName != null) ? infos.fileName : "Unknown";
+			var lineNumber = (infos != null) ? infos.lineNumber : 0;
+			var msg = '[HAXE LOG] [$fileName:$lineNumber]: $v\n';
+
+			appendGeneralLog(msg);
+		};
 	}
 
-	#if (cpp || hl)
-	private static function onError(message:Dynamic):Void
+	public static function appendGeneralLog(text:String)
 	{
-		final log:Array<String> = [];
-
-		if (message != null && message.length > 0)
-			log.push(message);
-
-		log.push(haxe.CallStack.toString(haxe.CallStack.exceptionStack(true)));
-
-		#if sys
-		saveErrorMessage(log.join('\n'));
-		#end
-
-		CoolUtil.showPopUp(log.join('\n'), "Critical Error!");
-		Sys.exit(1);
+		try
+		{
+			if (logOutput != null)
+			{
+				logOutput.writeString(text);
+				logOutput.flush();
+			}
+			else
+			{
+				var file = File.append(logPath, false);
+				file.writeString(text);
+				file.flush();
+				file.close();
+			}
+		}
+		catch (e:Dynamic)
+		{
+			originalTrace("Failed to write to general log: " + e);
+		}
 	}
-	#end
 
-	#if sys
-	private static function saveErrorMessage(message:String):Void
+	public static function logException(e:Dynamic, ?customMessage:String = "")
 	{
-		final folder:String = Sys.getCwd() + 'logs/';
+		var stack = CallStack.toString(CallStack.exceptionStack());
+		var fullLog = '\n[HAXE CRASH/ERROR] $customMessage\nException: $e\nCallStack:\n$stack\n-------------------\n';
 
 		try
 		{
-			if (!FileSystem.exists(folder))
-				FileSystem.createDirectory(folder);
-
-			File.saveContent(folder + Date.now().toString().replace(' ', '-').replace(':', "'") + '.txt', message);
+			var file = File.write(crashPath, false);
+			file.writeString(fullLog);
+			file.flush();
+			file.close();
 		}
-		catch (e:haxe.Exception)
-			trace('Couldn\'t save error message. (${e.message})');
+		catch (err:Dynamic)
+		{
+			originalTrace("Failed to write crash file: " + err);
+		}
+
+		appendGeneralLog(fullLog);
 	}
-	#end
+
+	public static function protect(action:Void->Void, ?fallbackState:CitroState)
+	{
+		try
+		{
+			action();
+		}
+		catch (e:Dynamic)
+		{
+			logException(e, "Runtime Crash Caught!");
+
+			try
+			{
+				var menuState:CitroState = fallbackState != null ? fallbackState : new MenuState();
+				CitroG.switchState(menuState);
+			}
+			catch (switchErr:Dynamic)
+			{
+				appendGeneralLog("Critical Error: Failed to switch back to menu state: " + switchErr);
+			}
+		}
+	}
 }
+#end
