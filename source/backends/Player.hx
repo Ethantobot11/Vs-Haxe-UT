@@ -3,14 +3,13 @@ package backends;
 import backends.Paths;
 import citro.object.CitroSprite;
 import citro.object.CitroObject;
-import citro.object.CitroVector2D;
 import states.OverworldState;
 
 class Player extends CitroSprite
 {
     public var speed:Float = 100;
     public var isMoving:Bool = false;
-    public var velocity:CitroVector2D;
+    public var velocity:CitroObject.CitroVector2D;
 
     var animFrames:Map<String, Array<String>>;
     var currentAnim:String = '';
