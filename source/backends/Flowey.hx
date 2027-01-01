@@ -4,6 +4,8 @@ import backends.Paths;
 import citro.object.CitroSprite;
 import citro.backend.CitroColor;
 import states.OverworldState;
+import haxe3ds.services.HID;
+import haxe3ds.services.HID.HIDKey;
 
 class Flowey extends CitroSprite
 {
@@ -89,5 +91,12 @@ class Flowey extends CitroSprite
 			});
 		}
 		return true;
+	public function startTalking():Void
+	{
+		isTalking = true;
+		fIdx = 0;
+		talkTimer = 0;
+		loadGraphic(fFrames[0]);
+		reposition();
 	}
 }

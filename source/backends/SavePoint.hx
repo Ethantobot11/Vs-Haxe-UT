@@ -64,4 +64,15 @@ class SavePoint extends CitroSprite
         }
         return true;
     }
+
+    public function startSaving():Void
+    {
+        isSaving = true;
+        OverworldState.instance.dialogue.play([
+            "* The power of the save point fills you with determination."
+        ], null, 'save', () -> {
+            SaveSystem.saveGame();
+            isSaving = false;
+        });
+    }
 }

@@ -2,12 +2,14 @@ package backends;
 
 import backends.Paths;
 import citro.object.CitroSprite;
+import citro.object.CitroVector2D;
 import states.OverworldState;
 
 class Player extends CitroSprite
 {
     public var speed:Float = 100;
     public var isMoving:Bool = false;
+    public var velocity:CitroVector2D;
 
     var animFrames:Map<String, Array<String>>;
     var currentAnim:String = '';
@@ -20,6 +22,7 @@ class Player extends CitroSprite
     public function new(x:Float, y:Float)
     {
         super(x, y);
+        velocity = new CitroVector2D();
         animFrames = new Map();
         animFrames.set('down',  ['f_maincharad_0','f_maincharad_1','f_maincharad_2','f_maincharad_3'].map(Paths.sprite));
         animFrames.set('up',    ['f_maincharau_0','f_maincharau_1','f_maincharau_2','f_maincharau_3'].map(Paths.sprite));
@@ -30,7 +33,7 @@ class Player extends CitroSprite
         setDirection('down');
     }
 
-    function setDirection(name:String)
+    public function setDirection(name:String)
     {
         if (currentAnim == name) return;
         currentAnim = name;
@@ -51,6 +54,10 @@ class Player extends CitroSprite
         isMoving = false;
 
         if (OverworldState.instance.dialogue.active) return true;
+
+        // Apply velocity to position
+        x += velocity.x;
+        y += velocity.y;
 
         // keyboard input handled elsewhere for 3DS
         if (isMoving)
