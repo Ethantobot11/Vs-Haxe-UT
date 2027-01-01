@@ -2,6 +2,7 @@ package backends;
 
 import backends.Paths;
 import citro.object.CitroSprite;
+import citro.object.CitroObject;
 import citro.object.CitroVector2D;
 import states.OverworldState;
 

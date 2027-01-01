@@ -91,6 +91,8 @@ class Flowey extends CitroSprite
 			});
 		}
 		return true;
+	}
+
 	public function startTalking():Void
 	{
 		isTalking = true;
